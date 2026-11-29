@@ -262,17 +262,21 @@ class OdnoklassnikiIE(InfoExtractor):
         mode = 'videoembed' if is_embed else 'video'
 
         headers = {'Referer': smuggled['referrer']} if smuggled.get('referrer') else {}
+        impersonate = True
         webpage = self._download_webpage(
             f'https://ok.ru/{mode}/{video_id}', video_id,
-            headers=headers, impersonate=True)
+            headers=headers, impersonate=impersonate)
         # Chrome 150 impersonation can redirect embed pages to a VK ID autologin
         # form with no player JSON; urllib still serves data-options.
+        # Media CDN URLs are bound to the page request's User-Agent (srcAg), so
+        # manifests and downloads must use the same impersonation as the page.
         if 'data-options' not in webpage:
             self.cookiejar.clear(domain='.ok.ru')
             self.cookiejar.clear(domain='ok.ru')
+            impersonate = False
             webpage = self._download_webpage(
                 f'https://ok.ru/{mode}/{video_id}', video_id,
-                headers=headers, impersonate=False,
+                headers=headers, impersonate=impersonate,
                 note='Downloading webpage without impersonation')
 
         error = traverse_obj(webpage, {find_element(cls='vp_video_stub_txt')})
@@ -385,7 +389,7 @@ class OdnoklassnikiIE(InfoExtractor):
         if m3u8_url:
             m3u8_doc = self._download_webpage(
                 m3u8_url, video_id, 'Downloading m3u8 information',
-                headers=ok_headers, impersonate=True, fatal=False, errnote=False)
+                headers=ok_headers, impersonate=impersonate, fatal=False, errnote=False)
             if m3u8_doc:
                 fmts, hls_subs = self._parse_m3u8_formats_and_subtitles(
                     m3u8_doc, m3u8_url, 'mp4', 'm3u8_native', m3u8_id='hls')
@@ -398,7 +402,7 @@ class OdnoklassnikiIE(InfoExtractor):
             if mpd_url:
                 mpd_doc = self._download_xml(
                     mpd_url, video_id, f'Downloading {mpd_id} MPD manifest',
-                    headers=ok_headers, impersonate=True, fatal=False, errnote=False)
+                    headers=ok_headers, impersonate=impersonate, fatal=False, errnote=False)
                 if mpd_doc:
                     fmts, mpd_subs = self._parse_mpd_formats_and_subtitles(
                         mpd_doc, mpd_id, base_url(mpd_url), mpd_url)
@@ -413,7 +417,8 @@ class OdnoklassnikiIE(InfoExtractor):
 
         for fmt in formats:
             fmt.setdefault('http_headers', {}).update(ok_headers)
-            fmt['impersonate'] = True
+            if impersonate:
+                fmt['impersonate'] = True
             fmt_type = self._search_regex(
                 r'\btype[/=](\d)', fmt['url'],
                 'format type', default=None)
