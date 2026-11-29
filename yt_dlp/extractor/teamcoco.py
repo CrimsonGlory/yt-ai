@@ -2,6 +2,7 @@ import json
 import re
 
 from .turner import TurnerBaseIE
+from ..networking import Request
 from ..utils import (
     ExtractorError,
     clean_html,
@@ -13,6 +14,7 @@ from ..utils import (
     parse_qs,
     traverse_obj,
     unified_timestamp,
+    update_url,
     url_or_none,
     urljoin,
 )
@@ -130,7 +132,11 @@ class TeamcocoIE(TeamcocoBaseIE):
 
     def _real_extract(self, url):
         display_id = self._match_id(url).replace('/', '_')
-        webpage = self._download_webpage(url, display_id)
+        # HTTP and www. 301 slowly onto https://teamcoco.com; the default
+        # socket timeout aborts during that hop.
+        url = update_url(url, scheme='https', netloc='teamcoco.com')
+        webpage = self._download_webpage(
+            Request(url, extensions={'timeout': 90}), display_id)
         data = self._search_nextjs_data(webpage, display_id)['props']['pageProps']['pageData']
         info = merge_dicts(*traverse_obj(data, (
             'blocks', lambda _, v: v['name'] in ('meta-tags', 'video-player', 'video-info'), 'props', {dict})))
