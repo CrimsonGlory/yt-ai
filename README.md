@@ -2922,6 +2922,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **vrtmax**: Query EpisodePage player/JSON-LD GraphQL after the `episode` field was removed
     * **vtm**: Pass the DPG privacy gate and impersonate the browser to extract public mychannels clips
     * **vtv**: Extract HLS from classic `data-vid` and shorts `data-file` CDN paths
+    * **wdr**: Parse inline `gseaInlineMediaData` HLS/MP4 on current mediathek and `/fernsehen/` pages when `mediaObj.url` is absent
     * **web.archive:youtube**: Pin Wayback captures with `__wb/videoinfo` `timestamp` so `2id_` does not follow expired googlevideo redirects; impersonate `__wb/videoinfo`, CDX, capture webpages, and archived googlevideo (urllib gets HTTP 498/404); treat optional CDX lookup failures as non-fatal and silent
     * **webcamerapl**: Decode rot13 `data-src` HLS; when the page only has a relative `///playlist.m3u8`, rebuild the Nimble URL from the poster stream id on `hoktastream*.webcamera.pl`; send a camera-page Referer and fall back to `chunks.m3u8` when `playlist.m3u8` 404s
     * **weiqitv**: Extract `/v/` Clappr MP4 and `/l/` NetEase live HLS; raise login when `_vu` is withheld

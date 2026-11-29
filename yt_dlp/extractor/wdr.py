@@ -39,18 +39,8 @@ class WDRIE(InfoExtractor):
         id_len = max(len(wdr_id), 5)
         return ''.join(('https:', self.__API_URL_TPL % (wdr_id[:id_len - 4], wdr_id), '.js'))
 
-    def _real_extract(self, url):
-        video_id = self._match_id(url)
-
-        if url.startswith('wdr:'):
-            video_id = url[4:]
-            url = self._asset_url(video_id)
-
-        metadata = self._download_json(
-            url, video_id, transform_source=strip_jsonp)
-
+    def _extract_from_media_metadata(self, metadata, video_id):
         is_live = metadata.get('mediaType') == 'live'
-
         tracker_data = metadata['trackerData']
         title = tracker_data['trackerClipTitle']
         media_resource = metadata['mediaResource']
@@ -58,13 +48,15 @@ class WDRIE(InfoExtractor):
         formats = []
         subtitles = {}
 
-        # check if the metadata contains a direct URL to a file
         for kind, media in media_resource.items():
             if kind == 'captionsHash':
-                for ext, url in media.items():
+                for ext, caption_url in media.items():
+                    caption_url = url_or_none(self._proto_relative_url(caption_url))
+                    if not caption_url:
+                        continue
                     subtitles.setdefault('de', []).append({
-                        'url': url,
-                        'ext': ext,
+                        'url': caption_url,
+                        'ext': determine_ext(caption_url, None) or ext,
                     })
                 continue
 
@@ -76,12 +68,15 @@ class WDRIE(InfoExtractor):
             for tag_name, medium_url in media.items():
                 if tag_name not in ('videoURL', 'audioURL'):
                     continue
+                medium_url = url_or_none(self._proto_relative_url(medium_url))
+                if not medium_url:
+                    continue
 
                 ext = determine_ext(medium_url)
                 if ext == 'm3u8':
                     formats.extend(self._extract_m3u8_formats(
                         medium_url, video_id, 'mp4', 'm3u8_native',
-                        m3u8_id='hls'))
+                        m3u8_id='hls', fatal=False))
                 elif ext == 'f4m':
                     manifest_url = update_url_query(
                         medium_url, {'hdcore': '3.2.0', 'plugin': 'aasp-3.2.0.77.18'})
@@ -101,7 +96,7 @@ class WDRIE(InfoExtractor):
                         a_format['ext'] = ext
                     formats.append(a_format)
 
-        caption_url = media_resource.get('captionURL')
+        caption_url = url_or_none(self._proto_relative_url(media_resource.get('captionURL')))
         if caption_url:
             subtitles['de'] = [{
                 'url': caption_url,
@@ -110,7 +105,7 @@ class WDRIE(InfoExtractor):
         captions_hash = media_resource.get('captionsHash')
         if isinstance(captions_hash, dict):
             for ext, format_url in captions_hash.items():
-                format_url = url_or_none(format_url)
+                format_url = url_or_none(self._proto_relative_url(format_url))
                 if not format_url:
                     continue
                 subtitles.setdefault('de', []).append({
@@ -127,6 +122,17 @@ class WDRIE(InfoExtractor):
             'upload_date': unified_strdate(tracker_data.get('trackerClipAirTime')),
             'is_live': is_live,
         }
+
+    def _real_extract(self, url):
+        video_id = self._match_id(url)
+
+        if url.startswith('wdr:'):
+            video_id = url[4:]
+            url = self._asset_url(video_id)
+
+        metadata = self._download_json(
+            url, video_id, transform_source=strip_jsonp)
+        return self._extract_from_media_metadata(metadata, video_id)
 
 
 class WDRPageIE(WDRIE):  # XXX: Do not subclass from concrete IE
@@ -268,6 +274,24 @@ class WDRPageIE(WDRIE):  # XXX: Do not subclass from concrete IE
         mobj = self._match_valid_url(url)
         display_id = dict_get(mobj.groupdict(), ('display_id', 'maus_id'), 'wdrmaus')
         webpage = self._download_webpage(url, display_id)
+
+        inline_entries = []
+        seen_ids = set()
+        for mobj in re.finditer(r'gseaInlineMediaData\["(?P<id>[^"]+)"\]\s*=', webpage):
+            media_id = mobj.group('id')
+            if media_id in seen_ids:
+                continue
+            metadata = self._parse_json(
+                webpage[mobj.end():], display_id, fatal=False, ignore_extra=True)
+            if not isinstance(metadata, dict) or not isinstance(metadata.get('mediaResource'), dict):
+                continue
+            seen_ids.add(media_id)
+            inline_entries.append(self._extract_from_media_metadata(metadata, media_id))
+        if len(inline_entries) == 1:
+            inline_entries[0]['display_id'] = display_id
+            return inline_entries[0]
+        if len(inline_entries) > 1:
+            return self.playlist_result(inline_entries, playlist_id=display_id)
 
         entries = []
 
