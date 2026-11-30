@@ -72,8 +72,8 @@ class DLFIE(DLFBaseIE):
                 'uploader': 'Deutschlandfunk',
                 'channel': 'deutschlandfunk',
                 'duration': 291,
-                'thumbnail': 'md5:a84889668745495e1ef76855b7020a85',
-                'series': 'Kommentare und Themen der Woche',
+                'thumbnail': 'md5:e94f7fbcb66613158302edb999aac2d5',
+                'series': 'Kommentar',
             },
         },
     ]
@@ -173,7 +173,7 @@ class DLFCorpusIE(DLFBaseIE):
             'url': 'https://www.deutschlandfunk.de/kommentare-und-themen-der-woche-100.html',
             'info_dict': {
                 'id': 'kommentare-und-themen-der-woche-100',
-                'title': 'Meinung - Kommentare und Themen der Woche',
+                'title': 'Meinung - Kommentar',
                 'description': 'md5:6da4a4717a7d3355bb34669b15ebf532',
             },
             'playlist_mincount': 10,
