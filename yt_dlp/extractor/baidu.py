@@ -7,6 +7,7 @@ class BaiduVideoIE(InfoExtractor):
     _VALID_URL = r'https?://v\.baidu\.com/(?P<type>[a-z]+)/(?P<id>\d+)\.htm'
     _TESTS = [{
         'url': 'http://v.baidu.com/comic/1069.htm?frp=bdbrand&q=%E4%B8%AD%E5%8D%8E%E5%B0%8F%E5%BD%93%E5%AE%B6',
+        'skip': 'v.baidu.com catalog pages are gone; remaining API entries are unplayable third-party URLs',
         'info_dict': {
             'id': '1069',
             'title': '中华小当家 TV版国语',
