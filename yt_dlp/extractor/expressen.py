@@ -78,7 +78,7 @@ class ExpressenIE(InfoExtractor):
             }]
 
         title = info.get('titleRaw') or data['title']
-        description = info.get('descriptionRaw')
+        description = info.get('descriptionRaw') or self._og_search_description(webpage)
         thumbnail = info.get('socialMediaImage') or data.get('image')
         duration = int_or_none(info.get('videoTotalSecondsDuration')
                                or data.get('totalSecondsDuration'))
