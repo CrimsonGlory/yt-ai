@@ -10,7 +10,7 @@ from ..utils import (
 
 class EttuTvIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?ettu\.tv/(?:(?:live|videos)/(?:-?\d+)|(?:[^/?#]+/)*playerpage)/(?P<id>\d+)'
-    _API_URL = 'https://testbackend.stupaevents.com/ott/v1/get_video'
+    _API_URL = 'https://api-eu.stupaevents.com/ott/v1/get_public_video'
     _API_HEADERS = {
         'Accept': 'application/json',
         'tenant': 'ettu',
