@@ -2626,7 +2626,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **eporner**: Raise an expected error when the player is a deleted-file page
     * **erocast**: Impersonate the browser
     * **ERRJupiter**: Keep HLS/DASH and add progressive `src.file` only after a 10KiB ranged GET succeeds (`vod.err.ee` can 404)
-    * **ettutv**: Match live/videos player URLs and extract current streams
+    * **ettutv**: Match live/videos player URLs and extract current streams from `api-eu.stupaevents.com` `ott/v1/get_public_video` (`testbackend` `get_video` now returns HTTP 401)
     * **facebook**: Impersonate Chrome for Ads Library pages; treat 403 bodies with `/__rd_verify` as a client challenge; read `deeplink_ad_archive` snapshot from nested ScheduledServerJS or inline JSON; when a reel page only has the `og:title` fallback, use the trailing page name and the leading view count, and take the message segment as the title
     * **fancode**: Support current GraphQL / public video pages
     * **faz**: Follow YouTube embeds
