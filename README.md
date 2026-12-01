@@ -2267,7 +2267,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
 
 ### New features
 
-* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@6f73a8d16**](https://github.com/yt-dlp/yt-dlp/commit/6f73a8d16))
+* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@3a8032223**](https://github.com/yt-dlp/yt-dlp/commit/3a8032223))
 
 * **Independent branding**: Binaries, config, cache, and plugin paths use `yt-ai`, so yt-ai can be installed alongside yt-dlp. The Python import remains `yt_dlp`. See [CONFIGURATION](#configuration)
 
@@ -2626,7 +2626,8 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **eporner**: Raise an expected error when the player is a deleted-file page
     * **erocast**: Impersonate the browser
     * **ERRJupiter**: Keep HLS/DASH and add progressive `src.file` only after a 10KiB ranged GET succeeds (`vod.err.ee` can 404)
-    * **ettutv**: Match live/videos player URLs and extract current streams
+    * **ettutv**: Match live/videos player URLs and extract current streams from `api-eu.stupaevents.com` `ott/v1/get_public_video` (`testbackend` `get_video` now returns HTTP 401)
+    * **expressen**: Fall back to Open Graph description when `descriptionRaw` is omitted from `data-video-tracking-info`
     * **facebook**: Impersonate Chrome for Ads Library pages; treat 403 bodies with `/__rd_verify` as a client challenge; read `deeplink_ad_archive` snapshot from nested ScheduledServerJS or inline JSON; when a reel page only has the `og:title` fallback, use the trailing page name and the leading view count, and take the message segment as the title
     * **fancode**: Support current GraphQL / public video pages
     * **faz**: Follow YouTube embeds
@@ -2876,6 +2877,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **theplatform**: Treat `link.theplatform.com` `/guid/` release URLs as SMIL instead of scraping a player page that now 302s to media
     * **thisamericanlife**: Parse playlist JSON for MP3/HLS instead of the old hardcoded stream path
     * **thisav**: Raise an expected error that thisav.com was seized by FANZA in 2025 and no longer hosts videos
+    * **thisoldhouse**: Read Brightcove IDs from JSON-LD `embedUrl` (`/videos/brightcove/{id}`) when the player iframe is absent
     * **tiktok**: Googlebot headers on aweme detail; retry the WAF JS challenge when rehydration JSON is missing
     * **tnaflix**: Impersonate the browser (including Empflix)
     * **toongoggles**: Use the OTTera API and embedded player HLS instead of the old numeric show API; still match legacy `/shows/{id}/...` URLs
