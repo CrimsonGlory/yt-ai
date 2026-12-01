@@ -34,6 +34,7 @@ class SuperrikiIE(InfoExtractor):
                 'episode': 'Episode 2',
                 'episode_number': 2,
             },
+            'skip': 'Vidara HLS MPEG-TS fragments reset by CDN (HTTP/2 INTERNAL_ERROR / HTTP/1.1 empty reply)',
         },
         {
             'url': 'https://superriki.yt/comedy/161-ak-mantk-ntikam-love-logic-revenge/source-23-series-8.html',
