@@ -259,7 +259,7 @@ class RaiPlayIE(RaiBaseIE):
                 'id': 'c3f63e95-1143-499f-957d-528af6a48ebd',
                 'ext': 'mp4',
                 'title': 'Prigioniera in Via Carcere - Un giorno in Pretura - Puntata del 06/09/2026',
-                'alt_title': 'St 2026/27 - Un giorno in pretura - Prigioniera in Via Carcere',
+                'alt_title': 'St 2026/27 - Un giorno in Pretura - Prigioniera in Via Carcere',
                 'description': 'md5:35db49ddee9f15549283f0c4b0d18534',
                 'uploader': 'Rai 3',
                 'duration': 3133,
