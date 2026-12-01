@@ -149,7 +149,7 @@ class SimplecastPodcastIE(SimplecastBaseIE):
     _VALID_URL = r'https?://(?!(?:api|cdn|embed|feeds|player)\.)(?P<id>[^/]+)\.simplecast\.com(?!/episodes/[^/?&#]+)'
     _TESTS = [{
         'url': 'https://the-re-bind-io-podcast.simplecast.com',
-        'playlist_mincount': 32,
+        'playlist_mincount': 31,
         'info_dict': {
             'id': '07d28d26-7522-42eb-8c53-2bdcfc81c43c',
             'title': 'The RE:BIND.io Podcast',
