@@ -27,6 +27,7 @@ class BeegIE(InfoExtractor):
         },
     }, {
         'url': 'https://beeg.com/-0599050563103750?t=4-861',
+        'skip': 'video gone',
         'md5': '5b73a62c84061330feb7f4c3099d5148',
         'info_dict': {
             'id': '599050563103750',
