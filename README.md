@@ -2877,6 +2877,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **theplatform**: Treat `link.theplatform.com` `/guid/` release URLs as SMIL instead of scraping a player page that now 302s to media
     * **thisamericanlife**: Parse playlist JSON for MP3/HLS instead of the old hardcoded stream path
     * **thisav**: Raise an expected error that thisav.com was seized by FANZA in 2025 and no longer hosts videos
+    * **thisoldhouse**: Read Brightcove IDs from JSON-LD `embedUrl` (`/videos/brightcove/{id}`) when the player iframe is absent
     * **tiktok**: Googlebot headers on aweme detail; retry the WAF JS challenge when rehydration JSON is missing
     * **tnaflix**: Impersonate the browser (including Empflix)
     * **toongoggles**: Use the OTTera API and embedded player HLS instead of the old numeric show API; still match legacy `/shows/{id}/...` URLs
