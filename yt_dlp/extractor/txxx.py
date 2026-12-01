@@ -134,6 +134,23 @@ class TxxxIE(InfoExtractor):
             'age_limit': 18,
             'thumbnail': r're:https?://.*',
         },
+        'skip': 'video gone',
+    }, {
+        'url': 'https://hclips.com/videos/10712493/megan-murkovski-redhead-teen-18-fucks-big-dick/',
+        'md5': '992f53d7b8e2db07b6593f786aa18f46',
+        'info_dict': {
+            'id': '10712493',
+            'display_id': 'megan-murkovski-redhead-teen-18-fucks-big-dick',
+            'ext': 'mp4',
+            'title': 'Megan Murkovski - Redhead Teen Fucks Big Dick (18+)',
+            'uploader': 'Camila Murphy',
+            'duration': 480,
+            'view_count': int,
+            'like_count': int,
+            'dislike_count': int,
+            'age_limit': 18,
+            'thumbnail': r're:https?://.*',
+        },
     }, {
         'url': 'https://hdzog.com/videos/67063/gorgeous-malena-morgan-will-seduce-you-at-the-first-glance/',
         'md5': 'f8bdedafd45d1ec2875c43fe33a846d3',
