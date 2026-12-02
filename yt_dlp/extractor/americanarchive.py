@@ -27,6 +27,7 @@ class AmericanArchiveIE(InfoExtractor):
     '''
     _TESTS = [{
         'url': 'https://americanarchive.org/catalog/cpb-aacip_507-0v89g5gw88',
+        'skip': 'americanarchive.org serves Cloudflare Turnstile; PBCore /api/{id} returns HTTP 404',
         'md5': '36d21de6df4d45b78d3159ed86616f92',
         'info_dict': {
             'id': 'cpb-aacip-507-0v89g5gw88',
