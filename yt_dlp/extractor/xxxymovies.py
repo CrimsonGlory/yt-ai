@@ -9,6 +9,7 @@ class XXXYMoviesIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?xxxymovies\.com/videos/(?P<id>\d+)/(?P<display_id>[^/]+)'
     _TEST = {
         'url': 'https://xxxymovies.com/videos/196013/ryan-reid-plays-video-games-while-alina-lopez-fucks-manuel-ferrara/',
+        'skip': 'xxxymovies.com returns HTTP 503 Service Unavailable from this environment',
         'md5': '689ad03b81642541f70e2cadf0b2ec5d',
         'info_dict': {
             'id': '196013',
