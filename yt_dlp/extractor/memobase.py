@@ -28,7 +28,7 @@ class MemobaseIE(InfoExtractor):
             'thumbnail': r're:https://media\.memobase\.ch/memo/.+',
             'release_year': 1964,
             'uploader': 'Zentrum elektronische Medien',
-            'tags': ['Landesausstellung 1964', 'Kalter Krieg', 'Historische Ereignisse'],
+            'tags': ['Historische Ereignisse', 'Landesausstellung 1964', 'Kalter Krieg'],
         },
     }, {
         'url': 'https://memobase.ch/object/zem-001-F_20_d_f_i_Expo',
