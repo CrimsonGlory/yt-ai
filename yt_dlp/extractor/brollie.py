@@ -18,6 +18,7 @@ class BrollieIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?(?:watch\.)?brollie\.com\.au/apps/(?P<app_id>\d+)/(?P<id>[^?#]+)'
     _TESTS = [{
         'url': 'https://watch.brollie.com.au/apps/845/home/recently-added/freedom',
+        'skip': 'geo-restricted; anonymous stream API returns "Video is not available in your region"',
         'md5': '6703941478b37341b26beb4a8898e827',
         'info_dict': {
             'id': '6a8ed2d63bbc223466bdad9b',
