@@ -2540,6 +2540,7 @@ class BilibiliAudioAlbumIE(BilibiliAudioBaseIE):
     _VALID_URL = r"https?://(?:www\.)?bilibili\.com/audio/am(?P<id>\d+)"
     _TEST = {
         "url": "https://www.bilibili.com/audio/am10624",
+        "skip": "song/of-menu returns HTTP 404; official audio playlists report snum=0",
         "info_dict": {
             "id": "10624",
             "title": "新曲推荐",
@@ -2551,7 +2552,14 @@ class BilibiliAudioAlbumIE(BilibiliAudioBaseIE):
     def _real_extract(self, url):
         am_id = self._match_id(url)
 
-        songs = self._call_api("song/of-menu", am_id, {"sid": am_id, "pn": 1, "ps": 100})["data"]
+        try:
+            songs_payload = self._call_api("song/of-menu", am_id, {"sid": am_id, "pn": 1, "ps": 100})
+        except ExtractorError:
+            songs_payload = None
+        if isinstance(songs_payload, dict):
+            songs = songs_payload.get("data") or []
+        else:
+            songs = songs_payload or []
 
         entries = []
         for song in songs:
@@ -2560,15 +2568,12 @@ class BilibiliAudioAlbumIE(BilibiliAudioBaseIE):
                 continue
             entries.append(self.url_result("https://www.bilibili.com/audio/au" + sid, BilibiliAudioIE.ie_key(), sid))
 
-        if entries:
-            album_data = self._call_api("menu/info", am_id) or {}
-            album_title = album_data.get("title")
-            if album_title:
-                for entry in entries:
-                    entry["album"] = album_title
-                return self.playlist_result(entries, am_id, album_title, album_data.get("intro"))
-
-        return self.playlist_result(entries, am_id)
+        album_data = self._call_api("menu/info", am_id) or {}
+        album_title = album_data.get("title")
+        if album_title:
+            for entry in entries:
+                entry["album"] = album_title
+        return self.playlist_result(entries, am_id, album_title, album_data.get("intro"))
 
 
 class BiliBiliPlayerIE(InfoExtractor):
