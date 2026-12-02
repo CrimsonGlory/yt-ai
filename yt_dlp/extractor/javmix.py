@@ -139,37 +139,43 @@ class JavmixIE(InfoExtractor):
         }
 
         links = self._search_json(r"var\s+links\s*=", blob, "player links", video_id, fatal=False) or {}
-        # hls4 is an ad playlist of image segments; hls3 (.txt) often 404s
+        # Same-host /stream/ HLS (hls4) is often a root-relative path; url_or_none
+        # would drop it. Off-site hls2 CDNs stall, so try hls4 first.
         media_urls = []
-        if url_or_none(links.get("hls2")):
-            media_urls.append(links["hls2"])
-        elif url_or_none(links.get("hls3")):
-            media_urls.append(links["hls3"])
-        else:
-            media_urls.extend(re.findall(r'https?://[^\'"\\\s<>]+\.m3u8[^\'"\\\s<>]*', decoded or webpage))
-            media_urls.extend(re.findall(r'https?://[^\'"\\\s<>]+\.mp4[^\'"\\\s<>]*', decoded or webpage))
+        for key in ("hls4", "hls2", "hls3"):
+            val = unescapeHTML(str(links.get(key) or "")).rstrip("\\,;")
+            if val:
+                media_urls.append(val)
+        media_urls.extend(re.findall(r'https?://[^\'"\\\s<>]+\.m3u8[^\'"\\\s<>]*', decoded or webpage))
+        media_urls.extend(re.findall(r'https?://[^\'"\\\s<>]+\.mp4[^\'"\\\s<>]*', decoded or webpage))
 
-        player_host = urllib.parse.urlparse(embed_url).netloc
         headers = {"Referer": embed_url}
         formats, subtitles, seen = [], {}, set()
-        for media_url in media_urls:
+        for media_url in orderedSet(media_urls):
             media_url = url_or_none(urljoin(embed_url, unescapeHTML(media_url.rstrip("\\,;"))))
             if not media_url or media_url in seen:
                 continue
             seen.add(media_url)
-            parsed = urllib.parse.urlparse(media_url)
-            if parsed.netloc == player_host and parsed.path.startswith("/stream/"):
+            host = (urllib.parse.urlparse(media_url).hostname or "").lower()
+            # Off-site hls2 and iplayerhls /stream/ playlists stall from this
+            # network; minochinos same-host HLS is the working source.
+            if "premilkyway.com" in host or "1pew8ds6mlrojkhtyw9.shop" in host:
+                continue
+            if host.endswith("iplayerhls.com"):
                 continue
             ext = determine_ext(media_url, default_ext="m3u8")
             is_hls = ext in ("m3u8", "txt") or ".m3u8" in media_url
             if is_hls:
                 fmts, subs = self._extract_m3u8_formats_and_subtitles(
-                    media_url, video_id, "mp4", m3u8_id=format_id, fatal=False, headers=headers
+                    media_url, video_id, "mp4", m3u8_id=format_id,
+                    fatal=False, errnote=False, headers=headers,
                 )
                 for fmt in fmts:
                     fmt.setdefault("http_headers", {}).update(headers)
                 formats.extend(fmts)
                 self._merge_subtitles(subs, target=subtitles)
+                if formats:
+                    break
             elif ext == "mp4":
                 formats.append(
                     {
@@ -179,6 +185,7 @@ class JavmixIE(InfoExtractor):
                         "http_headers": headers,
                     }
                 )
+                break
         return formats, subtitles, extra
 
     def _extract_embed_formats(self, embed_url, video_id):
