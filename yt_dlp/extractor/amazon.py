@@ -66,9 +66,10 @@ class AmazonStoreIE(InfoExtractor):
     def _real_extract(self, url):
         playlist_id = self._match_id(url)
 
-        # Generic Chrome impersonation still gets Amazon's captcha interstitial.
+        # Product pages sometimes serve a captcha interstitial to impersonated
+        # Chrome; urllib and other browsers can still return the gallery JSON.
         data_json, last_err = None, None
-        for impersonate in ('chrome:windows-10', 'safari', 'chrome:macos', 'edge'):
+        for impersonate in (None, 'firefox', 'safari', 'chrome:windows-10', 'chrome:macos', 'edge', 'chrome:android'):
             webpage = self._download_webpage(url, playlist_id, impersonate=impersonate)
             if 'validateCaptcha' in webpage:
                 last_err = ExtractorError('Amazon served a captcha interstitial')
