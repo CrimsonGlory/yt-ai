@@ -27,9 +27,9 @@ class MedalTVIE(InfoExtractor):
             'comment_count': int,
             'tags': ['headshot', 'valorant', '4k', 'clutch', 'mornu'],
         },
-        'params': {'skip_download': True},
     }, {
         'url': 'https://medal.tv/games/cod-cold-war/clips/2um24TWdty0NA',
+        'skip': 'clip only serves privacy-protected-guest placeholders',
         'md5': 'b6dc76b78195fff0b4f8bf4a33ec2148',
         'info_dict': {
             'id': '2um24TWdty0NA',
