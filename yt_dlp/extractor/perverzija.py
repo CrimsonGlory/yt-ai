@@ -1,9 +1,12 @@
+import hashlib
+import json
 import re
 import urllib.parse
 
 from .common import InfoExtractor
 from ..utils import (
     ExtractorError,
+    int_or_none,
     merge_dicts,
     orderedSet,
     strip_or_none,
@@ -53,6 +56,13 @@ class PerverzijaIE(InfoExtractor):
         },
     ]
 
+    def _download_xtremestream_bytes(self, api, video_id, note, query, headers):
+        urlh = self._request_webpage(
+            api, video_id, note, query=query, headers=headers, fatal=False, errnote=False)
+        if urlh is False:
+            return None
+        return urlh.read()
+
     def _extract_xtremestream_ftk(self, host, data, player, player_url, video_id):
         vt = self._search_regex(
             r'XSFTK\.boot\s*\(\s*["\'][0-9a-fA-F]+["\']\s*,\s*["\']([^"\']+)["\']',
@@ -65,18 +75,69 @@ class PerverzijaIE(InfoExtractor):
             'Origin': f'https://{host}',
             'X-XS-P': '1',
         }
-        token = self._download_webpage(
-            api, video_id, 'Downloading XtremeStream cast token',
-            query={'data': data, 'op': 'castsign', 'vt': vt},
-            headers=headers, fatal=False)
-        if not token:
+        query = {'data': data, 'vt': vt}
+        key = self._download_xtremestream_bytes(
+            api, video_id, 'Downloading XtremeStream AES key',
+            {**query, 'op': 'key'}, headers)
+        manifest_blob = self._download_xtremestream_bytes(
+            api, video_id, 'Downloading XtremeStream manifest',
+            {**query, 'op': 'manifest'}, headers)
+        if not key or len(key) not in (16, 24, 32) or not manifest_blob:
             return [], {}
-        master = f'{api}?{urllib.parse.urlencode({"data": data, "vt": vt, "ct": token.strip(), "op": "castmaster"})}'
-        formats, subtitles = self._extract_m3u8_formats_and_subtitles(
-            master, video_id, 'mp4', m3u8_id='hls', headers=headers, fatal=False)
-        for fmt in formats:
-            fmt.setdefault('http_headers', {}).update(headers)
-        return formats, subtitles
+
+        digest = hashlib.sha256(f'M|{data}|{vt}'.encode()).digest()
+        try:
+            manifest = json.loads(bytes(
+                b ^ digest[i % len(digest)] for i, b in enumerate(manifest_blob)))
+        except (json.JSONDecodeError, UnicodeDecodeError, ValueError, TypeError):
+            return [], {}
+        if not isinstance(manifest, dict):
+            return [], {}
+
+        cdns = [c for c in (manifest.get('cdn') or []) if isinstance(c, str) and c]
+        if not cdns:
+            return [], {}
+
+        http_headers = {
+            'Referer': player_url,
+            'Origin': f'https://{host}',
+        }
+        key_uri = f'{api}?{urllib.parse.urlencode({**query, "op": "key"})}'
+        formats = []
+        for quality, meta in manifest.items():
+            if not re.fullmatch(r'\d+p?', str(quality)) or not isinstance(meta, dict):
+                continue
+            durs = meta.get('durs') or []
+            if not durs:
+                continue
+            q = str(quality)
+            lines = [
+                '#EXTM3U',
+                '#EXT-X-VERSION:3',
+                f'#EXT-X-TARGETDURATION:{int_or_none(meta.get("td")) or 10}',
+                '#EXT-X-MEDIA-SEQUENCE:0',
+                '#EXT-X-PLAYLIST-TYPE:VOD',
+                f'#EXT-X-KEY:METHOD=AES-128,URI="{key_uri}"',
+            ]
+            for i, dur in enumerate(durs):
+                cdn = cdns[i % len(cdns)]
+                lines.append(f'#EXTINF:{dur},')
+                lines.append(f'https://{cdn}/cdn/down/{data}/{q}_enc/{q}{i}.html')
+            lines.append('#EXT-X-ENDLIST')
+            res = str(meta.get('res') or '').split('x')
+            formats.append({
+                'format_id': f'ftk-{q}',
+                'ext': 'mp4',
+                'protocol': 'm3u8_native',
+                'url': lines[7],
+                'hls_media_playlist_data': '\n'.join(lines) + '\n',
+                'hls_aes': {'key': key.hex()},
+                'http_headers': http_headers,
+                'width': int_or_none(res[0]) if len(res) == 2 else None,
+                'height': int_or_none(res[1]) if len(res) == 2 else int_or_none(q),
+                'tbr': int_or_none(meta.get('bw'), scale=1000),
+            })
+        return formats, {}
 
     def _extract_xtremestream(self, webpage, video_id, referer):
         matches = list(re.finditer(self._XTREME_RE, webpage))
