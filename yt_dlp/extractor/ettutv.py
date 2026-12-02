@@ -1,6 +1,7 @@
 from .common import InfoExtractor
 from ..utils import (
     ExtractorError,
+    determine_ext,
     int_or_none,
     traverse_obj,
     unified_timestamp,
@@ -18,7 +19,21 @@ class EttuTvIE(InfoExtractor):
     }
 
     _TESTS = [{
+        'url': 'https://www.ettu.tv/videos/0/500',
+        'md5': 'cf246b940b8d9570c5717a9711891464',
+        'info_dict': {
+            'id': '500',
+            'ext': 'mp4',
+            'title': 'SHAN Xiaona VS PAVADE Prithika',
+            'thumbnail': r're:https?://.+\.(?:jpg|png)',
+            'timestamp': 1759918707,
+            'upload_date': '20251008',
+            'view_count': int,
+            'is_live': False,
+        },
+    }, {
         'url': 'https://www.ettu.tv/live/0/2075',
+        'skip': 'video gone',
         'md5': '265b1ff1f67c8fc09bf3d9dc6ef0bbfa',
         'info_dict': {
             'id': '2075',
@@ -75,16 +90,21 @@ class EttuTvIE(InfoExtractor):
             raise ExtractorError('Video not found', expected=True)
 
         is_live = traverse_obj(video, 'stream_status') == 'L'
-        raw_stream = traverse_obj(
-            video, 'playback_id' if is_live else 'asset_playback_id', 'playback_id', 'source_url')
-        stream_url = url_or_none(raw_stream)
-        if not stream_url and raw_stream:
-            stream_url = f'https://stream.mux.com/{raw_stream}.m3u8'
+        stream_url = traverse_obj(video, (
+            ('source_url', 'asset_playback_id', 'playback_id'), {url_or_none}, any))
+        if not stream_url:
+            raw_stream = traverse_obj(
+                video, 'playback_id' if is_live else 'asset_playback_id', 'playback_id')
+            if raw_stream:
+                stream_url = f'https://stream.mux.com/{raw_stream}.m3u8'
         if not stream_url:
             raise ExtractorError('No stream available', expected=True)
 
-        formats, subtitles = self._extract_m3u8_formats_and_subtitles(
-            stream_url, video_id, 'mp4', live=is_live)
+        if determine_ext(stream_url) == 'm3u8' or '.m3u8' in stream_url:
+            formats, subtitles = self._extract_m3u8_formats_and_subtitles(
+                stream_url, video_id, 'mp4', live=is_live)
+        else:
+            formats, subtitles = [{'url': stream_url, 'ext': 'mp4'}], {}
 
         return {
             'id': video_id,
