@@ -38,7 +38,7 @@ class AdultEmpireIE(InfoExtractor):
             'release_date': '20240330',
             'uploader': 'Elegant Angel Select',
             'uploader_url': 'https://www.adultempire.com/96576/studio/elegant-angel-select-studios.html',
-            'cast': ['Tiffany Watson', 'John Strong', 'Zac Wild'],
+            'cast': ['John Strong', 'Tiffany Watson', 'Zac Wild'],
             'tags': 'count:19',
             'age_limit': 18,
             'width': 720,
