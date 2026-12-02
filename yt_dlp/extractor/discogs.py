@@ -1,6 +1,8 @@
+import re
+
 from .common import InfoExtractor
 from .youtube import YoutubeIE
-from ..utils import traverse_obj
+from ..utils import orderedSet, unescapeHTML
 
 
 class DiscogsReleasePlaylistIE(InfoExtractor):
@@ -9,27 +11,32 @@ class DiscogsReleasePlaylistIE(InfoExtractor):
         'url': 'https://www.discogs.com/release/1-The-Persuader-Stockholm',
         'info_dict': {
             'id': 'release1',
-            'title': 'Stockholm',
+            'title': 'The Persuader - Stockholm',
         },
         'playlist_mincount': 7,
     }, {
         'url': 'https://www.discogs.com/master/113-Vince-Watson-Moments-In-Time',
         'info_dict': {
             'id': 'master113',
-            'title': 'Moments In Time',
+            'title': 'Vince Watson - Moments In Time',
         },
         'playlist_mincount': 7,
     }]
 
     def _real_extract(self, url):
         playlist_id, playlist_type = self._match_valid_url(url).group('id', 'type')
-
         display_id = f'{playlist_type}{playlist_id}'
-        response = self._download_json(
-            f'https://api.discogs.com/{playlist_type}s/{playlist_id}', display_id)
 
+        # api.discogs.com returns HTTP 401 without a personal token.
+        webpage = self._download_webpage(url, display_id, impersonate=True)
+        title = unescapeHTML(self._og_search_title(webpage, default='') or '')
+        title = re.sub(r'\s*[–|].*Discogs\s*$', '', title).strip() or title or None
+
+        video_ids = orderedSet(re.findall(
+            r'(?:i\.ytimg\.com/vi|img\.youtube\.com/vi)/([\w-]{11})/', webpage))
         entries = [
-            self.url_result(video['uri'], YoutubeIE, video_title=video.get('title'))
-            for video in traverse_obj(response, ('videos', lambda _, v: YoutubeIE.suitable(v['uri'])))]
-
-        return self.playlist_result(entries, display_id, response.get('title'))
+            self.url_result(
+                f'https://www.youtube.com/watch?v={video_id}', YoutubeIE, video_id)
+            for video_id in video_ids
+        ]
+        return self.playlist_result(entries, display_id, title)
