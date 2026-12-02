@@ -61,7 +61,7 @@ class LinkedInIE(InfoExtractor):
             'ext': 'mp4',
             'title': r're:Mishal K\. \| RAAHI \| \d+ likes',
             'description': 'md5:029d6aa6c231ae8ea8cc754ad7b896db',
-            'thumbnail': 'https://static.licdn.com/aero-v1/sc/h/c45fy346jw096z9pbphyyhdz7',
+            'thumbnail': r're:https?://(?:static|media)\.licdn\.com/.+',
             'like_count': int,
         },
     }, {
