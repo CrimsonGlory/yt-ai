@@ -55,14 +55,15 @@ class LinkedInIE(InfoExtractor):
     ]
     _TESTS = [{
         'url': 'https://www.linkedin.com/posts/mishalkhawaja_sendinblueviews-toronto-digitalmarketing-ugcPost-6850898786781339649-mM20',
-        'md5': '57c98189ce2837d6f7ef688d42e1b02e',
+        'md5': '40db1574b064500c014a22cd0d4fcd3e',
         'info_dict': {
             'id': '6850898786781339649',
             'ext': 'mp4',
-            'title': r're:Mishal K\. \| RAAHI \| \d+ likes',
+            'title': r're:(?:Sendinblue Toronto office|#sendinblueviews)',
             'description': 'md5:029d6aa6c231ae8ea8cc754ad7b896db',
             'thumbnail': r're:https?://(?:static|media)\.licdn\.com/.+',
             'like_count': int,
+            'uploader': 'Mishal K.',
         },
     }, {
         'url': 'https://www.linkedin.com/posts/the-mathworks_2_what-is-mathworks-cloud-center-activity-7151241570371948544-4Gu7',
@@ -84,29 +85,58 @@ class LinkedInIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        webpage = self._download_webpage(url, video_id)
+        webpage = self._download_webpage(url, video_id, impersonate=True)
 
-        video_attrs = extract_attributes(self._search_regex(r'(<video[^>]+>)', webpage, 'video'))
-        sources = self._parse_json(video_attrs['data-sources'], video_id)
-        formats = [{
-            'url': source['src'],
-            'ext': mimetype2ext(source.get('type')),
-            'tbr': float_or_none(source.get('data-bitrate'), scale=1000),
-        } for source in sources]
-        subtitles = {'en': [{
-            'url': video_attrs['data-captions-url'],
-            'ext': 'vtt',
-        }]} if url_or_none(video_attrs.get('data-captions-url')) else {}
+        formats, subtitles = [], {}
+        video_tag = self._search_regex(r'(<video[^>]+>)', webpage, 'video', default=None)
+        if video_tag:
+            video_attrs = extract_attributes(video_tag)
+            sources = self._parse_json(video_attrs['data-sources'], video_id)
+            formats = [{
+                'url': source['src'],
+                'ext': mimetype2ext(source.get('type')),
+                'tbr': float_or_none(source.get('data-bitrate'), scale=1000),
+            } for source in sources]
+            if url_or_none(video_attrs.get('data-captions-url')):
+                subtitles = {'en': [{
+                    'url': video_attrs['data-captions-url'],
+                    'ext': 'vtt',
+                }]}
+
+        if not formats:
+            sources = self._search_json(
+                r'"sourceType"\s*:\s*"MI_MANAGED"\s*,\s*"sources"\s*:',
+                webpage, 'video sources', video_id,
+                end_pattern=r'\s*,\s*"duration"',
+                contains_pattern=r'\[(?s:.+)\]')
+            for source in traverse_obj(sources, lambda _, v: url_or_none(v['src'])):
+                src, mime = source['src'], source.get('type')
+                if mime == 'application/x-mpegURL':
+                    formats.extend(self._extract_m3u8_formats(
+                        src, video_id, 'mp4', m3u8_id='hls', fatal=False))
+                    continue
+                formats.append({
+                    'url': src,
+                    'ext': mimetype2ext(mime) or 'mp4',
+                    'height': int_or_none(self._search_regex(
+                        r'/mp4-(\d+)p', src, 'height', default=None)),
+                })
+
+        json_ld = traverse_obj(
+            self._yield_json_ld(webpage, video_id),
+            (lambda _, v: v['@type'] in ('VideoObject', 'SocialMediaPosting'), {dict}),
+            get_all=False) or {}
 
         return {
             'id': video_id,
             'formats': formats,
             'title': self._og_search_title(webpage, default=None) or self._html_extract_title(webpage),
             'like_count': int_or_none(self._search_regex(
-                r'\bdata-num-reactions="(\d+)"', webpage, 'reactions', default=None)),
+                r'\bdata-num-reactions="(\d+)"', webpage, 'reactions', default=None)) or traverse_obj(
+                json_ld, ('interactionStatistic', lambda _, v: 'LikeAction' in str(v.get('interactionType')),
+                          'userInteractionCount', {int_or_none}), get_all=False),
             'uploader': traverse_obj(
-                self._yield_json_ld(webpage, video_id),
-                (lambda _, v: v['@type'] == 'SocialMediaPosting', 'author', 'name', {str}), get_all=False),
+                json_ld, ('author', 'name', {str}), ('creator', 'name', {str}), get_all=False),
             'thumbnail': self._og_search_thumbnail(webpage),
             'description': self._og_search_description(webpage, default=None),
             'subtitles': subtitles,

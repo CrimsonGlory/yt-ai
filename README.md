@@ -2702,6 +2702,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **lenta**: Rambler `getPlayerData` HLS from article `data-vid` embeds
     * **lifenews**: Next.js `pData` VIDEO blocks and `/p/` URLs
     * **likee**: Raise an expected error that public web pages are gone (app-only)
+    * **linkedin**: Impersonate Chrome on public post pages and read SDUI `MI_MANAGED` playlist sources when `<video data-sources>` is absent
     * **listennotes**: Impersonate the browser
     * **litv**: Authenticated `get-urls` API
     * **livejournal**: Current video JSON
