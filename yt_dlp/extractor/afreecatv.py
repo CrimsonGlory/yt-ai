@@ -119,7 +119,7 @@ class AfreecaTVIE(AfreecaTVBaseIE):
         # non standard key
         'url': 'https://vod.sooplive.com/PLAYER/STATION/20515605',
         'info_dict': {
-            'id': 'BE689A0E_190960999_1_2_A',
+            'id': '20170411_BE689A0E_190960999_1_2_h',
             'ext': 'mp4',
             'title': '혼자사는여자집',
             'thumbnail': r're:https?://(?:video|st)img\.(?:sooplive\.co\.kr|sooplive\.com|afreecatv\.com)/.+',
