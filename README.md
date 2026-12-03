@@ -2597,6 +2597,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **cinetecamilano**: Strip `#t=` media fragments so HTML5 clips keep a real `mp4` extension
     * **cliprs**: Extract Ring Publishing embeds
     * **cloudflarestream**: Also match Video.js `<cloudflare-video src>` embeds
+    * **craftsy**: Resolve Brightcove IDs from Livewire `setLesson` HTML when lesson snapshots omit `video_id`
     * **crowdbunker**: Read post and channel JSON from `api.crowdbunker.com` (`api.divulg.org` returns 403)
     * **cspan**: Fall back to JSON-LD / m3u8 when player JS is blocked
     * **cspan:congress**: Raise an expected error when AWS WAF challenge.js blocks the congress player page
