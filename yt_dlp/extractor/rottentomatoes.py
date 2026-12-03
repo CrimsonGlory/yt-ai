@@ -62,13 +62,26 @@ class RottenTomatoesIE(InfoExtractor):
                 }),
             }
 
-    def _real_extract(self, url):
-        playlist_id, trailers, video_id = self._match_valid_url(url).group('playlist', 'tr', 'id')
-        playlist_id = join_nonempty(playlist_id, trailers)
-        webpage = self._download_webpage(url, playlist_id)
-        data = self._search_json(
+    def _extract_videos_json(self, webpage, display_id):
+        return self._search_json(
             r'<script[^>]+\bid=["\'](?:heroV|v)ideos["\'][^>]*>', webpage,
-            'data', playlist_id, contains_pattern=r'\[{(?s:.+)}\]')
+            'data', display_id, contains_pattern=r'\[{(?s:.+)}\]', default=None)
+
+    def _real_extract(self, url):
+        movie_id, trailers, video_id = self._match_valid_url(url).group('playlist', 'tr', 'id')
+        playlist_id = join_nonempty(movie_id, trailers)
+        webpage = self._download_webpage(url, playlist_id)
+        data = self._extract_videos_json(webpage, playlist_id)
+        list_url = f'https://www.rottentomatoes.com/m/{movie_id}/trailers'
+        if not data and list_url.rstrip('/') != url.split('?', 1)[0].rstrip('/'):
+            webpage = self._download_webpage(
+                list_url, playlist_id, 'Downloading trailers page')
+            data = self._extract_videos_json(webpage, playlist_id)
+        if not data:
+            if 'Maintenance in progress' in webpage:
+                raise ExtractorError(
+                    'Rotten Tomatoes is undergoing maintenance', expected=True)
+            raise ExtractorError('Unable to extract data')
 
         if video_id:
             video_data = traverse_obj(data, lambda _, v: v['publicId'] == video_id)
