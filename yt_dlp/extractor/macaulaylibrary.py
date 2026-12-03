@@ -66,7 +66,7 @@ class MacaulayLibraryIE(InfoExtractor):
 
     def _solve_anubis_pow(self, random_data, difficulty):
         prefix = '0' * (int_or_none(difficulty) or 0)
-        for nonce in range(5_000_000):
+        for nonce in range(20_000_000):
             digest = hashlib.sha256(f'{random_data}{nonce}'.encode()).hexdigest()
             if digest.startswith(prefix):
                 return nonce, digest
@@ -91,6 +91,10 @@ class MacaulayLibraryIE(InfoExtractor):
 
         nonce, response = self._solve_anubis_pow(
             random_data, challenge.get('difficulty'))
+        if 'css-load' in (challenge.get('extensions') or []):
+            self._request_webpage(
+                urljoin(url, f'/.within.website/x/cmd/anubis/ext/css-load/{challenge_id}'),
+                asset_id, 'Loading Anubis css-load extension')
         webpage = self._download_webpage(
             urljoin(url, '/.within.website/x/cmd/anubis/api/pass-challenge'),
             asset_id, 'Solving Anubis challenge', query={

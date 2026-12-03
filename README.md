@@ -2711,6 +2711,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **loco**: Use ivory v2 `/streams/playback/` for tokenized HLS; raise `UserNotLive` when the streamer is offline
     * **lovehomeporn**: Use HTTPS Nuevo config and raise login required when the player is replaced by a premium gate
     * **lrt**: Try each live HLS URL and continue when one returns HTTP 403
+    * **macaulaylibrary**: GET Anubis `css-load/{challenge_id}` before `pass-challenge` (otherwise HTTP 403)
     * **maoritv**: maoriplus.co.nz, live/movie URLs, and a dynamic Brightcove account
     * **manyvids**: Fall back to page JSON-LD preview MP4 when the BFF store API returns HTTP 5xx
     * **massengeschmack.tv**: Parse Orangeflix Next.js clip `downloads` (`massengeschmack.tv/play` redirects to `orangeflix.de/clip`)
