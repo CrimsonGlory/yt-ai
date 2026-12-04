@@ -732,6 +732,34 @@ class YoutubeTabBaseInfoExtractor(YoutubeBaseInfoExtractor):
                 self._extract_visitor_data(data, ytcfg)),
             **metadata)
 
+    def _extract_channel_follower_count(self, data, page_header_view_model):
+        count = self._get_count(data, ('header', ..., 'subscriberCountText'))
+        if count is not None:
+            return count
+
+        def from_part(part):
+            if not isinstance(part, dict):
+                return None
+            text = traverse_obj(part, ('text', 'content', {str})) or ''
+            label = part.get('accessibilityLabel') or ''
+            if 'subscriber' not in f'{text} {label}'.lower():
+                return None
+            # Innertube concatenates "9.44K" + "277" into "9.44K277" when
+            # subscriber and video counts share one metadataPart.
+            abbreviated = re.match(r'([\d,.]+)\s*([kKmMbB])', text)
+            if abbreviated:
+                return parse_count(abbreviated.group(0))
+            word = re.search(r'([\d,.]+)\s*(thousand|million|billion)', label.lower())
+            if word:
+                return round(float(word.group(1).replace(',', '')) * {
+                    'thousand': 1000, 'million': 10 ** 6, 'billion': 10 ** 9,
+                }[word.group(2)])
+            return parse_count(text) or parse_count(label)
+
+        return traverse_obj(page_header_view_model, (
+            'metadata', 'contentMetadataViewModel', 'metadataRows', ...,
+            'metadataParts', ..., {from_part}, any))
+
     def _extract_metadata_from_tabs(self, item_id, data):
         info = {'id': item_id}
 
@@ -797,11 +825,7 @@ class YoutubeTabBaseInfoExtractor(YoutubeBaseInfoExtractor):
                       or self._get_text(data, ('header', 'hashtagHeaderRenderer', 'hashtag'))
                       or info['id']),
             'availability': self._extract_availability(data),
-            'channel_follower_count': (
-                self._get_count(data, ('header', ..., 'subscriberCountText'))
-                or traverse_obj(page_header_view_model, (
-                    'metadata', 'contentMetadataViewModel', 'metadataRows', ..., 'metadataParts',
-                    lambda _, v: 'subscribers' in v['text']['content'], 'text', 'content', {parse_count}, any))),
+            'channel_follower_count': self._extract_channel_follower_count(data, page_header_view_model),
             'description': try_get(metadata_renderer, lambda x: x.get('description', '')),
             'tags': (traverse_obj(data, ('microformat', 'microformatDataRenderer', 'tags', ..., {str}))
                      or traverse_obj(metadata_renderer, ('keywords', {lambda x: x and shlex.split(x)}, ...))),
