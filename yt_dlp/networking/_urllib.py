@@ -3,6 +3,7 @@ from __future__ import annotations
 import functools
 import http.client
 import io
+import socket
 import ssl
 import urllib.error
 import urllib.parse
@@ -62,6 +63,40 @@ def _create_http_connection(http_class, source_address, *args, **kwargs):
     return hc
 
 
+class HTTPSConnection(http.client.HTTPSConnection):
+    """Retry TLS on the next DNS address after a handshake/certificate error.
+
+    Some CDNs publish mixed A records where only a subset present a certificate
+    that matches the hostname (cdn.rasset.ie).
+    """
+
+    def connect(self):
+        if self._tunnel_host:
+            super().connect()
+            return
+
+        err = None
+        for af, socktype, proto, _canon, sa in socket.getaddrinfo(
+                self.host, self.port, 0, socket.SOCK_STREAM):
+            sock = None
+            try:
+                sock = socket.socket(af, socktype, proto)
+                if self.timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                    sock.settimeout(self.timeout)
+                if self.source_address:
+                    sock.bind(self.source_address)
+                sock.connect(sa)
+                self.sock = self._context.wrap_socket(sock, server_hostname=self.host)
+                return
+            except (OSError, ssl.SSLError) as e:
+                err = e
+                if sock is not None:
+                    sock.close()
+        if err is not None:
+            raise err
+        raise OSError(f'getaddrinfo returned no addresses for {self.host}')
+
+
 class HTTPHandler(urllib.request.AbstractHTTPHandler):
     """Handler for HTTP requests and responses.
 
@@ -96,7 +131,7 @@ class HTTPHandler(urllib.request.AbstractHTTPHandler):
             _create_http_connection, conn_class, self._source_address), req)
 
     def https_open(self, req):
-        conn_class = self._make_conn_class(http.client.HTTPSConnection, req)
+        conn_class = self._make_conn_class(HTTPSConnection, req)
         return self.do_open(
             functools.partial(
                 _create_http_connection, conn_class, self._source_address),

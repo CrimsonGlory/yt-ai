@@ -2827,7 +2827,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **rockstargames**: Read v4 player JSON (`/v4/{id}/data/{locale}.json`) instead of the dead get-video.json API
     * **rozhlas**: Resolve slugs via the search API; unwrap single-item station playlists
     * **rottentomatoes**: Fall back to `/m/{id}/trailers` JSON when a per-trailer page serves the maintenance shell
-    * **rte:radio**: Extract current `/radio/.../episodes/` catch-up from getplaylist (HLS and Omny MP3)
+    * **rte:radio**: Extract current `/radio/.../episodes/` catch-up from getplaylist (HLS and Omny MP3); urllib retries `cdn.rasset.ie` addresses that present a hostname-mismatched certificate
     * **rtbf**: Use the Auvio BFF and anonymous RedBee play for current `auvio.rtbf.be` URLs
     * **rtl.lu**: Extract ReplayVideo HLS and ReplayAudio MP3 from current Brightspot/Next.js article pages; do not match live `/tele/live` or radio show URLs
     * **rtl.nl**: Use the RTL XL token and watch/play v2 APIs for current video UUIDs (FairPlay/Widevine DRM)
