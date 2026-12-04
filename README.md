@@ -2611,7 +2611,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **dhm**: Support journal articles and JWPlayer/HLS when the XSPF playlist is gone
     * **digiview**: Send an `Origin` header on the player POST
     * **disney**: Prefer Matterhorn `__matterhorn-*__` watch-page JSON (Kaltura flavors) over the retired `/embed/` player
-    * **discogs**: Impersonate Cloudflare on release/master pages and collect YouTube IDs from `i.ytimg.com` thumbs (`api.discogs.com` now returns HTTP 401 without a personal token)
+    * **discogs**: Impersonate Safari on release/master pages and collect YouTube IDs from `i.ytimg.com` thumbs (`api.discogs.com` now returns HTTP 401 without a personal token)
     * **doodstream**: Impersonate the browser and join relative `pass_md5` URLs
     * **douyu**: Sign streams with Node instead of PhantomJS
     * **dplay**: Use Disco playback v3; treat TLS handshake failures on DASH/HLS manifests as missing so the other playback URL can be tried

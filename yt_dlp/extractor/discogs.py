@@ -28,7 +28,7 @@ class DiscogsReleasePlaylistIE(InfoExtractor):
         display_id = f'{playlist_type}{playlist_id}'
 
         # api.discogs.com returns HTTP 401 without a personal token.
-        webpage = self._download_webpage(url, display_id, impersonate=True)
+        webpage = self._download_webpage(url, display_id, impersonate='safari')
         title = unescapeHTML(self._og_search_title(webpage, default='') or '')
         title = re.sub(r'\s*[–|].*Discogs\s*$', '', title).strip() or title or None
 
