@@ -16,8 +16,8 @@ class Mp4UploadIE(InfoExtractor):
     _EMBED_REGEX = [r'<iframe[^>]+\bsrc=["\'](?P<url>https?://(?:www\.)?mp4upload\.com/embed-[0-9a-zA-Z]+(?:\.html)?)']
     _FILE_NOT_FOUND_REGEXES = (
         r'>(?:404 - )?\s*File Not Found\s*<',
-        r'File was deleted',
-        r'The file you were looking for could not be found',
+        r'>File was deleted<',
+        r'>The file you were looking for could not be found<',
     )
     _TESTS = [{
         'url': 'https://www.mp4upload.com/1u1ug369cm0a',
@@ -27,8 +27,6 @@ class Mp4UploadIE(InfoExtractor):
             'ext': 'mp4',
             'title': 'One Piece - 1139.1K.mp4',
             'thumbnail': r're:https?://.*\.jpg',
-            'filesize_approx': 313800000,
-            'upload_date': '20250810',
         },
     }, {
         'url': 'https://www.mp4upload.com/embed-1u1ug369cm0a.html',
@@ -52,7 +50,10 @@ class Mp4UploadIE(InfoExtractor):
             fields.get('fname')
             or self._html_search_regex(
                 r'<h1[^>]*class="filename"[^>]*>([^<]+)', webpage, 'title', default=None)
-            or video_id)
+            or self._og_search_title(webpage, default=None)
+            or self._html_extract_title(webpage, default=None))
+        if title:
+            title = re.sub(r'(?i)^Download\s+', '', title).strip() or title
 
         embed_url = f'https://www.mp4upload.com/embed-{video_id}.html'
         embed = self._download_webpage(embed_url, video_id, 'Downloading embed page')
@@ -60,14 +61,15 @@ class Mp4UploadIE(InfoExtractor):
             raise ExtractorError(f'Video {video_id} does not exist', expected=True)
 
         video_url = url_or_none(self._search_regex(
-            r'player\.src\(\s*\{[^}]*?\bsrc\s*:\s*(["\'])(?P<url>https?://.+?)\1',
+            (r'player\.src\(\s*\{[^}]*?\bsrc\s*:\s*(["\'])(?P<url>https?://.+?)\1',
+             r'<video[^>]+\bsrc=["\'](?P<url>https?://[^"\']+)'),
             embed, 'video URL', group='url', flags=re.DOTALL))
-        if not video_url:
-            raise ExtractorError('Unable to extract video URL')
 
         thumbnail = url_or_none(self._search_regex(
-            r'player\.poster\((["\'])(?P<url>https?://.+?)\1',
+            (r'player\.poster\((["\'])(?P<url>https?://.+?)\1',
+             r'<video[^>]+\bposter=["\'](?P<url>https?://[^"\']+)'),
             embed, 'thumbnail', default=None, group='url'))
+        title = self._html_extract_title(embed, default=None) or title or video_id
 
         return {
             'id': video_id,

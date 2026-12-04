@@ -2437,7 +2437,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **MisterRogers** (`misterrogers.org`): Brightcove `video-js` player IDs from public `/videos/` clips and `/video-playlist/` pages. Request: [yt-dlp/yt-dlp#8263](https://github.com/yt-dlp/yt-dlp/issues/8263)
     * **MoverUz** (`mover.uz`): Decode obfuscated Playerjs `#2` config (variable-length `//` junk) and fall back to labeled `v.mover.uz` `{id}_h/_m.mp4` URLs. Request: [yt-dlp/yt-dlp#9579](https://github.com/yt-dlp/yt-dlp/issues/9579)
     * **Mp4Porn** (`mp4porn.space`): Player `url_v` `/play` MP4 and `/play_hls` HLS with a site Referer. Request: [yt-dlp/yt-dlp#15302](https://github.com/yt-dlp/yt-dlp/issues/15302)
-    * **Mp4Upload** (`mp4upload.com`): Video.js `player.src` MP4 from embed pages with a site Referer. Request: [yt-dlp/yt-dlp#14075](https://github.com/yt-dlp/yt-dlp/issues/14075)
+    * **Mp4Upload** (`mp4upload.com`): Video.js `player.src` or HTML5 `<video src>` MP4 from embed pages with a site Referer. Request: [yt-dlp/yt-dlp#14075](https://github.com/yt-dlp/yt-dlp/issues/14075)
     * **Musi** (`feelthemusi.com`): Public `/api/v4/playlists/fetch` JSON and YouTube video IDs. Request: [yt-dlp/yt-dlp#12931](https://github.com/yt-dlp/yt-dlp/issues/12931)
     * **MusicBrainz** (`musicbrainz.org`): MusicBrainz WS/2 URL relationships, preferring YouTube/SoundCloud/Audius/Audiomack/Bandcamp. Request: [yt-dlp/yt-dlp#13673](https://github.com/yt-dlp/yt-dlp/issues/13673)
     * **MyFreeCams** (`myfreecams.com`): Public `api-edge` `usernameLookup` JSON and `edgevideo` HLS for live rooms. Request: [yt-dlp/yt-dlp#1784](https://github.com/yt-dlp/yt-dlp/issues/1784)
