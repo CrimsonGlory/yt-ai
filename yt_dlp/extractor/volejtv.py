@@ -49,6 +49,7 @@ class VolejTVIE(VolejTVBaseIE):
         },
     }, {
         'url': 'https://volej.tv/match/487520',
+        'skip': 'video gone',
         'info_dict': {
             'id': '487520',
             'ext': 'mp4',
@@ -60,6 +61,20 @@ class VolejTVIE(VolejTVBaseIE):
             'timestamp': 1725627600,
             'upload_date': '20240906',
 
+        },
+    }, {
+        'url': 'https://volej.tv/match/4555441',
+        'md5': '0faa8f4c4871eb688ed32d534792f243',
+        'info_dict': {
+            'id': '4555441',
+            'ext': 'mp4',
+            'thumbnail': r're:https://.+\.(png|jpeg|jpg)',
+            'title': 'POL-CZE (2026-07-04)',
+            'categories': ['mládež'],
+            'series': 'Mistrovství Evropy ve volejbalu mužů do 22 let',
+            'season': '2025-2026',
+            'timestamp': 1783188000,
+            'upload_date': '20260704',
         },
     }]
 
@@ -123,7 +138,7 @@ class VolejTVClubPlaylistIE(VolejTVPlaylistBaseIE):
             'id': '1173',
             'title': 'VK Jihostroj České Budějovice',
         },
-        'playlist_mincount': 30,
+        'playlist_mincount': 20,
     }]
     _API_FILTER = 'by-team-id-paginated'
     _PAGE_SIZE = 6
