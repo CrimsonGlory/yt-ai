@@ -20,6 +20,7 @@ class EttuTvIE(InfoExtractor):
 
     _TESTS = [{
         'url': 'https://www.ettu.tv/videos/0/500',
+        'skip': 'video gone',
         'md5': 'cf246b940b8d9570c5717a9711891464',
         'info_dict': {
             'id': '500',
@@ -28,6 +29,20 @@ class EttuTvIE(InfoExtractor):
             'thumbnail': r're:https?://.+\.(?:jpg|png)',
             'timestamp': 1759918707,
             'upload_date': '20251008',
+            'view_count': int,
+            'is_live': False,
+        },
+    }, {
+        'url': 'https://www.ettu.tv/videos/0/1500',
+        'md5': 'b8a510f8e7b22bfad14f922a0766584f',
+        'info_dict': {
+            'id': '1500',
+            'ext': 'mp4',
+            'title': 'ARLIA, Nicole VS BETZ, Ramona Maarit',
+            'description': 'BROADCAST_MATCH_VIDEO_DESCRIPTION',
+            'thumbnail': r're:https?://.+\.(?:jpg|jpeg|png)',
+            'timestamp': 1773985110,
+            'upload_date': '20260320',
             'view_count': int,
             'is_live': False,
         },
