@@ -41,7 +41,7 @@ class HKETIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        webpage = self._download_webpage(url, video_id)
+        webpage = self._download_webpage(url, video_id, impersonate=True)
 
         attrs = extract_attributes(self._search_regex(
             r'(<video\b[^>]+>)', webpage, 'video player', default=''))
