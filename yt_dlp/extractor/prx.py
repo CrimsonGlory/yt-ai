@@ -3,6 +3,7 @@ import re
 
 from .common import InfoExtractor, SearchInfoExtractor
 from ..utils import (
+    ExtractorError,
     clean_html,
     extract_attributes,
     get_element_by_class,
@@ -21,9 +22,17 @@ class PRXBaseIE(InfoExtractor):
 
     def _call_api(self, item_id, path, query=None, fatal=True, note='Downloading CMS API JSON',
                   expected_status=None):
-        return self._download_json(
+        res = self._download_webpage_handle(
             urljoin('https://cms.prx.org/api/v1/', path), item_id, query=query,
             fatal=fatal, note=note, expected_status=expected_status)
+        if res is False:
+            return None
+        content, _urlh = res
+        if not content.lstrip().startswith(('{', '[')):
+            if fatal:
+                raise ExtractorError('CMS API returned non-JSON', video_id=item_id)
+            return None
+        return self._parse_json(content, item_id, fatal=fatal)
 
     @staticmethod
     def _get_prx_embed_response(response, section):
@@ -372,12 +381,14 @@ class PRXStoryIE(PRXBaseIE):
                 'ext': 'mp3',
                 'vcodec': 'none',
                 'duration': int_or_none(attrs.get('data-duration')),
+                'impersonate': True,
             })
         return pieces
 
     def _extract_exchange_story(self, story_id):
         webpage = self._download_webpage(
-            f'https://exchange.prx.org/pieces/{story_id}', story_id, query={'m': 'false'})
+            f'https://exchange.prx.org/pieces/{story_id}', story_id, query={'m': 'false'},
+            impersonate=True)
         audio_pieces = self._extract_exchange_audio_pieces(webpage)
         if not audio_pieces:
             self.raise_login_required('This PRX piece is not publicly streamable')
@@ -427,7 +438,7 @@ class PRXStoryIE(PRXBaseIE):
     def _real_extract(self, url):
         story_id = self._match_id(url)
         response = self._call_api(
-            story_id, f'stories/{story_id}', fatal=False, expected_status=(401, 403))
+            story_id, f'stories/{story_id}', fatal=False, expected_status=(202, 401, 403))
         story = self._extract_story(response)
         if story and (story.get('formats') or story.get('entries')):
             return story
