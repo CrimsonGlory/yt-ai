@@ -28,7 +28,7 @@ class MemobaseIE(InfoExtractor):
             'thumbnail': r're:https://media\.memobase\.ch/memo/.+',
             'release_year': 1964,
             'uploader': 'Zentrum elektronische Medien',
-            'tags': ['Historische Ereignisse', 'Landesausstellung 1964', 'Kalter Krieg'],
+            'tags': ['Historische Ereignisse', 'Kalter Krieg', 'Landesausstellung 1964'],
         },
     }, {
         'url': 'https://memobase.ch/object/zem-001-F_20_d_f_i_Expo',
@@ -151,6 +151,7 @@ class MemobaseIE(InfoExtractor):
         for item in keywords or []:
             if isinstance(item, str):
                 tags.extend(t.strip() for t in item.split(',') if t.strip())
+        tags = sorted(dict.fromkeys(tags))
 
         release_year = None
         for key in ('dateCreated', 'datePublished', 'uploadDate'):
