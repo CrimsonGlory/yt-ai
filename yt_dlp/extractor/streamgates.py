@@ -67,6 +67,26 @@ class StreamgatesIE(InfoExtractor):
                 )
         return formats, subtitles
 
+    def _mxp_src(self, webpage, video_id):
+        mxp = self._search_json(
+            r'window\.MXP_CONFIG\s*=', webpage, 'MXP config', video_id,
+            transform_source=js_to_json, default=None)
+        if not mxp:
+            return None
+        src = {}
+        for source in traverse_obj(mxp, ('sources', lambda _, v: v['url'])):
+            source_url = url_or_none(source['url'])
+            if not source_url:
+                continue
+            source_type = (source.get('type') or determine_ext(source_url)).lower()
+            if source_type in ('hls', 'm3u8'):
+                src['hls'] = source_url
+            elif source_type in ('dash', 'mpd'):
+                src['dash'] = source_url
+            else:
+                src.setdefault('mp4', []).append(source_url)
+        return src or None
+
     def _real_extract(self, url):
         video_id = self._match_id(url)
         webpage = self._download_webpage(url, video_id)
@@ -76,11 +96,13 @@ class StreamgatesIE(InfoExtractor):
         )
         if src is None:
             settings = self._search_json(
-                r'(?:var|const|let)\s+settings\s*=', webpage, 'player settings', video_id, transform_source=js_to_json,
-            )
+                r'(?:var|const|let)\s+settings\s*=', webpage, 'player settings', video_id,
+                transform_source=js_to_json, default=None)
             src = traverse_obj(settings, 'src')
         if not src:
-            raise ExtractorError('Unable to extract Radiant Media Player source', expected=True)
+            src = self._mxp_src(webpage, video_id)
+        if not src:
+            raise ExtractorError('Unable to extract player source', expected=True)
 
         headers = {'Referer': 'https://cplayer.streamgates.net/'}
         formats, subtitles = self._add_src_formats(src, video_id, headers)
@@ -88,7 +110,8 @@ class StreamgatesIE(InfoExtractor):
             raise ExtractorError('No video formats found', expected=True)
 
         title = (
-            traverse_obj(src, ('contentTitle', {str})) or self._html_extract_title(webpage, default=None) or video_id
+            traverse_obj(src, ('contentTitle', {str}))
+            or self._html_extract_title(webpage, default=None) or video_id
         )
         query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
 
