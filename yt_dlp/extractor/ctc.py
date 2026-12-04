@@ -1,3 +1,6 @@
+import http.client
+import urllib.parse
+
 from .common import InfoExtractor
 from ..utils import (
     int_or_none,
@@ -17,6 +20,32 @@ class CTCBaseIE(InfoExtractor):
     def _download_page_data(self, path, video_id):
         return self._download_json(
             f'{self._API_BASE}{path.strip("/")}/', video_id, impersonate=True)
+
+    def _resolve_cdn_url(self, url, video_id):
+        # anubis.ctc.ru 302s browser clients to top-b-*.sun-tv.ru, which does
+        # not resolve on many networks. Read Location without following it
+        # and map that host onto ctc.ru.
+        parsed = urllib.parse.urlparse(url)
+        if not parsed.hostname:
+            return url
+        try:
+            conn = http.client.HTTPSConnection(
+                parsed.hostname, timeout=self.get_param('socket_timeout') or 20)
+            path = parsed.path + (('?' + parsed.query) if parsed.query else '')
+            conn.request('GET', path, headers={
+                'User-Agent': 'yt-dlp',
+                'Connection': 'close',
+            })
+            resp = conn.getresponse()
+            location = resp.getheader('Location')
+            status = resp.status
+            resp.read()
+            conn.close()
+        except OSError:
+            return url.replace('sun-tv.ru', 'ctc.ru')
+        if status in (301, 302, 303, 307, 308) and location:
+            return urllib.parse.urljoin(url, location).replace('sun-tv.ru', 'ctc.ru')
+        return url.replace('sun-tv.ru', 'ctc.ru')
 
 
 class CTCIE(CTCBaseIE):
@@ -79,7 +108,7 @@ class CTCIE(CTCBaseIE):
         formats, subtitles, has_drm = [], {}, False
         seen_urls = set()
         for stream in traverse_obj(playlist_item, ('streams', lambda _, v: url_or_none(v['url']))):
-            stream_url = stream['url']
+            stream_url = self._resolve_cdn_url(stream['url'], video_id)
             if stream_url in seen_urls:
                 continue
             seen_urls.add(stream_url)
@@ -89,7 +118,8 @@ class CTCIE(CTCBaseIE):
             protocol = (stream.get('protocol') or '').upper()
             if protocol == 'HLS':
                 fmts, subs = self._extract_m3u8_formats_and_subtitles(
-                    stream_url, video_id, 'mp4', m3u8_id='hls', fatal=False)
+                    stream_url, video_id, 'mp4', m3u8_id='hls', fatal=False,
+                    impersonate=False)
             elif protocol == 'DASH':
                 fmts, subs = self._extract_mpd_formats_and_subtitles(
                     stream_url, video_id, mpd_id='dash', fatal=False)
