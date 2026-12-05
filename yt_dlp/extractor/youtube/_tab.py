@@ -2068,6 +2068,7 @@ class YoutubeTabIE(YoutubeTabBaseInfoExtractor):
             'uploader_id': '@coletdjnz',
             'uploader': 'cole-dlp-test-acc',
             'availability': 'public',
+            'channel_follower_count': int,
         },
         'playlist': [{
             'info_dict': {
