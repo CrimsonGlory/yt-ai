@@ -66,9 +66,17 @@ class JavtifulIE(InfoExtractor):
                 continue
             media_type = source.get('type') if isinstance(source.get('type'), str) else ''
             height = int_or_none(source.get('size'))
+            http_headers = {
+                'Referer': url,
+                'Origin': 'https://javtiful.com',
+            }
             if 'mpegurl' in media_type.lower() or determine_ext(src) == 'm3u8':
                 fmts, subs = self._extract_m3u8_formats_and_subtitles(
-                    src, video_id, 'mp4', m3u8_id='hls', fatal=False)
+                    src, video_id, 'mp4', m3u8_id='hls', fatal=False,
+                    impersonate=True, headers=http_headers)
+                for fmt in fmts:
+                    fmt['impersonate'] = True
+                    fmt.setdefault('http_headers', {}).update(http_headers)
                 formats.extend(fmts)
                 self._merge_subtitles(subs, target=subtitles)
                 continue
@@ -77,6 +85,8 @@ class JavtifulIE(InfoExtractor):
                 'ext': mimetype2ext(media_type) or determine_ext(src, 'mp4'),
                 'height': height,
                 'format_id': str(height) if height else 'http',
+                'http_headers': http_headers,
+                'impersonate': True,
             })
         return formats, subtitles
 
@@ -87,12 +97,13 @@ class JavtifulIE(InfoExtractor):
         playback = traverse_obj(config, ('playback', {dict})) or {}
         endpoint = urljoin(url, playback['endpoint']) if playback.get('endpoint') else None
         ticket = traverse_obj(playback, ('ticket', {str}))
-        if not endpoint or not ticket:
+        # Tokenized `/playback/token=` endpoints do not send a ticket field.
+        if not endpoint:
             return [], {}
 
         csrf = traverse_obj(self._download_json(
             urljoin(url, config.get('csrfUrl') or '/csrf-token'), video_id,
-            'Downloading CSRF token', fatal=False, headers={
+            'Downloading CSRF token', fatal=False, impersonate=True, headers={
                 'Accept': 'application/json',
                 'Referer': url,
                 'X-Requested-With': 'XMLHttpRequest',
@@ -104,18 +115,21 @@ class JavtifulIE(InfoExtractor):
             'Referer': url,
             'X-Requested-With': 'XMLHttpRequest',
         }
-        postdata = {'ticket': ticket}
+        postdata = {}
+        if ticket:
+            postdata['ticket'] = ticket
         if csrf:
             headers['X-CSRF-TOKEN'] = csrf
             postdata['_token'] = csrf
         playback_json = self._download_json(
             endpoint, video_id, 'Downloading playback sources',
-            data=urlencode_postdata(postdata), headers=headers, fatal=False) or {}
+            data=urlencode_postdata(postdata) if postdata else b'',
+            headers=headers, impersonate=True, fatal=False) or {}
         return self._extract_player_sources(playback_json.get('sources'), url, video_id)
 
     def _real_extract(self, url):
         video_id, display_id = self._match_valid_url(url).group('id', 'display_id')
-        webpage = self._download_webpage(url, video_id)
+        webpage = self._download_webpage(url, video_id, impersonate=True)
 
         formats, subtitles = self._extract_playback_sources(webpage, url, video_id)
         if not formats:
