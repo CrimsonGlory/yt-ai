@@ -24,7 +24,7 @@ class GeniusIE(InfoExtractor):
             'duration': 388.416,
             'upload_date': '20221005',
             'timestamp': 1664982341,
-            'thumbnail': r're:^https?://.*\.jpg$',
+            'thumbnail': r're:^https?://.+\.jpg',
         },
     }, {
         'url': 'https://genius.com/videos/Breaking-down-drakes-certified-lover-boy-kanye-beef-way-2-sexy-cudi',
@@ -39,7 +39,7 @@ class GeniusIE(InfoExtractor):
             'duration': 2685.099,
             'upload_date': '20210909',
             'timestamp': 1631209167,
-            'thumbnail': r're:^https?://.*\.jpg$',
+            'thumbnail': r're:^https?://.+\.jpg',
         },
     }, {
         'url': 'https://genius.com/a/cordae-anderson-paak-break-down-the-meaning-of-two-tens',
@@ -54,7 +54,7 @@ class GeniusIE(InfoExtractor):
             'duration': 361.813,
             'upload_date': '20230301',
             'timestamp': 1677703908,
-            'thumbnail': r're:^https?://.*\.jpg$',
+            'thumbnail': r're:^https?://.+\.jpg',
         },
     }]
 
