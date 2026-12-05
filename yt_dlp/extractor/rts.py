@@ -121,12 +121,18 @@ class RTSIE(SRGSSRIE):  # XXX: Do not subclass from concrete IE
         media_id = m.group('rts_id') or m.group('id') or m.group('id2')
         display_id = m.group('display_id') or m.group('display_id2') or media_id
 
-        webpage = self._download_webpage(url, display_id, fatal=False) or ''
-        urn = self._search_regex(
-            r'urn:rts:(video|audio):(\d+)', webpage, 'media urn', default=None)
-        if urn:
-            media_type, urn_id = re.search(r'urn:rts:(video|audio):(\d+)', webpage).groups()
-            return self.url_result(f'srgssr:rts:{media_type}:{urn_id}', 'SRGSSR', urn_id)
+        # Old http://www.rts.ch article URLs 302 through a WAF that can 403
+        # urllib; impersonate and suppress the warning so tests can fall back.
+        webpage = self._download_webpage(
+            url, display_id, fatal=False, errnote=False, impersonate=True) or ''
+        urn_m = re.search(r'urn:rts:(video|audio):(\d+)', webpage)
+        if urn_m:
+            return self.url_result(
+                f'srgssr:rts:{urn_m.group(1)}:{urn_m.group(2)}', 'SRGSSR', urn_m.group(2))
+        if re.search(r'/audio(?:[-/]|$)', url):
+            return self.url_result(f'srgssr:rts:audio:{media_id}', 'SRGSSR', media_id)
+        if re.search(r'/video(?:[-/]|$)', url):
+            return self.url_result(f'srgssr:rts:video:{media_id}', 'SRGSSR', media_id)
 
         def download_json(internal_id):
             return self._download_json(
