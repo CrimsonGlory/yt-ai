@@ -3,7 +3,6 @@ import re
 
 from .common import InfoExtractor
 from ..utils import (
-    ExtractorError,
     extract_attributes,
     int_or_none,
     join_nonempty,
@@ -65,12 +64,17 @@ class MacaulayLibraryIE(InfoExtractor):
     }]
 
     def _solve_anubis_pow(self, random_data, difficulty):
-        prefix = '0' * (int_or_none(difficulty) or 0)
-        for nonce in range(20_000_000):
-            digest = hashlib.sha256(f'{random_data}{nonce}'.encode()).hexdigest()
+        difficulty = int_or_none(difficulty) or 0
+        prefix = '0' * difficulty
+        # difficulty 5 ~ 1e6 hashes; 7 ~ 2.7e8. Search a few times the expected
+        # work, then fall back to Open Graph + Cornell CDN (no Anubis cookie).
+        limit = min(80_000_000, max(20_000_000, 6 * (16 ** min(difficulty, 6))))
+        payload = random_data.encode()
+        for nonce in range(limit):
+            digest = hashlib.sha256(payload + str(nonce).encode()).hexdigest()
             if digest.startswith(prefix):
                 return nonce, digest
-        raise ExtractorError('Unable to solve Anubis proof-of-work challenge', expected=True)
+        return None, None
 
     def _download_macaulay_webpage(self, url, asset_id):
         webpage = self._download_webpage(url, asset_id)
@@ -84,13 +88,14 @@ class MacaulayLibraryIE(InfoExtractor):
         challenge_id = challenge.get('id')
         method = challenge.get('method') or 'fast'
         if method != 'fast':
-            raise ExtractorError(
-                f'Unsupported Anubis challenge method {method!r}', expected=True)
+            return webpage
         if not random_data or not challenge_id:
-            raise ExtractorError('Unable to parse Anubis challenge', expected=True)
+            return webpage
 
         nonce, response = self._solve_anubis_pow(
             random_data, challenge.get('difficulty'))
+        if nonce is None:
+            return webpage
         if 'css-load' in (challenge.get('extensions') or []):
             self._request_webpage(
                 urljoin(url, f'/.within.website/x/cmd/anubis/ext/css-load/{challenge_id}'),
@@ -107,11 +112,20 @@ class MacaulayLibraryIE(InfoExtractor):
         if self._search_json(
                 r'<script[^>]+id=["\']anubis_challenge["\'][^>]*>',
                 webpage, 'anubis challenge', asset_id, default=None):
-            raise ExtractorError('Anubis challenge was not accepted', expected=True)
+            return webpage
         if 'id="__NUXT_DATA__"' not in webpage and 'window.__NUXT__' not in webpage:
             webpage = self._download_webpage(
                 url, asset_id, 'Downloading webpage after Anubis')
         return webpage
+
+    def _cdn_media_ok(self, url, asset_id, note):
+        urlh = self._request_webpage(
+            url, asset_id, note=note, fatal=False, expected_status=lambda c: True,
+            headers={'Range': 'bytes=0-64'})
+        if not urlh:
+            return False
+        ctype = (urlh.headers.get('Content-Type') or '').lower()
+        return urlh.status < 400 and 'html' not in ctype
 
     def _search_asset_str(self, webpage, field, pattern=r'[^"]+'):
         return self._search_regex(
@@ -122,7 +136,7 @@ class MacaulayLibraryIE(InfoExtractor):
         webpage = self._download_macaulay_webpage(url, asset_id)
 
         asset = traverse_obj(
-            self._search_nuxt_json(webpage, asset_id, fatal=False),
+            self._search_nuxt_json(webpage, asset_id, fatal=False, default={}),
             ('data', f'specimen-{asset_id}', 'asset', {dict})) or {}
         taxonomy = traverse_obj(asset, ('taxonomy', {dict})) or {}
         location = traverse_obj(asset, ('location', {dict})) or {}
@@ -134,6 +148,7 @@ class MacaulayLibraryIE(InfoExtractor):
             self.raise_no_formats('This Macaulay Library asset is a photo', expected=True)
 
         is_video = media_type == 'v' or mime_type.startswith('video/')
+        is_audio = media_type == 'a' or mime_type.startswith('audio/')
         formats = []
         thumbnail = (
             f'{self._CDN_BASE}{asset_id}/1200'
@@ -141,9 +156,12 @@ class MacaulayLibraryIE(InfoExtractor):
         video_attrs = extract_attributes(self._search_regex(
             r'(<video[^>]+>)', webpage, 'video tag', default='') or '')
         video_url = video_attrs.get('src')
-        if not video_url and is_video:
+        if not video_url and not is_audio:
             height = int_or_none(asset.get('height')) or 1280
-            video_url = f'{self._CDN_BASE}{asset_id}/mp4/{height}'
+            candidate = f'{self._CDN_BASE}{asset_id}/mp4/{height}'
+            if is_video or self._cdn_media_ok(candidate, asset_id, 'Checking video CDN'):
+                video_url = candidate
+                is_video = True
         if video_url:
             height = int_or_none(self._search_regex(
                 r'/mp4/(\d+)', video_url, 'height', default=None))
@@ -153,14 +171,17 @@ class MacaulayLibraryIE(InfoExtractor):
                 'format_id': join_nonempty('mp4', height),
                 'height': height,
             })
-            thumbnail = video_attrs.get('poster') or thumbnail
+            thumbnail = video_attrs.get('poster') or thumbnail or f'{self._CDN_BASE}{asset_id}/1200'
         elif not is_video:
-            formats.append({
-                'url': f'{self._CDN_BASE}{asset_id}/mp3',
-                'ext': 'mp3',
-                'format_id': 'mp3',
-                'vcodec': 'none',
-            })
+            audio_url = f'{self._CDN_BASE}{asset_id}/mp3'
+            if is_audio or self._cdn_media_ok(audio_url, asset_id, 'Checking audio CDN'):
+                formats.append({
+                    'url': audio_url,
+                    'ext': 'mp3',
+                    'format_id': 'mp3',
+                    'vcodec': 'none',
+                })
+                thumbnail = thumbnail or self._og_search_thumbnail(webpage, default=None)
 
         if not formats:
             self.raise_no_formats('No video or audio URL found', expected=True)
@@ -168,14 +189,19 @@ class MacaulayLibraryIE(InfoExtractor):
         tags = asset.get('tags') or re.findall(
             r'"([^"]+)"',
             self._search_regex(r'\btags:\[([^\]]*)\]', webpage, 'tags', default='') or '')
+        description = self._og_search_description(webpage, default=None)
+        uploader = asset.get('userDisplayName') or self._search_asset_str(webpage, 'userDisplayName')
+        if not uploader:
+            uploader = self._search_regex(
+                r'©\s*([^;]+)', description or '', 'uploader', default=None)
 
         return {
             'id': asset_id,
             'title': self._og_search_title(webpage),
             'alt_title': taxonomy.get('sciName') or self._search_asset_str(webpage, 'sciName'),
-            'description': self._og_search_description(webpage, default=None),
+            'description': description,
             'thumbnail': thumbnail,
-            'uploader': asset.get('userDisplayName') or self._search_asset_str(webpage, 'userDisplayName'),
+            'uploader': uploader,
             'uploader_id': asset.get('userId') or self._search_asset_str(webpage, 'userId', r'USER\d+'),
             'location': join_nonempty(
                 location.get('locality') or self._search_asset_str(webpage, 'locality'),

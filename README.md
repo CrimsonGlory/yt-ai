@@ -2420,7 +2420,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **LookMovie2** (`lookmovie2.to`): Play-page `movie_storage`/`show_storage` hash plus `/api/v1/security/{movie,episode}-access` HLS. Request: [yt-dlp/yt-dlp#8951](https://github.com/yt-dlp/yt-dlp/issues/8951)
     * **LuluStream** (`lulustream.com`): Packed JWPlayer HLS from embed pages (CDN token is bound to User-Agent and Accept-Language); rewrite retired `luluvid`/`luluvdo`/`luluvdoo` hosts onto `lulustream.com`. Request: [yt-dlp/yt-dlp#16656](https://github.com/yt-dlp/yt-dlp/issues/16656)
     * **Luticlip** (`luticlip.com`): HTML5 Video.js MP4 from RetroTube pages with Range-chunked takcdn downloads. Request: [yt-dlp/yt-dlp#16465](https://github.com/yt-dlp/yt-dlp/issues/16465)
-    * **MacaulayLibrary** (`macaulaylibrary.org`): Solve Anubis PoW, parse `__NUXT_DATA__` asset JSON, then download Cornell CDN video/audio. Request: [yt-dlp/yt-dlp#9292](https://github.com/yt-dlp/yt-dlp/issues/9292)
+    * **MacaulayLibrary** (`macaulaylibrary.org`): Solve Anubis PoW when difficulty is at most 5, parse `__NUXT_DATA__` asset JSON, and download Cornell CDN video/audio; skip harder Anubis challenges and use Open Graph plus the public CDN. Request: [yt-dlp/yt-dlp#9292](https://github.com/yt-dlp/yt-dlp/issues/9292)
     * **Mat6Tube** (`mat6tube.com`): JWPlayer `window.playlist` progressive MP4s from watch pages. Request: [yt-dlp/yt-dlp#14613](https://github.com/yt-dlp/yt-dlp/issues/14613)
     * **MatreshkaTV** (`matreshka.tv`): Public `/api/video-service/v1/video/{id}` JSON for signed HLS on `c4-video.cmtv.ru`. Raise an expected error when the site serves a shutdown placeholder instead of JSON. Request: [yt-dlp/yt-dlp#15380](https://github.com/yt-dlp/yt-dlp/issues/15380)
     * **MeansTV** (`means.tv`): Uscreen `/program_content` Mux HLS; collections via `/collection_homepage`. Request: [yt-dlp/yt-dlp#12026](https://github.com/yt-dlp/yt-dlp/issues/12026)
@@ -2711,7 +2711,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **loco**: Use ivory v2 `/streams/playback/` for tokenized HLS; raise `UserNotLive` when the streamer is offline
     * **lovehomeporn**: Use HTTPS Nuevo config and raise login required when the player is replaced by a premium gate
     * **lrt**: Try each live HLS URL and continue when one returns HTTP 403
-    * **macaulaylibrary**: GET Anubis `css-load/{challenge_id}` before `pass-challenge` (otherwise HTTP 403)
+    * **macaulaylibrary**: GET Anubis `css-load/{challenge_id}` before `pass-challenge`; skip Anubis difficulty above 5 and download Cornell CDN video/audio plus Open Graph metadata instead
     * **maoritv**: maoriplus.co.nz, live/movie URLs, and a dynamic Brightcove account
     * **manyvids**: Fall back to page JSON-LD preview MP4 when the BFF store API returns HTTP 5xx
     * **massengeschmack.tv**: Parse Orangeflix Next.js clip `downloads` (`massengeschmack.tv/play` redirects to `orangeflix.de/clip`)
