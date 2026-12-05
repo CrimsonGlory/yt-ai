@@ -46,6 +46,7 @@ class DigitalerLesesaalIE(InfoExtractor):
         'only_matching': True,
     }, {
         'url': 'https://digitaler-lesesaal.bundesarchiv.de/lixe/view/9482ea42-6295-4e9c-8754-d690cb76ac32',
+        'skip': 'liXe player currently unavailable (content not available page)',
         'md5': '15a1d4db904191236cd67c733686db05',
         'info_dict': {
             'id': '9482ea42-6295-4e9c-8754-d690cb76ac32',
@@ -59,6 +60,8 @@ class DigitalerLesesaalIE(InfoExtractor):
         player_url = f'{self._PLAYER_BASE}/view/{uuid}'
         webpage = self._download_webpage(
             player_url, video_id, note='Downloading liXe player page')
+        if 'currently not available' in webpage.lower() or 'derzeit leider nicht' in webpage.lower():
+            raise ExtractorError('liXe player is currently unavailable', expected=True)
         player = self._search_json(r'var\s+data\s*=', webpage, 'liXe player data', video_id)
         path = traverse_obj(player, ('path', {str})) or f'{uuid[:2]}/{uuid[2:4]}/{uuid}'
         files_base = f'{self._PLAYER_BASE}/files/{path}/'
