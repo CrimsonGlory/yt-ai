@@ -21,7 +21,7 @@ class GameDevTVDashboardIE(InfoExtractor):
     _NETRC_MACHINE = 'gamedevtv'
     _TESTS = [{
         'url': 'https://gamedev.tv/courses/get-started-unity',
-        'md5': '1e5c52d15a0c3bb94d85a02df89f7832',
+        'md5': '9206f8477bef2fa06dc3148899e76caa',
         'info_dict': {
             'id': '6e4152e1-9645-415a-9efb-d20abebb1f85',
             'ext': 'mp4',
