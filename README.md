@@ -2635,7 +2635,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **faz**: Follow YouTube embeds
     * **filmarchiv**: Fetch HLS from `cdn.filmarchiv.at` over HTTP; Fastly HTTPS presents a default SNI certificate that does not match the hostname
     * **filmweb**: GraphQL clip query and YouTube embeds; broader article URLs
-    * **flickr**: Impersonate the browser when fetching the API key
+    * **flickr**: Impersonate the browser when fetching the API key; if REST `photos.getInfo` / `video.getStreamInfo` returns HTTP 502, read `modelExport` from the photo page and `/photos/{user}/{id}/play/{quality}/{secret}/` MP4s
     * **fptplay**: Sign the v7.1 API
     * **francetv**: Read `siId` from the page JSON when Next.js flight data has no `options.id`
     * **freespeech**: Zype embeds, live-tv URLs, and browser impersonation
