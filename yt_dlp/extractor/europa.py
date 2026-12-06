@@ -63,8 +63,8 @@ class EuropaIE(InfoExtractor):
             'thumbnail': 'https://vod.prd.commavservices.eu/15/109295/THUMB_M_I109295INT1W_03.jpg?latest=0003410993',
             'timestamp': 1443762600,
             'upload_date': '20151002',
-            'modified_timestamp': 1795618807,
-            'modified_date': '20261125',
+            'modified_timestamp': 1796507604,
+            'modified_date': '20261205',
             'view_count': int,
         },
     }, {
