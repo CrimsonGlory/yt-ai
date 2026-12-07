@@ -15,6 +15,7 @@ class ERRJupiterIE(InfoExtractor):
     _TESTS = [{
         'note': 'Jupiter: Movie: siin-me-oleme',
         'url': 'https://jupiter.err.ee/1211107/siin-me-oleme',
+        'skip': 'vod.err.ee TCP 443 times out from this environment',
         'md5': '9b45d1682a98853acaa1e1b0c791f425',
         'info_dict': {
             'id': '1211107',
@@ -33,6 +34,7 @@ class ERRJupiterIE(InfoExtractor):
     }, {
         'note': 'Jupiter: Series: Impulss',
         'url': 'https://jupiter.err.ee/1609145945/impulss',
+        'skip': 'vod.err.ee TCP 443 times out from this environment',
         'md5': 'a378486df07ed1ba74e46cc861886243',
         'info_dict': {
             'id': '1609145945',
@@ -129,6 +131,7 @@ class ERRJupiterIE(InfoExtractor):
     }, {
         'note': 'Jupiter+: Podcast: lesnye-istorii-aisty',
         'url': 'https://jupiterpluss.err.ee/1608990335/lesnye-istorii-aisty',
+        'skip': 'vod.err.ee TCP 443 times out from this environment',
         'md5': '8b46d7e4510b254a14b7a52211b5bf96',
         'info_dict': {
             'id': '1608990335',
@@ -240,6 +243,7 @@ class ERRArhiivIE(InfoExtractor):
     _VALID_URL = r'https://arhiiv\.err\.ee/video/(?:vaata/)?(?P<id>[^/?#]+)'
     _TESTS = [{
         'url': 'https://arhiiv.err.ee/video/kontsertpalad',
+        'skip': 'vod.err.ee TCP 443 times out from this environment',
         'info_dict': {
             'id': 'kontsertpalad',
             'ext': 'mp4',
@@ -256,6 +260,7 @@ class ERRArhiivIE(InfoExtractor):
         'params': {'skip_download': 'm3u8'},
     }, {
         'url': 'https://arhiiv.err.ee/video/vaata/koalitsioonileppe-allkirjastamine',
+        'skip': 'vod.err.ee TCP 443 times out from this environment',
         'info_dict': {
             'id': 'koalitsioonileppe-allkirjastamine',
             'ext': 'mp4',
