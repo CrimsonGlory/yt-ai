@@ -95,8 +95,9 @@ class TencentBaseIE(InfoExtractor):
                     f['http_headers'] = http_headers
                 formats.extend(fmts)
                 self._merge_subtitles(subs, target=subtitles)
-            # video.dispatch.tc.qq.com returns HTTP 418 even with impersonation.
-            elif 'video.dispatch.tc.qq.com' not in media_url:
+            # *.tc.qq.com progressive hosts return HTTP 418 even with impersonation.
+            # smtcdns.com URLs still contain /om.tc.qq.com/ in the path.
+            elif not re.search(r'^https?://[^/]*tc\.qq\.com/', media_url):
                 formats.append({
                     'url': f'{media_url}{video_response["fn"]}?vkey={video_response["fvkey"]}',
                     'ext': 'mp4',

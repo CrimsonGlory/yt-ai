@@ -2915,7 +2915,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **usatoday**: Impersonate the browser (Gannett returns HTTP 402 to the default UA) and extract CDN HLS from `data-c-vpd` instead of Brightcove
     * **ustream**: Fetch IBM Video Streaming HLS over HTTPS UMS long-poll when `media_urls` is empty
     * **ustudio:embed**: Fetch embed `config.json` over HTTPS and read `image_url` posters
-    * **vqq:video**: Fall back to the union / float_vinfo2 APIs when pinia/OG metadata is gone; impersonate progressive CDN URLs with a v.qq.com Referer and skip the `video.dispatch.tc.qq.com` host that returns HTTP 418
+    * **vqq:video**: Fall back to the union / float_vinfo2 APIs when pinia/OG metadata is gone; impersonate progressive CDN URLs with a v.qq.com Referer and skip `*.tc.qq.com` progressive hosts that return HTTP 418 (keep smtcdns)
     * **videa**: Support player URLs with an `f=` parameter
     * **viddler**: Use the current public `/api/videos/` JSON and Mux HLS instead of the retired v2 playback API
     * **viewsb**: Raise an expected error that viewsb.com is a ParkLogic parking page and StreamSB no longer hosts videos
