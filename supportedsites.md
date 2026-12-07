@@ -269,6 +269,7 @@ The only reliable way to check if a site is supported is to try it.
  - **Camsoda**
  - **CamtasiaEmbed**
  - **Camwhoresbay**: camwhoresbay.com
+ - **CamwhoresTV**: camwhores.tv
  - **Canal1**
  - **CanalAlpha**
  - **canalc2.tv**
