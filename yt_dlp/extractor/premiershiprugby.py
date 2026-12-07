@@ -12,6 +12,7 @@ class PremiershipRugbyIE(InfoExtractor):
     _VALID_URL = r'https?://(?:\w+\.)?premiershiprugby\.com/(?:watch|video)/(?P<id>[\w-]+)'
     _TESTS = [{
         'url': 'https://www.premiershiprugby.com/watch/highlights-bath-rugby-v-exeter-chiefs-play-offs',
+        'skip': "YouTube bot-check from this environment: Sign in to confirm you're not a bot (cookies required)",
         'md5': 'af9e3480994adab0afad9fd398d5d085',
         'info_dict': {
             'id': '_S7B9ViBE-M',
