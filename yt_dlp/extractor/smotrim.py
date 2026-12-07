@@ -387,7 +387,10 @@ class SmotrimPlaylistIE(SmotrimBaseIE):
     def _real_extract(self, url):
         playlist_type, playlist_id, season = self._match_valid_url(url).group('type', 'id', 'season')
         key = 'rubricId' if playlist_type == 'podcast' else 'brandId'
-        webpage = self._download_webpage(url, playlist_id)
+        # Canonical /season-N avoids QRATOR timeouts on the legacy /N-sezon 301.
+        if season and (mobj := re.fullmatch(r'(\d+)-sezon', season)):
+            url = f'{self._BASE_URL}/{playlist_type}/{playlist_id}/season-{mobj.group(1)}'
+        webpage = self._download_webpage(url, playlist_id, impersonate=True)
         playlist_title = traverse_obj(webpage, (
             {find_element(tag='h1')}, {clean_html}, filter,
         )) or self._html_search_meta(['og:title', 'twitter:title'], webpage, default=None)

@@ -2852,11 +2852,11 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **sky:sports**: Fetch a Condatis Brightcove JWT and match current `/{sport}/video/` clip URLs
     * **slideshare**: Extract public slide images from the GraphQL API after the Next.js rebrand; keep slideshow HTML parsing internal so Generic webpage extraction is not shadowed
     * **slutload**: Impersonate the browser and extract HLS from CamSoda `/porn/video/` preloaded JSON
+    * **smotrim**: Use the `player-api.smotrim.ru` v1 API instead of the old iframe `datavideo` JSON; impersonate playlist pages and rewrite `/N-sezon` to `/season-N` to avoid QRATOR timeouts on urllib redirects
     * **snapchat:spotlight**: Fall back to Next.js App Router flight data and JSON-LD VideoObject when `__NEXT_DATA__` is absent
     * **spankbang**: Parse `stream_data` and current `data-testid` video-page metadata
     * **sport5**: Extract Akamai HLS from current article player embeds
     * **sporteurope**: Use the public asset and web-player APIs for signed Mux HLS
-    * **smotrim**: Use the `player-api.smotrim.ru` v1 API instead of the old iframe `datavideo` JSON
     * **softwhiteunderbelly**: Treat anonymous VHX `_session` cookies as logged-out and require a subscribed account
     * **soop:user**: List `/station/{id}/vod` (all) from `/api/{id}/vods` because `/vods/all` now returns an empty page
     * **sr:mediathek**: Join relative ARD player collection URLs
