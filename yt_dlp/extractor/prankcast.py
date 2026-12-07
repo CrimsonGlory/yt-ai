@@ -138,6 +138,7 @@ class PrankCastPostIE(InfoExtractor):
         },
     }, {
         'url': 'https://prankcast.com/drtomservo/posts/12105-butteye-s-late-night-stank-episode-08-16-2025-part-2',
+        'skip': 'video gone',
         'info_dict': {
             'id': '12105',
             'ext': 'mp3',
@@ -172,7 +173,8 @@ class PrankCastPostIE(InfoExtractor):
                 'uploader': ('user_name', {str}),
             }),
             **traverse_obj(content, {
-                'url': (('secure_url', 'url'), {url_or_none}, {_cdn_url}, any),
+                # Cloudinary secure_url currently 401s; public url is the dialtribe CDN.
+                'url': (('url', 'secure_url'), {url_or_none}, {_cdn_url}, any),
                 'timestamp': ((
                     (('start_date', 'crdate'), {parse_iso8601(delimiter=' ')}),
                     ('created_at', {parse_iso8601}),

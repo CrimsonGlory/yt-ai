@@ -2800,7 +2800,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **porntube**: Impersonate the browser with a Chrome 120 User-Agent on `/video/` pages (Cloudflare 403s urllib and modern-Chrome impersonation)
     * **pornoxo**: Impersonate the browser and extract HLS from `playerConfig`
     * **pr0gramm**: Request SFW-only API flags unless logged in
-    * **prankcast**: Rewrite private S3 hosts onto `media2.dialtribe.com`, matching the player `srcSafe()` CDN
+    * **prankcast**: Prefer the public `url` CDN over Cloudinary `secure_url` (HTTP 401), and rewrite private S3 hosts onto `media2.dialtribe.com`, matching the player `srcSafe()` CDN
     * **premiershiprugby**: Follow YouTube highlight embeds from the article CMS; keep StreamAMG HLS for native full matches
     * **presstv**: Extract JWPlayer HLS and preview MP4 from current article pages; match presstv.co.uk
     * **projectveritas**: Extract Mux playback from Next.js App Router instead of Gatsby page-data
