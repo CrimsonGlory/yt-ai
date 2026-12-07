@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""Daily full-suite run: make test, log results, Grok-fix failures.
+"""Daily full-suite run: make test, log results, Grok-fix failures, push.
 
 Runs `make test` (pytest -Werror plus ruff/autopep8). Parses the pytest
 summary (``19 failed, 5587 passed, …``), then launches one `grok` process
 with a self-contained prompt when anything failed. Skips Grok when green.
 Grok is told to create **one commit per independent fix** (usually one
 extractor). If it still writes a combined commit, this script splits it.
+This script then pushes when the branch is ahead of origin.
 
 Intended to be run once a day from cron via ./daily_test.sh (flock + logs).
 
@@ -87,7 +88,7 @@ def eprint(*args, **kwargs):
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(
-        description='Run make test, log results, and Grok-fix failures (one commit per fix).',
+        description='Run make test, Grok-fix failures (one commit per fix), push.',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog=__doc__,
     )
@@ -105,6 +106,8 @@ def parse_args(argv=None):
                    help='Never invoke Grok, even if tests failed')
     p.add_argument('--no-commit', action='store_true',
                    help='Do not commit (default: one commit per independent fix)')
+    p.add_argument('--no-push', action='store_true',
+                   help='Do not git push after the run')
     p.add_argument('--test-timeout', type=int, default=0,
                    help='Seconds for make test (0 = no limit)')
     p.add_argument('--timeout', type=int, default=14400,
@@ -226,12 +229,42 @@ def match_bullet(stem: str, bullets: dict[str, str]) -> tuple[str | None, str]:
 
 
 def commits_since(old_head: str) -> list[str]:
+    return [f'{sha} {subject}' for sha, subject in commit_rows_since(old_head)]
+
+
+def commit_rows_since(old_head: str) -> list[tuple[str, str]]:
     if not old_head:
         return []
     proc = git(['log', '--format=%H %s', f'{old_head}..HEAD'])
     if proc.returncode != 0:
         return []
-    return [ln.strip() for ln in (proc.stdout or '').splitlines() if ln.strip()]
+    rows: list[tuple[str, str]] = []
+    for line in (proc.stdout or '').splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        sha, _, subject = line.partition(' ')
+        rows.append((sha, subject))
+    return rows
+
+
+def is_daily_test_subject(subject: str) -> bool:
+    return subject.strip().startswith('[daily-test]')
+
+
+def split_reset_base(old_head: str, rows_newest_first: list[tuple[str, str]]) -> str:
+    """SHA the splitter may reset to.
+
+    Walks ``old_head..HEAD`` newest-first. The first non-``[daily-test]``
+    commit is the floor: resetting past it would drop unrelated work
+    (an upstream merge that landed while ``make test`` was running).
+    If every commit since ``old_head`` is a daily-test commit, the floor
+    is ``old_head``.
+    """
+    for sha, subject in rows_newest_first:
+        if not is_daily_test_subject(subject):
+            return sha
+    return old_head
 
 
 def _paths_from_git(args: list[str]) -> list[str]:
@@ -271,14 +304,14 @@ def commit_file_list(sha: str) -> list[str]:
 
 
 def commits_are_already_split(old_head: str) -> bool:
-    """True when each new commit has at most one primary fix group."""
-    proc = git(['log', '--format=%H', f'{old_head}..HEAD'])
-    if proc.returncode != 0:
+    """True when each new daily-test commit has at most one primary fix group."""
+    daily = [
+        sha for sha, subject in commit_rows_since(old_head)
+        if is_daily_test_subject(subject)
+    ]
+    if not daily:
         return False
-    shas = [ln.strip() for ln in (proc.stdout or '').splitlines() if ln.strip()]
-    if not shas:
-        return False
-    return all(len(primary_groups(commit_file_list(sha))) <= 1 for sha in shas)
+    return all(len(primary_groups(commit_file_list(sha))) <= 1 for sha in daily)
 
 
 def bullets_from_existing(commit_lines: list[str]) -> dict[str, str]:
@@ -394,20 +427,33 @@ def finalize_per_fix_commits(old_head: str) -> list[str]:
     If Grok already committed that way, leave those commits. If it wrote
     one combined commit (or left a dirty tree), split by extractor /
     test module.
+
+    Never ``reset`` through a non-``[daily-test]`` commit. An upstream merge
+    that landed while the suite was running must stay in history.
     """
     if merge_in_progress():
         eprint('warning: merge in progress; not splitting commits')
         return commits_since(old_head)
 
-    existing = commits_since(old_head)
+    rows = commit_rows_since(old_head)
+    base = split_reset_base(old_head, rows)
+    if base != old_head:
+        eprint(
+            f'Unrelated commits since {old_head[:12]}; '
+            f'splitting only after {base[:12]}')
+
+    existing = [
+        f'{sha} {subject}' for sha, subject in rows
+        if is_daily_test_subject(subject)
+    ]
     leftover = uncommitted_source_paths()
     bullets = bullets_from_existing(existing)
 
-    if commits_are_already_split(old_head) and not leftover:
+    if commits_are_already_split(base) and not leftover:
         eprint(f'Grok already created {len(existing)} per-fix commit(s)')
         return existing
 
-    if commits_are_already_split(old_head) and leftover:
+    if commits_are_already_split(base) and leftover:
         eprint(
             f'Grok created {len(existing)} per-fix commit(s); '
             'committing leftovers separately')
@@ -419,9 +465,9 @@ def finalize_per_fix_commits(old_head: str) -> list[str]:
         eprint(f'warning: {exc}')
         return existing
 
-    if head_now != old_head:
+    if head_now != base:
         eprint('Splitting combined daily-test commit(s) into per-fix commits')
-        proc = git(['reset', '--soft', old_head])
+        proc = git(['reset', '--soft', base])
         if proc.returncode != 0:
             eprint(
                 f'warning: git reset --soft failed: '
@@ -432,11 +478,11 @@ def finalize_per_fix_commits(old_head: str) -> list[str]:
             eprint(
                 f'warning: git reset (unstage) failed: '
                 f'{(proc.stderr or "").strip()}')
-            return commits_since(old_head)
+            return commits_since(base)
 
-    paths = changed_source_paths_since(old_head)
+    paths = changed_source_paths_since(base)
     if not paths:
-        return commits_since(old_head)
+        return commits_since(base)
     return commit_path_groups(paths, bullets)
 
 
@@ -870,6 +916,34 @@ def needs_grok(test_exit: int, result: dict) -> bool:
     return (result['failed'] + result['errors']) > 0
 
 
+def push_if_ahead() -> int:
+    proc = git(['rev-parse', '--abbrev-ref', '--symbolic-full-name', '@{u}'])
+    if proc.returncode != 0:
+        eprint('No upstream tracking branch; git push -u origin HEAD')
+        push = subprocess.run(
+            ['git', 'push', '-u', 'origin', 'HEAD'],
+            cwd=str(REPO),
+        )
+        return push.returncode
+    upstream = (proc.stdout or '').strip()
+    try:
+        ahead = int(git_out(['rev-list', '--count', '@{u}..HEAD']))
+        behind = int(git_out(['rev-list', '--count', 'HEAD..@{u}']))
+    except (RuntimeError, ValueError):
+        ahead, behind = 0, 0
+    if behind:
+        eprint(
+            f'error: branch is {behind} commit(s) behind {upstream}'
+            f'{f" and {ahead} ahead" if ahead else ""}; not pushing')
+        return 1
+    if ahead <= 0:
+        eprint('Nothing to push (branch is not ahead of origin).')
+        return 0
+    eprint(f'Pushing {ahead} commit(s) to {upstream}')
+    push = subprocess.run(['git', 'push'], cwd=str(REPO))
+    return push.returncode
+
+
 def report_result(test_exit: int, result: dict) -> None:
     eprint('')
     eprint('=== test result ===')
@@ -994,40 +1068,65 @@ def main(argv=None) -> int:
     grok_wanted = needs_grok(test_exit, result)
     progress_path = args.log_dir / PROGRESS_NAME
 
+    def finish(status: str, exit_code: int, extra: dict | None = None,
+               *, do_push: bool = True) -> int:
+        rec = {
+            'status': status,
+            'exit_code': exit_code,
+            'ts': time.strftime('%Y-%m-%dT%H:%M:%S'),
+        }
+        if extra:
+            rec.update(extra)
+        try:
+            rec['head_after'] = git_out(['rev-parse', 'HEAD'])
+        except RuntimeError:
+            rec['head_after'] = None
+        push_rc = 0
+        if do_push and not args.dry_run and not args.no_push:
+            push_rc = push_if_ahead()
+            rec['push_exit'] = push_rc
+        else:
+            rec['push_exit'] = None
+        append_progress(progress_path, rec)
+        if push_rc not in (0, None) and exit_code == 0:
+            return push_rc
+        return exit_code
+
     if not grok_wanted:
         eprint('Suite passed. Skipping Grok.')
-        append_progress(progress_path, {
+        return finish('PASSED', 0, {
             **{k: summary_rec[k] for k in (
                 'ts', 'stamp', 'head', 'test_exit', 'failed', 'errors',
                 'passed', 'skipped', 'pytest_log')},
-            'status': 'PASSED',
-            'exit_code': 0,
         })
-        return 0
 
     if args.no_grok:
         eprint('--no-grok: not invoking Grok')
-        append_progress(progress_path, {
-            'status': 'FAILED',
-            'exit_code': test_exit or 1,
+        return finish('FAILED', test_exit or 1, {
             'ts': summary_rec['ts'],
             'failed': result['failed'],
             'errors': result['errors'],
             'pytest_log': str(pytest_log),
             'skipped_grok': True,
         })
-        return test_exit or 1
 
     if merge_in_progress():
         eprint('error: merge in progress; refusing to launch Grok (STATUS: BLOCKED)')
-        append_progress(progress_path, {
-            'status': 'BLOCKED',
-            'exit_code': 3,
+        return finish('BLOCKED', 3, {
             'ts': summary_rec['ts'],
             'reason': 'MERGE_HEAD',
             'pytest_log': str(pytest_log),
-        })
-        return 3
+        }, do_push=False)
+
+    try:
+        grok_base = git_out(['rev-parse', 'HEAD'])
+    except RuntimeError as exc:
+        eprint(f'error: {exc}')
+        return 2
+    if grok_base != head:
+        eprint(
+            f'HEAD moved during the suite ({head[:12]} -> {grok_base[:12]}); '
+            'splitter will not reset through the new commits')
 
     template = PROMPT_TEMPLATE.read_text(encoding='utf-8')
     duration = result['duration'] or (
@@ -1036,7 +1135,7 @@ def main(argv=None) -> int:
         template,
         today=today,
         branch=branch,
-        head=head,
+        head=grok_base,
         test_cmd=args.test_cmd,
         test_exit=test_exit,
         summary_line=result['summary_line'],
@@ -1065,16 +1164,13 @@ def main(argv=None) -> int:
 
     if args.dry_run:
         eprint('dry-run: would exec:', ' '.join(grok_cmd(args, prompt_file)[:8]), '…')
-        append_progress(progress_path, {
-            'status': 'DRY_RUN',
-            'exit_code': 0,
+        return finish('DRY_RUN', 0, {
             'ts': summary_rec['ts'],
             'failed': result['failed'],
             'errors': result['errors'],
             'prompt': str(prompt_file),
             'pytest_log': str(pytest_log),
-        })
-        return 0
+        }, do_push=False)
 
     grok_log = args.log_dir / 'grok' / f'{stamp}.log'
     t0 = time.time()
@@ -1088,12 +1184,9 @@ def main(argv=None) -> int:
     elif not status:
         status = 'FAILED'
 
-    rec = {
-        'status': status,
-        'exit_code': rc,
+    extra = {
         'elapsed_s': elapsed,
-        'ts': time.strftime('%Y-%m-%dT%H:%M:%S'),
-        'head_before': head,
+        'head_before': grok_base,
         'failed': result['failed'],
         'errors': result['errors'],
         'failed_tests': result['failed_tests'],
@@ -1102,32 +1195,30 @@ def main(argv=None) -> int:
         'pytest_log': str(pytest_log),
     }
     if args.no_commit:
-        rec['commits'] = commits_since(head)
+        extra['commits'] = commits_since(grok_base)
     else:
-        rec['commits'] = finalize_per_fix_commits(head)
-    try:
-        rec['head_after'] = git_out(['rev-parse', 'HEAD'])
-    except RuntimeError:
-        rec['head_after'] = None
-    append_progress(progress_path, rec)
+        extra['commits'] = finalize_per_fix_commits(grok_base)
     eprint(f'-- grok status={status} exit={rc} elapsed={elapsed}s')
     eprint(f'Grok log: {grok_log}')
-    if rec.get('commits'):
-        eprint(f"Commits ({len(rec['commits'])}):")
-        for line in rec['commits']:
+    if extra.get('commits'):
+        eprint(f"Commits ({len(extra['commits'])}):")
+        for line in extra['commits']:
             eprint(f'  {line}')
     else:
         eprint('Commits: none')
 
     if rc == 130:
-        return 130
-    if status == 'FIXED' and rc == 0:
-        return 0
-    if status == 'PARTIAL' and rc == 0:
-        return 0
-    if status == 'BLOCKED':
-        return 3
-    return 1 if rc == 0 else rc
+        exit_code = 130
+    elif status == 'FIXED' and rc == 0:
+        exit_code = 0
+    elif status == 'PARTIAL' and rc == 0:
+        exit_code = 0
+    elif status == 'BLOCKED':
+        exit_code = 3
+    else:
+        exit_code = 1 if rc == 0 else rc
+    extra['exit_code'] = rc
+    return finish(status, exit_code, extra)
 
 
 if __name__ == '__main__':

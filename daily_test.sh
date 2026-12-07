@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Daily full-suite run: make test, log results, Grok-fix failures and commit.
+# Daily full-suite run: make test, log results, Grok-fix, commit, push.
 #
 # Runs `make test` (pytest -Werror + ruff/autopep8). If anything failed, launches
 # one always-approve Grok session with the failure list and the log path.
 # Each independent fix (usually one extractor) is a separate commit; a leftover
-# combined commit is split. Does not push. Skips Grok when the suite is already
-# green.
+# combined commit is split. This wrapper's Python helper then pushes when the
+# branch is ahead of origin. Skips Grok when the suite is already green.
 #
-# Crontab (once a day). Schedule *after* pull_upstream.sh so a merge is not in
-# progress during the ~3h suite, e.g. 08:00 local time:
-#   0 8 * * * /path/to/yt-ai/daily_test.sh
+# Crontab (once a day). Live suite is ~3h; hold the pull_upstream lock so the
+# hourly merge cannot start mid-run:
+#   0 1 * * * /path/to/yt-ai/daily_test.sh
 #
 # Optional environment:
 #   GROK_BIN, GROK_MODEL
@@ -18,6 +18,7 @@
 # Extra args are forwarded to devscripts/daily_test.py
 #   ./daily_test.sh --dry-run
 #   ./daily_test.sh --no-grok
+#   ./daily_test.sh --no-push
 #   ./daily_test.sh --from-log tmp/daily-test/pytest-latest.log
 set -euo pipefail
 
@@ -47,6 +48,16 @@ LOCK="${LOG_DIR}/daily_test.lock"
 exec 9>"${LOCK}"
 if ! flock -n 9; then
     echo "$(date -Iseconds) another daily_test is already running; exiting" >&2
+    exit 0
+fi
+
+# Hourly pull_upstream.sh uses this lock. Hold it so a merge cannot start
+# while the suite or Grok is rewriting extractors.
+UPSTREAM_LOCK_DIR="${SCRIPT_DIR}/tmp/pull-upstream"
+mkdir -p "${UPSTREAM_LOCK_DIR}"
+exec 8>"${UPSTREAM_LOCK_DIR}/pull_upstream.lock"
+if ! flock -w 3600 8; then
+    echo "$(date -Iseconds) could not acquire pull_upstream lock; exiting" >&2
     exit 0
 fi
 
