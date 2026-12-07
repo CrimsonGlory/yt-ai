@@ -4,6 +4,8 @@ import urllib.parse
 from .common import InfoExtractor
 from ..utils import (
     ExtractorError,
+    determine_ext,
+    int_or_none,
     parse_iso8601,
     update_url_query,
     url_or_none,
@@ -14,6 +16,19 @@ from ..utils.traversal import traverse_obj
 class BoxIE(InfoExtractor):
     _VALID_URL = r'https?://(?:[^.]+\.)?(?P<service>app|ent)\.box\.com/s/(?P<shared_name>[^/?#]+)(?:/file/(?P<id>\d+))?'
     _TESTS = [{
+        'url': 'https://app.box.com/s/ytr6iiy9bcogakdnxl9yk8trqc27p7rk',
+        'info_dict': {
+            'id': '2598062320265',
+            'ext': 'mp4',
+            'title': 'VID-20261117-WA0017(1)_1.mp4',
+            'uploader': 'Juan manuel fangio',
+            'timestamp': 1794958959,
+            'upload_date': '20261117',
+            'uploader_id': '53471020143',
+            'filesize': 16141627,
+        },
+        'params': {'skip_download': True},
+    }, {
         'url': 'https://mlssoccer.app.box.com/s/0evd2o3e08l60lr4ygukepvnkord1o1x/file/510727257538',
         'md5': '1f81b2fd3960f38a40a3b8823e5fcd43',
         'info_dict': {
@@ -83,7 +98,7 @@ class BoxIE(InfoExtractor):
             'Downloading file JSON metadata', headers={
                 'Authorization': 'Bearer ' + access_token,
                 'BoxApi': 'shared_link=' + shared_link,
-                'X-Rep-Hints': '[dash]',  # TODO: extract `hls` formats
+                'X-Rep-Hints': '[dash][hls]',
             }, query={
                 'fields': 'authenticated_download_url,created_at,created_by,description,extension,is_download_available,name,representations,size',
             })
@@ -96,15 +111,31 @@ class BoxIE(InfoExtractor):
 
         formats = []
 
-        for url_tmpl in traverse_obj(f, (
-            'representations', 'entries', lambda _, v: v['representation'] == 'dash',
-            'content', 'url_template', {url_or_none},
-        )):
-            manifest_url = update_url_query(url_tmpl.replace('{+asset_path}', 'manifest.mpd'), query)
-            fmts = self._extract_mpd_formats(manifest_url, file_id)
-            for fmt in fmts:
-                fmt['extra_param_to_segment_url'] = urllib.parse.urlparse(manifest_url).query
-            formats.extend(fmts)
+        for representation, asset_path, extract in (
+            ('dash', 'manifest.mpd', lambda u: self._extract_mpd_formats(u, file_id, fatal=False)),
+            ('hls', 'master.m3u8', lambda u: self._extract_m3u8_formats(
+                u, file_id, 'mp4', m3u8_id='hls', fatal=False)),
+        ):
+            for url_tmpl in traverse_obj(f, (
+                'representations', 'entries', lambda _, v: v['representation'] == representation,
+                'content', 'url_template', {url_or_none},
+            )):
+                manifest_url = update_url_query(url_tmpl.replace('{+asset_path}', asset_path), query)
+                fmts = extract(manifest_url)
+                for fmt in fmts:
+                    fmt['extra_param_to_segment_url'] = urllib.parse.urlparse(manifest_url).query
+                formats.extend(fmts)
+
+        download_url = url_or_none(f.get('authenticated_download_url'))
+        if download_url and f.get('is_download_available'):
+            formats.append({
+                'url': update_url_query(download_url, query),
+                'ext': f.get('extension') or determine_ext(title),
+                'filesize': int_or_none(f.get('size')),
+                'format_id': 'original',
+                'format_note': 'Original',
+                'quality': 1,
+            })
 
         creator = f.get('created_by') or {}
 
