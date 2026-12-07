@@ -20,6 +20,7 @@ class HQPornerIE(InfoExtractor):
     )
     _TESTS = [{
         'url': 'https://hqporner.com/hdporn/86482-all_night_rager.html',
+        'skip': 'Cloudflare challenge (cf-mitigated) from this environment',
         'md5': '69cd373eb38aa82209c0450e0b9fc730',
         'info_dict': {
             'id': '86482',
