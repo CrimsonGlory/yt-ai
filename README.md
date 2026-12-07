@@ -2752,7 +2752,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **niconico**: Search pages collect `/watch/` video IDs and set `display_id`
     * **ninenews**: Parse Brightcove id/account from page markup
     * **nintendo**: Read Direct metadata from Next.js Apollo state instead of the dead GraphQL API
-    * **noice**: Fetch catalog-api HLS/MP4 with the page guest token
+    * **noice**: Impersonate the open.noice.id page (urllib gets HTTP 567) and fetch catalog-api HLS/MP4 with the page guest token
     * **noodlemagazine**: Impersonate the browser
     * **nosnl**: Read Next.js `pageProps.article` content (`VideoElement` / `AudioElement` HLS and MP3); treat nested `/video/` article URLs as videos
     * **nova**: Fall back to a Wayback Machine snapshot and OTT preview MP4s when the live page is blocked
