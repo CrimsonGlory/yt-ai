@@ -67,7 +67,6 @@ class PatreonIE(PatreonBaseIE):
     IE_NAME = 'patreon'
     _VALID_URL = r'https?://(?:www\.)?patreon\.com/(?:creation\?hid=|(?:[^/?#]+/)?posts/(?:[\w-]+-)?)(?P<id>\d+)'
     _TESTS = [{
-        # FIXME: Fails due to no description extracted
         'url': 'http://www.patreon.com/creation?hid=743933',
         'md5': 'e25505eec1053a6e6813b8ed369875cc',
         'info_dict': {
@@ -165,7 +164,6 @@ class PatreonIE(PatreonBaseIE):
         },
         'skip': 'Patron-only content',
     }, {
-        # FIXME: Fails due to no description extracted
         # m3u8 video (https://github.com/yt-dlp/yt-dlp/issues/2277)
         'url': 'https://www.patreon.com/posts/video-sketchbook-32452882',
         'info_dict': {
@@ -185,6 +183,7 @@ class PatreonIE(PatreonBaseIE):
             'channel_id': '1641751',
             'channel_url': 'https://www.patreon.com/loish',
             'channel_follower_count': int,
+            'duration': 163.16,
         },
     }, {
         # bad videos under media (if media is included). Real one is under post_file
@@ -293,13 +292,12 @@ class PatreonIE(PatreonBaseIE):
             'channel_follower_count': int,
             'timestamp': 1729897015,
             'channel_id': '9346307',
+            'duration': 702.566667,
         },
         'params': {'getcomments': True},
     }, {
-        # FIXME: Error: No supported media found in this post
         # Inlined media in post; uses _extract_from_media_api
         'url': 'https://www.patreon.com/posts/scottfalco-146966245',
-        'skip': 'extractor broken',
         'info_dict': {
             'id': '146966245',
             'ext': 'mp4',
@@ -317,14 +315,15 @@ class PatreonIE(PatreonBaseIE):
             'timestamp': 1767061800,
             'upload_date': '20251230',
         },
+        'skip': 'Error: No supported media found in this post (see #17470, #17875, #17876)',
     }, {
-        # FIXME: need to extract description
         'url': 'https://www.patreon.com/Insanimate/posts/meatcanyon-in-142663524',
         'md5': '132332e3bb345f75d8b471242346dee6',
         'info_dict': {
             'id': '142663524',
             'ext': 'mp4',
             'title': 'Meatcanyon in Playground',
+            'description': 'Audio taken from Meatcanyon video " Ren Fairs are the Worst" and set in the world of Playground',
             'uploader': 'Insanimate',
             'uploader_id': '2828146',
             'uploader_url': 'https://www.patreon.com/Insanimate',
@@ -336,7 +335,7 @@ class PatreonIE(PatreonBaseIE):
             'thumbnail': 're:^https?://.*$',
             'timestamp': 1762101034,
             'upload_date': '20251102',
-            'description': str,
+            'duration': 18.25,
         },
     }]
     _RETURN_TYPE = 'video'
@@ -498,6 +497,8 @@ class PatreonIE(PatreonBaseIE):
                 })
             if media_id := traverse_obj(post_file, ('media_id', {int}, {str_or_none})):
                 seen_media_ids.add(media_id)
+
+            info['duration'] = traverse_obj(post_file, ('full_content_duration', {float_or_none}))
 
         for media_id in traverse_obj(attributes, (
             'content', {find_elements(attr='data-media-id', value=r'\d+', regex=True, html=True)},

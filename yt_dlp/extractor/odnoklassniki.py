@@ -1,7 +1,7 @@
 import urllib.parse
+import xml.etree.ElementTree
 
 from .common import InfoExtractor
-from ..compat import compat_etree_fromstring
 from ..utils import (
     ExtractorError,
     base_url,
@@ -413,7 +413,7 @@ class OdnoklassnikiIE(InfoExtractor):
         dash_manifest = metadata.get('metadataEmbedded')
         if dash_manifest:
             formats.extend(self._parse_mpd_formats(
-                compat_etree_fromstring(dash_manifest), 'mpd'))
+                xml.etree.ElementTree.fromstring(dash_manifest), 'mpd'))
 
         for fmt in formats:
             fmt.setdefault('http_headers', {}).update(ok_headers)

@@ -373,10 +373,8 @@ class YoutubeTabBaseInfoExtractor(YoutubeBaseInfoExtractor):
             url = f'https://www.youtube.com/watch?v={content_id}'
             thumb_keys = (None,)
         elif content_type in (
-            'LOCKUP_CONTENT_TYPE_PLAYLIST',
-            'LOCKUP_CONTENT_TYPE_PODCAST',
-            'LOCKUP_CONTENT_TYPE_SHOW',
-            'LOCKUP_CONTENT_TYPE_COURSE',
+            'LOCKUP_CONTENT_TYPE_PLAYLIST', 'LOCKUP_CONTENT_TYPE_PODCAST',
+            'LOCKUP_CONTENT_TYPE_SHOW', 'LOCKUP_CONTENT_TYPE_COURSE',
         ):
             ie = YoutubeTabIE
             url = f'https://www.youtube.com/playlist?list={content_id}'
@@ -1178,7 +1176,7 @@ class YoutubeTabIE(YoutubeTabBaseInfoExtractor):
         'info_dict': {
             'id': 'UCqj7Cz7revf5maW9g5pgNcg',
             'title': 'Igor DS: ИИ, Наука и Творчество  - Playlists',
-            'description': 'md5:e858bf62318be7434624c7c649bd8090',
+            'description': r're:(?s)Добро пожаловать на канал о Data Science.+\n$',
             'uploader': 'Igor DS: ИИ, Наука и Творчество ',
             'uploader_id': '@IgorDataScience',
             'uploader_url': 'https://www.youtube.com/@IgorDataScience',
@@ -1197,7 +1195,7 @@ class YoutubeTabIE(YoutubeTabBaseInfoExtractor):
         'info_dict': {
             'id': 'UCqj7Cz7revf5maW9g5pgNcg',
             'title': 'Igor DS: ИИ, Наука и Творчество  - Playlists',
-            'description': 'md5:e858bf62318be7434624c7c649bd8090',
+            'description': r're:(?s)Добро пожаловать на канал о Data Science.+\n$',
             'uploader': 'Igor DS: ИИ, Наука и Творчество ',
             'uploader_id': '@IgorDataScience',
             'uploader_url': 'https://www.youtube.com/@IgorDataScience',
@@ -2189,7 +2187,28 @@ class YoutubeTabIE(YoutubeTabBaseInfoExtractor):
         },
         'playlist_mincount': 5,
     }, {
+        # Playlists tab, with show lockupViewModel
+        # TODO: fix channel_follower_count extraction
+        'url': 'https://www.youtube.com/@TeamCoco/playlists',
+        'info_dict': {
+            'id': 'UCi7GJNg51C3jgmYTUwqoUXA',
+            'title': 'Team Coco - Playlists',
+            'description': 'md5:05c39a4bde71d9bad01a873347d95aaf',
+            'uploader': 'Team Coco',
+            'uploader_id': '@TeamCoco',
+            'uploader_url': 'https://www.youtube.com/@TeamCoco',
+            'channel': 'Team Coco',
+            'channel_id': 'UCi7GJNg51C3jgmYTUwqoUXA',
+            'channel_url': 'https://www.youtube.com/channel/UCi7GJNg51C3jgmYTUwqoUXA',
+            'channel_is_verified': True,
+            'channel_follower_count': int,
+            'tags': ["conan o'brien", 'team coco', 'conan'],
+            'availability': 'public',
+        },
+        'playlist_mincount': 45,
+    }, {
         # Releases tab, with rich entry playlistRenderers (same as Podcasts tab)
+        # TODO: fix channel_follower_count extraction
         'url': 'https://www.youtube.com/@AHimitsu/releases',
         'info_dict': {
             'id': 'UCgFwu-j5-xNJml2FtTrrB3A',
@@ -2315,7 +2334,7 @@ class YoutubeTabIE(YoutubeTabBaseInfoExtractor):
             'playlist_items': '75',
         },
     }, {
-        # YoutubeTab_52
+        # YoutubeTab_53
         # "UUMO" is a prefix that can be used for any channel to get a members-only playlist
         'note': 'flat playlist entry of subscriber_only video',
         'url': 'https://www.youtube.com/playlist?list=UUMOXuqSBlHAE6Xw-yeJA0Tunw',

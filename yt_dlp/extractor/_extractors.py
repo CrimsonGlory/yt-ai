@@ -595,7 +595,10 @@ from .duoplay import DuoplayIE
 from .dvtv import DVTVIE
 from .dw import DWIE
 from .ebaumsworld import EbaumsWorldIE
-from .ebay import EbayIE
+from .ebay import (
+    EbayIE,
+    EbayLiveIE,
+)
 from .echo360 import Echo360IE
 from .egghead import (
     EggheadCourseIE,
@@ -2177,6 +2180,10 @@ from .sproutvideo import (
     SproutVideoIE,
     VidsIoIE,
 )
+from .spwn import (
+    SPWNIE,
+    SPWNCrewIE,
+)
 from .srgssr import (
     SRGSSRIE,
     SRGSSRPlayIE,
@@ -2213,6 +2220,7 @@ from .streamster import StreamsterIE
 from .streamtape import StreamtapeIE
 from .streetvoice import StreetVoiceIE
 from .stripchat import StripchatIE
+from .studyflix import StudyflixIE
 from .stuff import StuffIE
 from .stv import STVPlayerIE
 from .subsplash import (

@@ -450,6 +450,7 @@ The only reliable way to check if a site is supported is to try it.
  - **dzen.ru:channel**
  - **EbaumsWorld**
  - **Ebay**
+ - **ebay:live**
  - **echo360**: Echo360 / EchoVideo
  - **egghead:course**: egghead.io course
  - **egghead:lesson**: egghead.io lesson
@@ -1141,7 +1142,7 @@ The only reliable way to check if a site is supported is to try it.
  - **NRKTVEpisodes**
  - **NRKTVSeason**
  - **NRKTVSeries**
- - **NRLTV**
+ - **nrlwatch**: NRL.com Watch
  - **nts.live**
  - **ntv.ru**
  - **NubilesPorn**: [*nubiles-porn*](## "netrc machine")
@@ -1592,6 +1593,8 @@ The only reliable way to check if a site is supported is to try it.
  - **Spreaker**
  - **SpreakerShow**
  - **SproutVideo**
+ - **SPWN**: [*spwn*](## "netrc machine")
+ - **SPWNCrew**: [*spwn*](## "netrc machine")
  - **sr:mediathek**: Saarländischer Rundfunk
  - **SRGSSR**
  - **SRGSSRPlay**: srf.ch, rts.ch, rsi.ch, rtr.ch and swissinfo.ch play sites
@@ -1617,6 +1620,7 @@ The only reliable way to check if a site is supported is to try it.
  - **streamtape**: Streamtape
  - **StreetVoice**
  - **Stripchat**
+ - **Studyflix**
  - **stuff**: Stuff.co.nz
  - **stv:player**
  - **stvr**: Slovak Television and Radio (formerly RTVS)
@@ -1962,7 +1966,7 @@ The only reliable way to check if a site is supported is to try it.
  - **WeverseMediaTab**: [*weverse*](## "netrc machine")
  - **WeverseMoment**: [*weverse*](## "netrc machine")
  - **WeVidi**
- - **whowatch**
+ - **whowatch**: ふわっち
  - **Whyp**
  - **wikimedia.org**
  - **Wimbledon**
