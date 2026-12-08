@@ -174,6 +174,7 @@ class SPWNCrewIE(SPWNBaseIE):
     ]
     _TESTS = [{
         'url': 'https://spwn.jp/streams/4is8dCxPgTAdsoZkeHnd?planContentId=pcon_5WCeTfNqMcSyGOQsRSAc&crewBrandSlug=azupri',
+        'skip': 'Login required',
         'info_dict': {
             'id': 'pcon_5WCeTfNqMcSyGOQsRSAc',
             'ext': 'mp4',
