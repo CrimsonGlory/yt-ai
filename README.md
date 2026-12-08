@@ -2536,6 +2536,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **Tipeee** (`tipeee.com` / `tipeee.fr`): Public news-post `api.tipeee.com` JSON and YouTube/Vimeo embed URLs. Request: [yt-dlp/yt-dlp#8465](https://github.com/yt-dlp/yt-dlp/issues/8465)
     * **TokinoSoraFC** (`tokinosora-fc.com`): Sheeta `/site/settings.json` plus `api.tokinosora-fc.com/fc` video_pages JSON and guest HLS session. Request: [yt-dlp/yt-dlp#4655](https://github.com/yt-dlp/yt-dlp/issues/4655)
     * **TokyoMotion** (`tokyomotion.net`): HTML5 `<source>` SD/HD `/vsrc/` MP4s from video and embed pages. Request: [yt-dlp/yt-dlp#4567](https://github.com/yt-dlp/yt-dlp/issues/4567)
+    * **TPorn** (`tporn.xxx`): Player `data-src` Txxx-family embeds (`videohclips.com`/`videotxxx.com` aliases) and videofile API `get_file` MP4s.
     * **TreffDarc** (`treff.darc.de`): BigBlueButton `metadata.xml` plus public webcam/deskshare WebM/MP4. Request: [yt-dlp/yt-dlp#11372](https://github.com/yt-dlp/yt-dlp/issues/11372)
     * **TuckerCarlson** (`tuckercarlson.com`): Impersonate Cloudflare, then JSON-LD `contentUrl` Cloudflare Stream HLS/DASH. Request: [yt-dlp/yt-dlp#9169](https://github.com/yt-dlp/yt-dlp/issues/9169)
     * **TVAsahiDouga** (`douga.tv-asahi.co.jp`): Episode-page `window.app` Falcor metadata and Brightcove HLS (`ovp_video_id`) with JP geo-bypass. Request: [yt-dlp/yt-dlp#14947](https://github.com/yt-dlp/yt-dlp/issues/14947)

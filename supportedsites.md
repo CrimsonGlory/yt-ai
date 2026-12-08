@@ -1735,6 +1735,7 @@ The only reliable way to check if a site is supported is to try it.
  - **toutiao**: 今日头条
  - **Toypics**: Toypics video
  - **ToypicsUser**: Toypics user profile
+ - **TPorn**: tporn.xxx
  - **TravelChannel**
  - **treffdarc**: TREFF.DARC.DE
  - **TrtCocukVideo**
