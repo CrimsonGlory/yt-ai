@@ -1,7 +1,13 @@
 import json
 
 from .common import InfoExtractor
-from ..utils import float_or_none, parse_iso8601, str_or_none, try_call, url_or_none
+from ..utils import (
+    ExtractorError,
+    float_or_none,
+    parse_iso8601,
+    str_or_none,
+    url_or_none,
+)
 from ..utils.traversal import traverse_obj, value
 
 # Site player srcSafe(): private S3 hosts are rewritten onto the public CDN.
@@ -24,7 +30,54 @@ def _cdn_url(url):
     return url
 
 
-class PrankCastIE(InfoExtractor):
+class PrankCastBaseIE(InfoExtractor):
+    def _fetch_post(self, post_id):
+        data = self._download_json(
+            'https://prankcast.com/api/private/post/select',
+            post_id, query={'option': 'id', 'id': post_id})
+        if isinstance(data, dict):
+            data = [data]
+        post = traverse_obj(data, (
+            lambda _, v: str_or_none(v.get('post_id')) == str(post_id), {dict}, any))
+        if not post:
+            raise ExtractorError('Unable to extract post metadata', expected=True)
+        return post
+
+    def _extract_post(self, post, video_id, display_id):
+        content = traverse_obj(
+            self._parse_json(post.get('post_contents_json') or '[]', video_id, fatal=False),
+            (0, {dict})) or {}
+        info = {
+            'id': video_id,
+            'display_id': display_id,
+            **traverse_obj(post, {
+                'title': ('post_title', {str}),
+                'description': ('post_body', {str}),
+                'tags': ('post_tags', {lambda x: x.split(',') if x else None}, ..., {str.strip}, filter),
+                'channel_id': ('user_id', {int}, {str_or_none}),
+                'uploader': ('user_name', {str}),
+            }),
+            **traverse_obj(content, {
+                # Cloudinary secure_url currently 401s; public url is the dialtribe CDN.
+                'url': (('url', 'secure_url'), {url_or_none}, {_cdn_url}, any),
+                'timestamp': ((
+                    (('start_date', 'crdate'), {parse_iso8601(delimiter=' ')}),
+                    ('created_at', {parse_iso8601}),
+                ), any),
+                'duration': ('duration', {float_or_none}),
+                'categories': ('category', {str}, filter, all, filter),
+                'cast': ((
+                    {value(post.get('user_name'))},
+                    ('guests_json', {json.loads}, ..., 'name'),
+                ), {str}, filter),
+            }),
+        }
+        if not info.get('url'):
+            info['url'] = f'https://prankcast.com/api/public/v0/post/play.mp4?id={post["post_id"]}'
+        return info
+
+
+class PrankCastIE(PrankCastBaseIE):
     _VALID_URL = r'https?://(?:www\.)?prankcast\.com/[^/?#]+/showreel/(?P<id>\d+)-(?P<display_id>[^/?#]+)'
     _TESTS = [{
         'url': 'https://prankcast.com/Devonanustart/showreel/1561-Beverly-is-back-like-a-heart-attack-',
@@ -40,7 +93,6 @@ class PrankCastIE(InfoExtractor):
             'cast': ['Devonanustart', 'Phonelosers'],
             'description': '',
             'categories': ['prank'],
-            'tags': ['prank call', 'prank', 'live show'],
             'upload_date': '20220825',
         },
     }, {
@@ -57,38 +109,26 @@ class PrankCastIE(InfoExtractor):
             'cast': ['phonelosers'],
             'description': '',
             'categories': ['prank'],
-            'tags': ['prank call', 'prank', 'live show'],
             'upload_date': '20221006',
         },
     }]
 
     def _real_extract(self, url):
         video_id, display_id = self._match_valid_url(url).group('id', 'display_id')
-
-        webpage = self._download_webpage(url, video_id)
-        json_info = self._search_nextjs_data(webpage, video_id)['props']['pageProps']['ssr_data_showreel']
-
-        uploader = json_info.get('user_name')
-        guests_json = self._parse_json(json_info.get('guests_json') or '{}', video_id)
-        start_date = parse_iso8601(json_info.get('start_date'))
-
-        return {
-            'id': video_id,
-            'title': json_info.get('broadcast_title') or self._og_search_title(webpage),
-            'display_id': display_id,
-            'url': _cdn_url(f'{json_info["broadcast_url"]}{json_info["recording_hash"]}.mp3'),
-            'timestamp': start_date,
-            'uploader': uploader,
-            'channel_id': str_or_none(json_info.get('user_id')),
-            'duration': try_call(lambda: parse_iso8601(json_info['end_date']) - start_date),
-            'cast': list(filter(None, [uploader, *traverse_obj(guests_json, (..., 'name'))])),
-            'description': json_info.get('broadcast_description'),
-            'categories': [json_info.get('broadcast_category')],
-            'tags': try_call(lambda: json_info['broadcast_tags'].split(',')),
-        }
+        webpage, urlh = self._download_webpage_handle(url, video_id)
+        post_id = self._search_regex(
+            r'/posts/(\d+)',
+            urlh.url or '',
+            'post id', default=None) or self._search_regex(
+            r'/posts/(\d+)',
+            self._og_search_url(webpage, default='') or '',
+            'post id', default=None) or self._html_search_regex(
+            r'<link[^>]+rel="canonical"[^>]+href="[^"]*/posts/(\d+)',
+            webpage, 'post id')
+        return self._extract_post(self._fetch_post(post_id), video_id, display_id)
 
 
-class PrankCastPostIE(InfoExtractor):
+class PrankCastPostIE(PrankCastBaseIE):
     _VALID_URL = r'https?://(?:www\.)?prankcast\.com/[^/?#]+/posts/(?P<id>\d+)-(?P<display_id>[^/?#]+)'
     _TESTS = [{
         'url': 'https://prankcast.com/devonanustart/posts/6214-happy-national-rachel-day-',
@@ -156,34 +196,4 @@ class PrankCastPostIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id, display_id = self._match_valid_url(url).group('id', 'display_id')
-
-        webpage = self._download_webpage(url, video_id)
-        post = self._search_nextjs_data(webpage, video_id)['props']['pageProps']['ssr_data_posts']
-        content = self._parse_json(post['post_contents_json'], video_id)[0]
-
-        return {
-            'id': video_id,
-            'display_id': display_id,
-            'title': self._og_search_title(webpage),
-            **traverse_obj(post, {
-                'title': ('post_title', {str}),
-                'description': ('post_body', {str}),
-                'tags': ('post_tags', {lambda x: x.split(',')}, ..., {str.strip}, filter),
-                'channel_id': ('user_id', {int}, {str_or_none}),
-                'uploader': ('user_name', {str}),
-            }),
-            **traverse_obj(content, {
-                # Cloudinary secure_url currently 401s; public url is the dialtribe CDN.
-                'url': (('url', 'secure_url'), {url_or_none}, {_cdn_url}, any),
-                'timestamp': ((
-                    (('start_date', 'crdate'), {parse_iso8601(delimiter=' ')}),
-                    ('created_at', {parse_iso8601}),
-                ), any),
-                'duration': ('duration', {float_or_none}),
-                'categories': ('category', {str}, filter, all, filter),
-                'cast': ((
-                    {value(post.get('user_name'))},
-                    ('guests_json', {json.loads}, ..., 'name'),
-                ), {str}, filter),
-            }),
-        }
+        return self._extract_post(self._fetch_post(video_id), video_id, display_id)
