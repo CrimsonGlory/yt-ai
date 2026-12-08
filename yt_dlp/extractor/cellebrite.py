@@ -5,7 +5,21 @@ from ..utils import ExtractorError, make_archive_id, url_basename
 class CellebriteIE(VidyardBaseIE):
     _VALID_URL = r'https?://(?:www\.)?cellebrite\.com/(?:[a-z]{2}/)?(?:[\w-]+/)*(?P<id>[\w-]+)/?(?:[?#]|$)'
     _TESTS = [{
+        'url': 'https://cellebrite.com/en/resources/webinars/beyond-the-prompt-modern-investigative-workflows-with-cellebrite-genesis/',
+        'info_dict': {
+            'id': 'sKFJDzCSQo68t8h8LFpKEK',
+            'display_id': '51336599',
+            'ext': 'mp4',
+            'title': 'Webinar: Beyond the Prompt - Modern Investigative Workflows with Cellebrite Genesis',
+            'description': 'md5:339243dc7a27f4e554ffa1d8b5d645a1',
+            'thumbnail': r're:https?://.+\.(?:jpg|png)',
+            'duration': 3309.4,
+            'chapters': 'count:13',
+            '_old_archive_ids': ['cellebrite 51336599'],
+        },
+    }, {
         'url': 'https://cellebrite.com/en/resources/webinars/the-ai-advantage-evidence-review/',
+        'skip': 'video gone',
         'info_dict': {
             'id': 'msZ1hLy22NtktreiJZqp1Z',
             'display_id': '47603526',
