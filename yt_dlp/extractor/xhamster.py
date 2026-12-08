@@ -233,6 +233,10 @@ class XHamsterIE(InfoExtractor):
             if re.fullmatch(r'[0-9a-fA-F]+', format_url):
                 # Hex strings that are too short are expected, so we don't want to warn
                 self.write_debug(f'Skipping dummy ciphertext for "{format_id}": {format_url}')
+            elif re.fullmatch(r'[A-Za-z0-9_-]{40,}', format_url):
+                # Opaque urlsafe-base64 tokens replaced the hex cipher; skip
+                # without warning so html5/HLS fallbacks can still be used
+                self.write_debug(f'Skipping undeciphered format "{format_id}"')
             else:
                 # Something has likely changed on the site's end, so we need to warn
                 self.report_warning(f'Skipping format "{format_id}": invalid ciphertext')
@@ -331,12 +335,24 @@ class XHamsterIE(InfoExtractor):
                 initials, lambda x: x['xplayerSettings']['sources'], dict)
             if xplayer_sources:
                 hls_sources = xplayer_sources.get('hls')
+                hls_items = []
                 if isinstance(hls_sources, dict):
+                    if hls_sources.get('url') or hls_sources.get('fallback'):
+                        hls_items.append(('hls', hls_sources))
+                    else:
+                        for codec, hls_val in hls_sources.items():
+                            if isinstance(hls_val, dict):
+                                hls_items.append((codec, hls_val))
+                            elif isinstance(hls_val, list):
+                                hls_items.extend(
+                                    (codec, item) for item in hls_val if isinstance(item, dict))
+                for codec, hls_item in hls_items:
                     for hls_format_key in ('url', 'fallback'):
-                        hls_url = hls_sources.get(hls_format_key)
+                        hls_url = hls_item.get(hls_format_key)
                         if not hls_url:
                             continue
-                        hls_url = self._decipher_format_url(hls_url, f'hls-{hls_format_key}')
+                        hls_url = self._decipher_format_url(
+                            hls_url, join_nonempty('hls', codec, hls_format_key))
                         if not hls_url or hls_url in format_urls:
                             continue
                         format_urls.add(hls_url)
@@ -395,6 +411,30 @@ class XHamsterIE(InfoExtractor):
                         categories.append(c_name)
             else:
                 categories = None
+
+            if str(video_id).isdigit():
+                packed = f'{int(video_id):09d}'
+                vid_path = f'{packed[:3]}/{packed[3:6]}/{packed[6:]}'
+            else:
+                vid_path = None
+            html5_url = self._search_regex(
+                r'<video[^>]+src=["\']([^"\']+)["\']', webpage, 'html5 video',
+                default=None)
+            if html5_url and html5_url not in format_urls:
+                format_urls.add(html5_url)
+                formats.append({
+                    'format_id': 'html5',
+                    'url': html5_url,
+                    'ext': determine_ext(html5_url, 'mp4'),
+                    'http_headers': {'Referer': urlh.url},
+                })
+            for m3u8_url in re.findall(r'https?://[^"\'\s>]+\.m3u8[^"\'\s>]*', webpage):
+                if m3u8_url in format_urls or (vid_path and vid_path not in m3u8_url):
+                    continue
+                format_urls.add(m3u8_url)
+                formats.extend(self._extract_m3u8_formats(
+                    m3u8_url, video_id, 'mp4', entry_protocol='m3u8_native',
+                    m3u8_id='hls', fatal=False))
 
             uploader_url = url_or_none(try_get(video, lambda x: x['author']['pageURL']))
             return {

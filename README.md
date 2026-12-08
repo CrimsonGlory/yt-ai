@@ -2928,6 +2928,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **veo**: Impersonate Chrome on `/api/app/matches` JSON (plain urllib is HTTP 403)
     * **vevo**: Use the GraphQL TV API instead of the dead apiv2 REST API
     * **vice**: Extract article videos from the WordPress REST API (HTML5, YouTube, Vimeo)
+    * **xhamster**: Read codec-nested HLS sources and fall back to noscript html5/m3u8 when player URLs are opaque tokens
     * **vimeo**: Impersonate player config JSON on watch, event, review, and VHX embed URLs (urllib gets HTTP 403)
     * **vimeo:ondemand**: Raise an expected error; Vimeo On Demand shut down on 2026-11-20
     * **vodplatform**: Impersonate the browser on current KWIKmotion embed pages
