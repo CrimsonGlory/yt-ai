@@ -144,7 +144,7 @@ class BandlabIE(BandlabBaseIE):
             'uploader': 'ender milze',
             'uploader_id': 'ender_milze',
             'duration': 54.63,
-            'thumbnail': 'https://bl-prod-images.azureedge.net/v1.3/songs/fa082beb-b856-4730-9170-a57e4e32cc2c/',
+            'thumbnail': r're:https://(?:bl-prod-images\.azureedge\.net|images\.cdn\.bandlab\.com)/v1\.3/songs/fa082beb-b856-4730-9170-a57e4e32cc2c/',
             'timestamp': 1702171973,
             'upload_date': '20231210',
             'view_count': int,
