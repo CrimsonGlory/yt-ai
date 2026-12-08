@@ -14,7 +14,7 @@ class SasflixIE(InfoExtractor):
     _VALID_URL = rf'https?://(?:www\.)?sasflix\.ru/topics/(?P<id>{_UUID_RE})'
     _TESTS = [{
         'url': 'https://sasflix.ru/topics/a7851209-c06a-446a-9adc-aaf92ef8fae0',
-        'md5': '7b3996a4374c6b33fa87b67968faf1fd',
+        'md5': '70be69013f8f379c6c4eae800a842ecc',
         'info_dict': {
             'id': 'a7851209-c06a-446a-9adc-aaf92ef8fae0',
             'ext': 'mp4',
