@@ -2077,7 +2077,7 @@ The only reliable way to check if a site is supported is to try it.
  - **zdf**
  - **zdf:channel**
  - **ZeeNews**
- - **ZenPorn**
+ - **ZenPorn**: zenporn.com
  - **ZetlandDKArticle**
  - **Zhihu**
  - **zingmp3**: zingmp3.vn

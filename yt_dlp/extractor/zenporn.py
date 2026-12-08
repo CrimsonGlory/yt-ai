@@ -1,124 +1,145 @@
-import base64
-import binascii
+import re
 
 from .common import InfoExtractor
-from ..utils import ExtractorError, determine_ext, unified_strdate, url_or_none
-from ..utils.traversal import traverse_obj
+from .txxx import TxxxIE, get_formats
+from ..utils import (
+    ExtractorError,
+    merge_dicts,
+    url_or_none,
+    urljoin,
+)
 
 
 class ZenPornIE(InfoExtractor):
-    _VALID_URL = r'https?://(?:www\.)?zenporn\.com/video/(?P<id>\d+)'
+    IE_DESC = 'zenporn.com'
+    _VALID_URL = r'''(?x)
+        https?://(?:www\.)?zenporn\.com/
+        (?:[a-z]{2}/)?video/(?P<id>\d+)(?:/(?P<display_id>[^/?#]+))?
+    '''
+    _EMBED_HOST_MAP = {
+        'videohclips.com': 'hclips.com',
+        'videotxxx.com': 'txxx.com',
+        'videooxxx.com': 'ooxxx.com',
+        'vid-vx.com': 'vxxx.com',
+    }
     _TESTS = [{
+        'url': 'https://zenporn.com/ja/video/6351095/sofitrolita-dilettante-record-07-03-15-on-22-53-from-chaturbate/',
+        'md5': '42b2886b7c8e35db885ae5c93eb80ffb',
+        'info_dict': {
+            'id': '6351095',
+            'display_id': 'sofitrolita-dilettante-record-07-03-15-on-22-53-from-chaturbate',
+            'ext': 'mp4',
+            'title': 'sofitrolita dilettante record 07/03/15 on 22:53 from Chaturbate',
+            'description': 'md5:68ba56ec26d9b807eb4d62c26c34a6c4',
+            'thumbnail': r're:https?://.*',
+            'duration': 839,
+            'timestamp': 1629526567,
+            'upload_date': '20210821',
+            'view_count': int,
+            'like_count': int,
+            'dislike_count': int,
+            'uploader': 'Admin',
+            'age_limit': 18,
+        },
+    }, {
+        'url': 'https://zenporn.com/video/6351095/sofitrolita-dilettante-record-07-03-15-on-22-53-from-chaturbate/',
+        'only_matching': True,
+    }, {
+        'url': 'https://zenporn.com/en/video/6351095/sofitrolita-dilettante-record-07-03-15-on-22-53-from-chaturbate/',
+        'only_matching': True,
+    }, {
+        'url': 'https://www.zenporn.com/ja/video/6351095/',
+        'only_matching': True,
+    }, {
         'url': 'https://zenporn.com/video/15627016/desi-bhabi-ki-chudai',
-        'skip': 'zenporn.com PHP fatal error (mb_http_input)',
-        'md5': '07bd576b5920714d74975c054ca28dee',
-        'info_dict': {
-            'id': '9563799',
-            'display_id': '15627016',
-            'ext': 'mp4',
-            'title': 'md5:669eafd3bbc688aa29770553b738ada2',
-            'description': '',
-            'thumbnail': 'md5:2fc044a19bab450fef8f1931e7920a18',
-            'upload_date': '20230925',
-            'uploader': 'md5:9fae59847f1f58d1da8f2772016c12f3',
-            'age_limit': 18,
-        },
-    }, {
-        'url': 'https://zenporn.com/video/15570701',
-        'skip': 'zenporn.com PHP fatal error (mb_http_input)',
-        'md5': 'acba0d080d692664fcc8c4e5502b1a67',
-        'info_dict': {
-            'id': '2297875',
-            'display_id': '15570701',
-            'ext': 'mp4',
-            'title': 'md5:a75d469e70cdba0f137c58684c0bb2ac',
-            'description': '',
-            'thumbnail': 'https://mstn.nv7s.com/contents/videos_screenshots/2297000/2297875/480x270/1.jpg',
-            'upload_date': '20230921',
-            'uploader': 'Lois Clarke',
-            'age_limit': 18,
-        },
-    }, {
-        'url': 'https://zenporn.com/video/8531117/amateur-students-having-a-fuck-fest-at-club/',
-        'skip': 'stale test sample / site changed',
-        'md5': '67411256aa9451449e4d29f3be525541',
-        'info_dict': {
-            'id': '12791908',
-            'display_id': '8531117',
-            'ext': 'mp4',
-            'title': 'Amateur students having a fuck fest at club',
-            'description': '',
-            'thumbnail': 'https://tn.txxx.tube/contents/videos_screenshots/12791000/12791908/288x162/1.jpg',
-            'upload_date': '20191005',
-            'uploader': 'Jackopenass',
-            'age_limit': 18,
-        },
-    }, {
-        'url': 'https://zenporn.com/video/15872038/glad-you-came/',
-        'skip': 'zenporn.com PHP fatal error (mb_http_input)',
-        'md5': '296ccab437f5bac6099433768449d8e1',
-        'info_dict': {
-            'id': '111585',
-            'display_id': '15872038',
-            'ext': 'mp4',
-            'title': 'Glad You Came',
-            'description': '',
-            'thumbnail': 'https://vpim.m3pd.com/contents/videos_screenshots/111000/111585/480x270/1.jpg',
-            'upload_date': '20231024',
-            'uploader': 'Martin Rudenko',
-            'age_limit': 18,
-        },
+        'only_matching': True,
     }]
 
-    def _gen_info_url(self, ext_domain, extr_id, lifetime=86400):
-        """ This function is a reverse engineering from the website javascript """
-        result = '/'.join(str(int(extr_id) // i * i) for i in (1_000_000, 1_000, 1))
-        return f'https://{ext_domain}/api/json/video/{lifetime}/{result}.json'
+    def _extract_embed_url(self, webpage, page_url):
+        embed = self._search_regex(
+            r'var\s+embed\s*=\s*["\']([^"\']+)["\']',
+            webpage, 'embed url', default=None)
+        if not embed:
+            for pattern in (
+                r'<[^>]+id=["\']player["\'][^>]+data-src=["\']([^"\']+)',
+                r'<[^>]+data-src=["\']([^"\']+)[^>]+id=["\']player["\']',
+            ):
+                embed = self._html_search_regex(
+                    pattern, webpage, 'embed url', default=None)
+                if embed:
+                    break
+        if not embed:
+            embed = self._og_search_property('video:url', webpage, default=None)
+        if not embed:
+            embed = self._search_regex(
+                r'"embedUrl"\s*:\s*"(https?://[^"]+|https?:\\/\\/[^"]+)"',
+                webpage, 'embed url', default=None)
+            if embed:
+                embed = embed.replace('\\/', '/')
+        return url_or_none(urljoin(page_url, embed)) if embed else None
 
-    @staticmethod
-    def _decode_video_url(encoded_url):
-        """ This function is a reverse engineering from the website javascript """
-        # Replace lookalike characters and standardize map
-        translation = str.maketrans('АВСЕМ.,~', 'ABCEM+/=')
-        try:
-            return base64.b64decode(encoded_url.translate(translation), validate=True).decode()
-        except (binascii.Error, ValueError):
-            return None
+    def _txxx_host_id(self, embed_url):
+        mobj = re.search(
+            r'https?://(?:www\.)?(?P<host>[\w.-]+)/(?:embed2?|videos?)[-/](?P<id>\d+)',
+            embed_url)
+        if not mobj:
+            return None, None
+        host = self._EMBED_HOST_MAP.get(mobj.group('host'), mobj.group('host'))
+        if host not in TxxxIE._DOMAINS and host not in self._EMBED_HOST_MAP.values():
+            return None, None
+        return host, mobj.group('id')
+
+    def _extract_txxx_formats(self, host, txxx_id, video_id):
+        video_file = self._download_json(
+            f'https://{host}/api/videofile.php', video_id,
+            note='Downloading video file info',
+            query={'video_id': txxx_id, 'lifetime': '8640000'},
+            headers={
+                'Referer': f'https://{host}/',
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+            impersonate=True)
+        if isinstance(video_file, dict) and video_file.get('error'):
+            raise ExtractorError(
+                f'{host} said: {video_file["error"]}', expected=True)
+        formats = get_formats(host, video_file or [])
+        if not formats:
+            raise ExtractorError('Unable to extract video formats', expected=True)
+        return formats
 
     def _real_extract(self, url):
-        display_id = self._match_id(url)
-        webpage = self._download_webpage(url, display_id, impersonate=True)
+        video_id, display_id = self._match_valid_url(url).group('id', 'display_id')
+        webpage = self._download_webpage(url, video_id)
 
-        ext_domain, video_id = self._search_regex(
-            r'https://(?P<ext_domain>[\w.-]+\.\w{3})/embed/(?P<extr_id>\d+)/',
-            webpage, 'embed info', group=('ext_domain', 'extr_id'))
+        json_ld = self._search_json_ld(
+            webpage, video_id, expected_type='VideoObject', default={})
+        json_ld.pop('url', None)
+        json_ld.pop('ext', None)
+        if json_ld.get('tags'):
+            json_ld['tags'] = [t.strip() for t in json_ld['tags'] if t and t.strip()]
 
-        info_json = self._download_json(
-            self._gen_info_url(ext_domain, video_id), video_id, fatal=False, impersonate=True)
+        title = (
+            self._html_search_regex(
+                r'<h1[^>]*class="video__title"[^>]*>([^<]+)',
+                webpage, 'title', default=None)
+            or json_ld.get('title')
+            or self._og_search_title(webpage, default=None)
+            or self._html_extract_title(webpage))
 
-        video_json = self._download_json(
-            f'https://{ext_domain}/api/videofile.php', video_id, query={
-                'video_id': video_id,
-                'lifetime': 8640000,
-            }, note='Downloading video file JSON', errnote='Failed to download video file JSON',
-            impersonate=True)
+        embed_url = self._extract_embed_url(webpage, url)
+        if not embed_url:
+            raise ExtractorError('Unable to extract player embed URL', expected=True)
 
-        decoded_url = self._decode_video_url(video_json[0]['video_url'])
-        if not decoded_url:
-            raise ExtractorError('Unable to decode the video url')
+        host, txxx_id = self._txxx_host_id(embed_url)
+        if not host:
+            return self.url_result(
+                embed_url, video_id=video_id, video_title=title,
+                url_transparent=True, display_id=display_id, age_limit=18)
 
-        return {
+        return merge_dicts(json_ld, {
             'id': video_id,
             'display_id': display_id,
-            'ext': traverse_obj(video_json, (0, 'format', {determine_ext})),
-            'url': f'https://{ext_domain}{decoded_url}',
-            'impersonate': True,
+            'title': title,
             'age_limit': 18,
-            **traverse_obj(info_json, ('video', {
-                'title': ('title', {str}),
-                'description': ('description', {str}),
-                'thumbnail': ('thumb', {url_or_none}),
-                'upload_date': ('post_date', {unified_strdate}),
-                'uploader': ('user', 'username', {str}),
-            })),
-        }
+            'formats': self._extract_txxx_formats(host, txxx_id, video_id),
+        })
