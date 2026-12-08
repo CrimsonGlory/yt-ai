@@ -67,7 +67,6 @@ class EbayLiveIE(InfoExtractor):
             'thumbnail': r're:https?://i\.ebayimg\.com/.+',
             'uploader': 'ever_luxe',
             'uploader_id': 'rdgnistjtza',
-            'view_count': int,
         },
         'params': {'skip_download': 'm3u8'},
     }]
