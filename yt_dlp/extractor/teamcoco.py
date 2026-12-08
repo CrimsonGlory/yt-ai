@@ -74,7 +74,7 @@ class TeamcocoIE(TeamcocoBaseIE):
                 'description': 'md5:9fb64e45b5aef6b2af1b67612b36c162',
                 'thumbnail': 'https://teamcoco.com/image/thumb?id=80187',
                 'upload_date': '20140402',
-                'timestamp': 1396440000,
+                'timestamp': 1396396800,
             },
             'params': {
                 'skip_download': 'm3u8',
@@ -89,7 +89,7 @@ class TeamcocoIE(TeamcocoBaseIE):
                 'description': 'Louis C.K. got starstruck by George W. Bush, so what? Part one.',
                 'thumbnail': 'https://teamcoco.com/image/thumb?id=19705',
                 'upload_date': '20111104',
-                'timestamp': 1320408000,
+                'timestamp': 1320364800,
             },
             'params': {
                 'skip_download': 'm3u8',
@@ -103,7 +103,7 @@ class TeamcocoIE(TeamcocoBaseIE):
                 'title': 'Timothy Olyphant Raises A Toast To “Justified”',
                 'description': 'md5:15501f23f020e793aeca761205e42c24',
                 'upload_date': '20150415',
-                'timestamp': 1429099200,
+                'timestamp': 1429056000,
                 'thumbnail': 'https://teamcoco.com/image/thumb?id=88748',
             },
         }, {
