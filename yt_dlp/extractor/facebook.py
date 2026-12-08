@@ -1027,11 +1027,11 @@ class FacebookReelIE(InfoExtractor):
     _TESTS = [{
         # TODO: fix comment_count and repost_count extraction
         'url': 'https://www.facebook.com/reel/1195289147628387',
-        'md5': '9882da548b31f8e9ba0c1d6acb239f24',
+        'md5': '77798a7994619caca7648dde8e453053',
         'info_dict': {
             'id': '1195289147628387',
             'ext': 'mp4',
-            'title': r're:.+ views · .+ reactions \| When your trying to help your partner .+ \| Beast Camp Training',
+            'title': r're:When your trying to help your partner out with an arrest and #FAAFO games begin\. Let .+',
             'description': r're:When your trying to help your partner out with an arrest and #FAAFO games begin\. Let .+',
             'uploader': 'Beast Camp Training',
             'uploader_id': '100040874179269',
