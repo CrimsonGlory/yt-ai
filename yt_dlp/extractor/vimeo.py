@@ -200,6 +200,10 @@ class VimeoBaseInfoExtractor(InfoExtractor):
         return self._html_search_regex(
             r'\bdata-config-url="([^"]+)"', webpage, 'config URL', **kwargs)
 
+    def _download_player_config(self, config_url, video_id, note='Downloading JSON metadata', **kwargs):
+        kwargs.setdefault('impersonate', True)
+        return self._download_json(config_url, video_id, note, **kwargs)
+
     def _extract_vimeo_config(self, webpage, video_id, *args, **kwargs):
         vimeo_config = self._search_regex(
             r'vimeo\.config\s*=\s*(?:({.+?})|_extend\([^,]+,\s+({.+?})\));',
@@ -1202,7 +1206,7 @@ class VimeoIE(VimeoBaseInfoExtractor):
                     raise
 
         if config_url := traverse_obj(video, ('config_url', {url_or_none})):
-            info = self._parse_config(self._download_json(config_url, video_id), video_id)
+            info = self._parse_config(self._download_player_config(config_url, video_id), video_id)
         else:
             info = self._parse_api_response(video, video_id, unlisted_hash)
 
@@ -1320,7 +1324,7 @@ class VimeoIE(VimeoBaseInfoExtractor):
             timestamp = clip.get('uploaded_on')
             video_description = clean_html(
                 clip.get('description') or page_config.get('description_html_escaped'))
-        config = self._download_json(config_url, video_id)
+        config = self._download_player_config(config_url, video_id)
         video = config.get('video') or {}
         vod = video.get('vod') or {}
 
@@ -1765,7 +1769,7 @@ class VimeoReviewIE(VimeoBaseInfoExtractor):
             data = self._download_json(data_url, video_id)
         clip_data = data['clipData']
         config_url = clip_data['configUrl']
-        config = self._download_json(config_url, video_id)
+        config = self._download_player_config(config_url, video_id)
         info_dict = self._parse_config(config, video_id)
         source_format = self._extract_original_format(
             f'https://vimeo.com/{user}/review/{video_id}/{review_hash}/action',
@@ -1855,7 +1859,7 @@ class VHXEmbedIE(VimeoBaseInfoExtractor):
         config_url = self._parse_json(self._search_regex(
             r'window\.OTTData\s*=\s*({.+})', webpage,
             'ott data'), video_id, js_to_json)['config_url']
-        config = self._download_json(config_url, video_id)
+        config = self._download_player_config(config_url, video_id, headers=headers)
         info = self._parse_config(config, video_id)
         info['id'] = video_id
         return info
@@ -2332,7 +2336,7 @@ class VimeoEventIE(VimeoBaseInfoExtractor):
 
         if config_url:  # view_policy == 'embed_only' or live_status == 'is_live'
             info = filter_dict(self._parse_config(
-                self._download_json(config_url, event_id, 'Downloading config JSON'), event_id))
+                self._download_player_config(config_url, event_id, 'Downloading config JSON'), event_id))
         else:  # live_status == 'is_upcoming'
             info = {'id': event_id}
 
