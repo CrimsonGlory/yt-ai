@@ -24,7 +24,7 @@ class Mat6TubeIE(InfoExtractor):
             'view_count': int,
             'like_count': int,
             'upload_date': '20201209',
-            'tags': 'count:26',
+            'tags': 'count:27',
             'age_limit': 18,
         },
     }, {
