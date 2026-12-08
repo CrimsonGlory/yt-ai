@@ -2905,7 +2905,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **tvc**: Match https iframe embeds
     * **tvigle**: Resolve current `/video/` pages from Next.js data and the cloud play API
     * **tvn24**: Extract JSON-LD VideoObject MP4s on current `/...-vd` pages instead of the old data-quality player
-    * **tvopengr**: Impersonate Cloudflare on watch/embed pages; player JSON from `cdn.ethnos.gr` when `tvopen.gr/templates/data/player` 500s; canonical watch JSON-LD and player thumbs when the current page has no VideoObject; fall back to the cdn embed page when the watch page is unreachable
+    * **tvopengr**: Impersonate Cloudflare on watch/embed pages; player JSON from `cdn.ethnos.gr` when `tvopen.gr/templates/data/player` 500s; canonical watch JSON-LD and player thumbs when the current page has no VideoObject; fall back to `tvopen.gr/watch/{id}/{slug}` when ethnos.gr or cdn embed pages 403
     * **tvp**: Fall back to the original TVPlayer object id when retired portals such as swipeto.pl 301 to the VOD homepage
     * **tvw**: Impersonate the browser
     * **tweakers**: Follow YouTube embeds from `YouTubePlayer.init` (impersonate, DPG privacy gate)

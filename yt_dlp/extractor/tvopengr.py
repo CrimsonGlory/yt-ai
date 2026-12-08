@@ -74,6 +74,19 @@ class TVOpenGrBaseIE(InfoExtractor):
                         display_id = self._search_regex(
                             r'/watch/\d+/([^/?#]+)', canonical_url,
                             'display id', default=video_id)
+        if not webpage or not info.get('title'):
+            slug = display_id or 'video'
+            watch_page = self._download_open_webpage(
+                f'https://www.tvopen.gr/watch/{video_id}/{slug}',
+                video_id, 'Downloading tvopen watch page')
+            if watch_page:
+                webpage = watch_page
+                info = self._webpage_video_info(webpage, video_id) or info
+                if not display_id or display_id == video_id:
+                    display_id = self._search_regex(
+                        r'/watch/\d+/([^/?#]+)',
+                        self._og_search_url(webpage, default=''),
+                        'display id', default=display_id or video_id)
         if not webpage:
             webpage = self._download_open_webpage(
                 f'https://cdn.ethnos.gr/embed/{video_id}', video_id, 'Downloading embed page')
@@ -181,6 +194,7 @@ class TVOpenGrEmbedIE(TVOpenGrBaseIE):
     }]
     _WEBPAGE_TESTS = [{
         'url': 'https://www.ethnos.gr/World/article/190604/hparosiaxekinoynoisynomiliessthgeneyhmethskiatoypolemoypanoapothnoykrania',
+        'skip': 'Cloudflare anti-bot challenge',
         'info_dict': {
             'id': '101119',
             'ext': 'mp4',
