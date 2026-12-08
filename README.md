@@ -2272,7 +2272,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
 
 * **Independent branding**: Binaries, config, cache, and plugin paths use `yt-ai`, so yt-ai can be installed alongside yt-dlp. The Python import remains `yt_dlp`. See [CONFIGURATION](#configuration)
 
-* **Python 3.10**: CPython 3.10 remains supported after yt-dlp dropped it in 2026.10.26 (`requires-python >=3.10`, compat shims, and the 3.10 test matrix). Official Windows x64/x86 binaries still target Win8+. The `yt-dlp-ejs` 0.9.0 extra is Python 3.11+ only; 3.10 uses the bundled 0.9.0 solver scripts.
+* **Python 3.10**: CPython 3.10 remains supported after yt-dlp dropped it in 2026.10.26 (`requires-python >=3.10`, compat shims, and the 3.10 test matrix). Official Windows x64/x86 binaries still target Win8+. The `yt-dlp-ejs` 0.9.0 extra is Python 3.11+ only; 3.10 uses the bundled 0.9.0 solver scripts (unix zipimport downloads that wheel with `--ignore-requires-python`; hashed bundle requirements keep 3.10 pins for `websockets`/`pycparser`).
 
 * **AI/LLM contributions required**: yt-dlp's NO AI / NO LLM contribution ban (`.NO_AI`, issue/PR checkboxes, and auto-close workflow) has been replaced with [`.NO_HUMAN`](.NO_HUMAN/README.md)
 
