@@ -26,7 +26,7 @@ class CinetimesIE(InfoExtractor):
             'id': 'UnChienAndalou_313',
             'ext': 'wmv',
             'display_id': 'un-chien-andalou',
-            'title': 'Un chien andalou (1929)',
+            'title': 'Un chien andalou',
             'description': 'This is the infamous 1927 surreal classic, with the jaw-dropping scene where Luis Bunuel slashes an eyeball.',
             'uploader': 'Geno_Cuddy@yahoo.com',
             'duration': 985.59,
