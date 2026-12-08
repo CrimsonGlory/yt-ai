@@ -2641,7 +2641,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **filmweb**: GraphQL clip query and YouTube embeds; broader article URLs
     * **flickr**: Impersonate the browser when fetching the API key; if REST `photos.getInfo` / `video.getStreamInfo` returns HTTP 502, read `modelExport` from the photo page and `/photos/{user}/{id}/play/{quality}/{secret}/` MP4s
     * **fptplay**: Sign the v7.1 API
-    * **francetv**: Read `siId` from the page JSON when Next.js flight data has no `options.id`
+    * **francetv**: Read `siId` from the page JSON when Next.js flight data has no `options.id`; raise an expected error when k7.ftven.fr returns 2007 (live ended)
     * **freespeech**: Zype embeds, live-tv URLs, and browser impersonation
     * **freetv**: Use the current playback API instead of WordPress admin-ajax; raise geo-restriction on HTTP 403 Acceso denegado (US/LATAM; X-Forwarded-For is ignored)
     * **funker530**: Follow BunnyCDN / current embeds instead of Rumble-only

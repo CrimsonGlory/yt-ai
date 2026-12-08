@@ -124,6 +124,11 @@ class FranceTVIE(InfoExtractor):
                 if spritesheets is None:
                     spritesheets = video.get('spritesheets')
             elif code := traverse_obj(dinfo, ('code', {int})):
+                if code == 2007:
+                    # 2007: Ce direct est terminé. (replay/live window expired)
+                    raise ExtractorError(
+                        clean_html(dinfo.get('message')) or 'This live stream has ended',
+                        expected=True)
                 if code == 2009:
                     self.raise_geo_restricted(countries=self._GEO_COUNTRIES)
                 elif code in (2015, 2017, 2019):
@@ -437,6 +442,7 @@ class FranceTVInfoIE(FranceTVBaseInfoExtractor):
 
     _TESTS = [{
         'url': 'https://www.francetvinfo.fr/replay-jt/france-3/soir-3/jt-grand-soir-3-jeudi-22-aout-2019_3561461.html',
+        'skip': 'replay expired (live ended)',
         'info_dict': {
             'id': 'd12458ee-5062-48fe-bfdd-a30d6a01b793',
             'ext': 'mp4',
