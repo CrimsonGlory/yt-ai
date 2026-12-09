@@ -2669,7 +2669,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **huajiao**: `feed/getFeedInfo` API
     * **hungama**: Playable API with web/free device headers
     * **icareus**: `/video/details/` and `/event/details/` URLs
-    * **ign**: Tolerate missing `videoId` and extra m3u8 paths
+    * **ign**: Tolerate missing `videoId` and extra m3u8 paths; impersonate Chrome, then Safari, then Firefox when the watch page returns HTTP 403
     * **ilpost**: Next.js episode data and podcast path URLs
     * **imdb**: Prefer `__NEXT_DATA__` `videoPlaybackData` from the video page (facebookexternalhit UA); GraphQL `VideoPlayback` as fallback
     * **imagentv**: Follow meta-refresh to `/programas/` and extract Dailymotion/YouTube from JSON-LD

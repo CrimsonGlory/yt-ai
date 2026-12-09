@@ -190,7 +190,19 @@ class IGNIE(IGNBaseIE):
             playlist_id=display_id)
 
     def _extract_video(self, url, display_id):
-        webpage = self._download_webpage(url, display_id)
+        webpage, last_err = None, None
+        for impersonate in (None, 'chrome', 'safari', 'firefox'):
+            try:
+                webpage = self._download_webpage(
+                    url, display_id, impersonate=impersonate)
+                break
+            except ExtractorError as e:
+                last_err = e
+                cause = getattr(e, 'cause', None)
+                if not isinstance(cause, HTTPError) or cause.status != 403:
+                    raise
+        if webpage is None:
+            raise last_err
         nextjs_data = self._search_nextjs_data(webpage, display_id, default={})
         page = traverse_obj(nextjs_data, ('props', 'pageProps', 'page'), expected_type=dict) or {}
         modern_video = traverse_obj(page, 'video', expected_type=dict)
