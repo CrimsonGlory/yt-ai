@@ -169,16 +169,18 @@ There are currently three release channels for binaries: `stable`, `nightly` and
 * The `master` channel offers "canary" releases that publish after each push to the master branch. This channel will always provide the very latest fixes and features, but may be prone to bugs or regressions. The `master` releases are available from [yt-dlp/yt-dlp-master-builds](https://github.com/yt-dlp/yt-dlp-master-builds/releases).
 
 When using `--update`/`-U`, a release binary will only update to its current channel.
-`--update-to CHANNEL` can be used to switch to a different channel when a newer version is available. `--update-to [CHANNEL@]TAG` can also be used to upgrade or downgrade to specific tags from a channel.
+`--update-to CHANNEL` can be used to switch to a different channel when a newer version is available. `--update-to [CHANNEL@]TAG` can also be used to upgrade or downgrade to specific release tags from a channel.
 
 You may also use `--update-to <repository>` (`<owner>/<repository>`) to update to a channel on a completely different repository. Be careful with what repository you are updating to though, there is no verification done for binaries from different repositories.
 
 Example usage:
 
 * `yt-ai --update-to master` switch to the `master` channel and update to its latest release
-* `yt-ai --update-to stable@2023.07.06` upgrade/downgrade to release to `stable` channel tag `2023.07.06`
-* `yt-ai --update-to 2023.10.07` upgrade/downgrade to tag `2023.10.07` if it exists on the current channel
-* `yt-ai --update-to example/yt-ai@2023.09.24` upgrade/downgrade to the release from the `example/yt-ai` repository, tag `2023.09.24`
+* `yt-ai --update-to stable` switch back to the `stable` channel if its latest release is newer than the binary's current version
+* `yt-ai --update-to stable@latest` switch back to the `stable` channel even if its latest release is older than the binary's current version
+* `yt-ai --update-to stable@2023.07.06` upgrade/downgrade to release to the `stable` channel's release tag `2023.07.06`
+* `yt-ai --update-to 2023.10.07` upgrade/downgrade to the release tag `2023.10.07` if it exists on the current channel
+* `yt-ai --update-to example/yt-ai@2023.09.24` upgrade/downgrade to the release from the `example/yt-ai` repository, release tag `2023.09.24`
 
 **Important**: Any user experiencing an issue with the `stable` release should install or update to the `nightly` release before submitting a bug report:
 ```
@@ -186,11 +188,13 @@ Example usage:
 yt-ai --update-to nightly
 
 # To install nightly with pip:
-python -m pip install -U --pre "yt-ai[default]"
+python -m pip install -U --pre "yt-ai[pin,pin-curl-cffi]"
 ```
 
 When running a yt-ai version that is older than 90 days, you will see a warning message suggesting to update to the latest version.
 You can suppress this warning by adding `--no-update` to your command or configuration file.
+
+yt-ai's self-updater makes a request to the GitHub REST API to check for new releases. Users who are on a shared network or who are making many requests to the API may encounter an HTTP Error 403 response when yt-ai checks for updates. This means that your IP address has exceeded the [GitHub REST API's rate limit for unauthenticated users](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api?apiVersion=2026-03-10#primary-rate-limit-for-unauthenticated-users). If you have a GitHub personal access token that you want yt-ai to use to authenticate with the API, you can set it as the `YTDLP_UPDATER_TOKEN` environment variable. Otherwise, the API request can be bypassed entirely by using `--update-to CHANNEL@TAG` (where `TAG` is a specific release tag).
 
 ## DEPENDENCIES
 Python versions 3.10+ (CPython) and 3.11+ (PyPy) are supported. Other versions and implementations may or may not work correctly.
@@ -2268,7 +2272,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
 
 ### New features
 
-* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@65bef5dc8**](https://github.com/yt-dlp/yt-dlp/commit/65bef5dc8))
+* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@518fb6b14**](https://github.com/yt-dlp/yt-dlp/commit/518fb6b14))
 
 * **Independent branding**: Binaries, config, cache, and plugin paths use `yt-ai`, so yt-ai can be installed alongside yt-dlp. The Python import remains `yt_dlp`. See [CONFIGURATION](#configuration)
 
@@ -2929,7 +2933,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **veo**: Impersonate Chrome on `/api/app/matches` JSON (plain urllib is HTTP 403)
     * **vevo**: Use the GraphQL TV API instead of the dead apiv2 REST API
     * **vice**: Extract article videos from the WordPress REST API (HTML5, YouTube, Vimeo)
-    * **xhamster**: Read codec-nested HLS sources and fall back to noscript html5/m3u8 when player URLs are opaque tokens
+    * **xhamster**: Read codec-nested HLS and `downloadDropdownComponent` sources, paginate users with `rel=next`, and fall back to noscript html5/m3u8
     * **vimeo**: Impersonate player config JSON on watch, event, review, and VHX embed URLs (urllib gets HTTP 403)
     * **vimeo:ondemand**: Raise an expected error; Vimeo On Demand shut down on 2026-11-20
     * **vodplatform**: Impersonate the browser on current KWIKmotion embed pages
