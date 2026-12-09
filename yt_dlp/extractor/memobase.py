@@ -19,6 +19,7 @@ class MemobaseIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?memobase\.ch/(?:(?:de|fr|it)/)?object/(?P<id>[^/?#]+)'
     _TESTS = [{
         'url': 'https://memobase.ch/de/object/zem-001-F_20_d_f_i_Expo',
+        'skip': 'memobase.ch is in maintenance (HTTP 503 Wartungsmodus)',
         'md5': '2860eefe7d6be2235d5fb58d1024bc1e',
         'info_dict': {
             'id': 'zem-001-F_20_d_f_i_Expo',
@@ -47,9 +48,6 @@ class MemobaseIE(InfoExtractor):
         https?://(?:www\.)?(?P<bu>srf|rts|rsi|rtr|swissinfo)\.ch/play/embed\?
         urn=urn:(?P<urn_bu>srf|rts|rsi|rtr|swi):(?P<kind>video|audio):(?P<srg_id>[\da-f-]+)
     '''
-    # Anubis challenges User-Agents that contain "Mozilla"; other UAs reach Drupal.
-    _PAGE_HEADERS = {'User-Agent': 'yt-dlp'}
-
     def _solve_anubis_pow(self, random_data, difficulty):
         prefix = '0' * (int_or_none(difficulty) or 0)
         for nonce in range(5_000_000):
@@ -58,9 +56,14 @@ class MemobaseIE(InfoExtractor):
                 return nonce, digest
         raise ExtractorError('Unable to solve Anubis proof-of-work challenge', expected=True)
 
+    def _raise_if_maintenance(self, webpage):
+        if webpage and ('Wartungsmodus' in webpage or 'maintenance-layout' in webpage):
+            raise ExtractorError('Memobase is currently under maintenance', expected=True)
+
     def _download_memobase_webpage(self, url, video_id):
         webpage = self._download_webpage(
-            url, video_id, headers=self._PAGE_HEADERS)
+            url, video_id, expected_status=503)
+        self._raise_if_maintenance(webpage)
         challenge = traverse_obj(self._search_json(
             r'<script[^>]+id=["\']anubis_challenge["\'][^>]*>',
             webpage, 'anubis challenge', video_id, default=None), 'challenge')
@@ -80,13 +83,14 @@ class MemobaseIE(InfoExtractor):
             random_data, challenge.get('difficulty'))
         webpage = self._download_webpage(
             urljoin(url, '/.within.website/x/cmd/anubis/api/pass-challenge'),
-            video_id, 'Solving Anubis challenge', query={
+            video_id, 'Solving Anubis challenge', expected_status=503, query={
                 'id': challenge_id,
                 'response': response,
                 'nonce': str(nonce),
                 'redir': url,
                 'elapsedTime': '1',
             })
+        self._raise_if_maintenance(webpage)
         if self._search_json(
                 r'<script[^>]+id=["\']anubis_challenge["\'][^>]*>',
                 webpage, 'anubis challenge', video_id, default=None):
@@ -94,7 +98,8 @@ class MemobaseIE(InfoExtractor):
         if 'mediaIframe' not in webpage and 'application/ld+json' not in webpage:
             webpage = self._download_webpage(
                 url, video_id, 'Downloading webpage after Anubis',
-                headers=self._PAGE_HEADERS)
+                expected_status=503)
+            self._raise_if_maintenance(webpage)
         return webpage
 
     def _real_extract(self, url):
