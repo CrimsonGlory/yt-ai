@@ -15,7 +15,27 @@ class NhacCuaTuiIE(InfoExtractor):
         r'(?P<kind>bai-hat|song|video)/(?:[^/?#.]+\.)?(?P<id>[^/?#.]+)'
         r'(?:\.html)?/?(?:[?#]|$)')
     _TESTS = [{
+        'url': 'https://www.nhaccuatui.com/video/co-hen-voi-thanh-xuan-monstar.IXTbg1bBelQKh.html',
+        'md5': '4fbdb2c13ef7607365eaab028c66fd78',
+        'info_dict': {
+            'id': 'IXTbg1bBelQKh',
+            'ext': 'mp4',
+            'title': 'có hẹn với thanh xuân',
+            'track': 'có hẹn với thanh xuân',
+            'artists': ['MONSTAR'],
+            'duration': 268,
+            'thumbnail': r're:https://image-cdn\.nct\.vn/.+',
+            'uploader': 'YIN YANG MEDIA',
+            'view_count': int,
+            'like_count': int,
+            'description': r're:(?s).+',
+            'genres': [],
+            'timestamp': 1626659745,
+            'upload_date': '20210719',
+        },
+    }, {
         'url': 'https://www.nhaccuatui.com/bai-hat/this-love-davichi.R07lnYhmtOXV.html',
+        'skip': 'no public stream',
         'md5': '2ba0bc5ac66272b8b2340d34ff229c61',
         'info_dict': {
             'id': 'R07lnYhmtOXV',
@@ -37,9 +57,6 @@ class NhacCuaTuiIE(InfoExtractor):
         'only_matching': True,
     }, {
         'url': 'https://www.nhaccuatui.com/video/IXTbg1bBelQKh',
-        'only_matching': True,
-    }, {
-        'url': 'https://www.nhaccuatui.com/video/co-hen-voi-thanh-xuan-monstar.IXTbg1bBelQKh.html',
         'only_matching': True,
     }]
 
