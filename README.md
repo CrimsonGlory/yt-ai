@@ -2776,6 +2776,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **packtpub**: Use the subscription products API for public S3 preview MP4s
     * **paramountpressexpress**: Raise geo-restriction when Brightcove press pages return location-not-allowed (X-Forwarded-For is ignored); YouTube-hosted press videos still extract
     * **parler**: Use the public v4 posts API for app/play post URLs
+    * **parliamentlive.tv**: Raise geo-restriction when RedBee entitlement returns HTTP 403 NOT_ENTITLED
     * **pbs**: Guard against missing `video_info` and title
     * **pbskids**: Extract Next.js `/videos/watch/` pages and PBS URS HLS/MP4
     * **pearvideo**: Fetch `pearvideo.com` (www is NXDOMAIN) with a Chinese X-Forwarded-For so Tencent EdgeOne allows the page

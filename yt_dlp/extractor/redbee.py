@@ -91,6 +91,7 @@ class ParliamentLiveUKIE(RedBeeBaseIE):
 
     _TESTS = [{
         'url': 'http://parliamentlive.tv/Event/Index/c1e9d44d-fd6c-4263-b50f-97ed26cc998b',
+        'skip': 'geo-restricted to the UK; RedBee entitlement returns HTTP 403 NOT_ENTITLED',
         'info_dict': {
             'id': 'c1e9d44d-fd6c-4263-b50f-97ed26cc998b',
             'ext': 'mp4',
@@ -104,6 +105,7 @@ class ParliamentLiveUKIE(RedBeeBaseIE):
         'only_matching': True,
     }, {
         'url': 'https://parliamentlive.tv/Event/Index/27cf25e4-e77b-42a3-93c5-c815cd6d7377',
+        'skip': 'geo-restricted to the UK; RedBee entitlement returns HTTP 403 NOT_ENTITLED',
         'info_dict': {
             'id': '27cf25e4-e77b-42a3-93c5-c815cd6d7377',
             'ext': 'mp4',
@@ -117,7 +119,13 @@ class ParliamentLiveUKIE(RedBeeBaseIE):
     def _real_extract(self, url):
         video_id = self._match_id(url)
 
-        formats, subtitles = self._get_formats_and_subtitles(video_id)
+        try:
+            formats, subtitles = self._get_formats_and_subtitles(video_id)
+        except ExtractorError as e:
+            cause = getattr(e, 'cause', None)
+            if isinstance(cause, HTTPError) and cause.status in (403, 401):
+                self.raise_geo_restricted(countries=['GB'])
+            raise
 
         video_info = self._download_json(
             f'https://www.parliamentlive.tv/Event/GetShareVideo/{video_id}', video_id, fatal=False)
