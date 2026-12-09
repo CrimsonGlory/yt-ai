@@ -138,14 +138,24 @@ class TencentBaseIE(InfoExtractor):
         return subtitles
 
     def _extract_all_video_formats_and_subtitles(self, url, video_id, series_id):
-        api_response = None
-        for _ in range(3):
+        api_responses, formats, subtitles = [], [], {}
+        # getvinfo sometimes returns only *.tc.qq.com progressive hosts
+        # (HTTP 418) and no HLS; later calls include smtcdns / m3u8.
+        for _ in range(5):
             api_response = self._get_video_api_response(
                 url, video_id, series_id, 'srt', 'hls', 'hd')
-            if api_response.get('msg') != 'server err':
+            if api_response.get('msg') == 'server err':
+                continue
+            self._check_api_response(api_response)
+            fmts, subs = self._extract_video_formats_and_subtitles(api_response, video_id)
+            native_subtitles = self._extract_video_native_subtitles(api_response)
+            formats.extend(fmts)
+            self._merge_subtitles(subs, native_subtitles, target=subtitles)
+            api_responses.append(api_response)
+            if formats:
                 break
-        api_responses = [api_response]
-        self._check_api_response(api_responses[0])
+        if not api_responses:
+            self._check_api_response(api_response or {})
         qualities = traverse_obj(api_responses, (0, 'fl', 'fi', ..., 'name')) or ('shd', 'fhd')
         for q in qualities:
             if q not in ('ld', 'sd', 'hd'):
@@ -155,15 +165,10 @@ class TencentBaseIE(InfoExtractor):
                 # "server err" while HD playback still works.
                 if api_response.get('code') != '0.0' and api_response.get('msg') is not None:
                     continue
-                api_responses.append(api_response)
-
-        formats, subtitles = [], {}
-        for api_response in api_responses:
-            fmts, subs = self._extract_video_formats_and_subtitles(api_response, video_id)
-            native_subtitles = self._extract_video_native_subtitles(api_response)
-
-            formats.extend(fmts)
-            self._merge_subtitles(subs, native_subtitles, target=subtitles)
+                fmts, subs = self._extract_video_formats_and_subtitles(api_response, video_id)
+                native_subtitles = self._extract_video_native_subtitles(api_response)
+                formats.extend(fmts)
+                self._merge_subtitles(subs, native_subtitles, target=subtitles)
 
         return formats, subtitles
 
