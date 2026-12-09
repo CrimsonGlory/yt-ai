@@ -25,7 +25,7 @@ class ExpressenIE(InfoExtractor):
             'ext': 'mp4',
             'title': 'Ledarsnack: Om arbetslösheten bland kvinnor i speciellt utsatta områden',
             'description': 'md5:f38c81ff69f3de4d269bbda012fcbbba',
-            'thumbnail': r're:^https?://.*\.jpg$',
+            'thumbnail': r're:^https?://.+\.(?:jpe?g|png)$',
             'duration': 788,
             'timestamp': 1526639109,
             'upload_date': '20180518',
@@ -79,7 +79,9 @@ class ExpressenIE(InfoExtractor):
 
         title = info.get('titleRaw') or data['title']
         description = info.get('descriptionRaw') or self._og_search_description(webpage)
-        thumbnail = info.get('socialMediaImage') or data.get('image')
+        thumbnail = (
+            info.get('socialMediaImage') or data.get('image')
+            or self._og_search_thumbnail(webpage))
         duration = int_or_none(info.get('videoTotalSecondsDuration')
                                or data.get('totalSecondsDuration'))
         timestamp = unified_timestamp(info.get('publishDate'))
