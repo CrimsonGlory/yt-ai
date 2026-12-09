@@ -151,30 +151,47 @@ class FlickrIE(InfoExtractor):
                 }
 
         webpage = self._download_webpage(url, video_id, impersonate=True)
-        model = self._search_json(r'modelExport\s*:', webpage, 'model export', video_id)
+        model = self._search_json(
+            r'modelExport\s*:', webpage, 'model export', video_id, default=None)
         photo = traverse_obj(model, ('main', 'photo-models', 0, 'data', {dict})) or {}
+        if not photo:
+            nextjs = self._search_nextjs_v13_data(webpage, video_id, fatal=False)
+            for value in traverse_obj(nextjs, (..., {dict})) or ():
+                candidate = value.get('photo') if isinstance(value.get('photo'), dict) else value
+                if str(candidate.get('id')) == video_id and candidate.get('secret'):
+                    photo = candidate
+                    break
         if photo.get('mediaType') != 'video' and not photo.get('isVideo'):
             raise ExtractorError('not a video', expected=True)
-        owner = traverse_obj(photo, ('owner', 'data', {dict})) or {}
-        uploader_id = owner.get('id')
+        owner = (
+            traverse_obj(photo, ('owner', 'data', {dict}))
+            or traverse_obj(photo, ('owner', {dict})) or {})
+        uploader_id = owner.get('id') or owner.get('nsid')
         uploader_path = owner.get('pathAlias') or uploader_id or url_user
         secret = photo['secret']
         formats = self._play_formats(uploader_path, video_id, secret)
         head_meta = traverse_obj(model, ('main', 'photo-head-meta-models', 0, 'data', {dict})) or {}
         stats = traverse_obj(model, ('main', 'photo-stats-models', 0, 'data', {dict})) or {}
-        engagement = traverse_obj(photo, ('engagement', 'data', {dict})) or {}
+        engagement = (
+            traverse_obj(photo, ('engagement', 'data', {dict}))
+            or traverse_obj(photo, ('engagement', {dict})) or {})
+        tags = [t.strip() for t in (head_meta.get('keywords') or '').split(',') if t.strip()]
+        if not tags:
+            tags = traverse_obj(photo, ('tags', ..., {str})) or [
+                tag.get('_content') for tag in traverse_obj(photo, ('tags', ...)) or []
+                if isinstance(tag, dict)]
         return {
             'id': video_id,
             'title': photo['title'],
             'description': photo.get('description'),
             'formats': formats,
-            'timestamp': int_or_none(stats.get('datePosted')),
+            'timestamp': int_or_none(stats.get('datePosted') or photo.get('date_uploaded')),
             'duration': self._mp4_duration(formats[-1]['url'], video_id),
             'uploader_id': uploader_id,
-            'uploader': owner.get('realname'),
+            'uploader': owner.get('realname') or owner.get('realName'),
             'uploader_url': format_field(uploader_path, None, 'https://www.flickr.com/photos/%s/'),
             'comment_count': int_or_none(engagement.get('commentCount')),
             'view_count': int_or_none(engagement.get('viewCount')),
-            'tags': [t.strip() for t in (head_meta.get('keywords') or '').split(',') if t.strip()],
+            'tags': tags,
             'license': self._LICENSES.get(str(photo['license'])) if photo.get('license') is not None else None,
         }
