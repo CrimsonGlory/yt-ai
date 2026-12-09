@@ -22,7 +22,29 @@ class ForendorsIE(InfoExtractor):
         'Referer': 'https://www.forendors.cz/',
     }
     _TESTS = [{
+        # Public audio-only post
+        'url': 'https://www.forendors.cz/p/978976916205871012',
+        'info_dict': {
+            'id': '978976916205871012',
+            'ext': 'm4a',
+            'title': 'R|ZZZ: Proč se v Británii nehádat s labutí (cynicky.blog)',
+            'description': r're:(?s)V dnešním Zápisníku Zahraničních Zpravodajů.+',
+            'thumbnail': r're:https://pickey-prod\.fra1\.digitaloceanspaces\.com/.+',
+            'duration': 231,
+            'timestamp': 1787476099,
+            'upload_date': '20260823',
+            'like_count': int,
+            'comment_count': int,
+            'uploader': 'Radio ZEITUNG',
+            'uploader_id': 'radiozeitung',
+            'uploader_url': 'https://www.forendors.cz/radiozeitung',
+            'channel': 'Radio ZEITUNG',
+            'channel_id': 'radiozeitung',
+            'channel_url': 'https://www.forendors.cz/radiozeitung',
+        },
+    }, {
         'url': 'https://www.forendors.cz/p/733045644230530172',
+        'skip': 'video gone',
         'md5': '1d555bfb22876d9437d924c654a4d47f',
         'info_dict': {
             'id': '733045644230530172',
@@ -42,10 +64,6 @@ class ForendorsIE(InfoExtractor):
             'channel_id': 'forendors',
             'channel_url': 'https://www.forendors.cz/forendors',
         },
-    }, {
-        # Public audio-only post
-        'url': 'https://www.forendors.cz/p/978976916205871012',
-        'only_matching': True,
     }, {
         'url': 'https://forendors.cz/p/733045644230530172',
         'only_matching': True,
