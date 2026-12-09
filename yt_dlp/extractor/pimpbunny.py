@@ -30,7 +30,7 @@ class PimpBunnyIE(InfoExtractor):
             'like_count': int,
             'age_limit': 18,
             'categories': ['Outdoor', 'Big Boobs', 'Seduction', 'Big Ass'],
-            'tags': 'count:17',
+            'tags': 'count:18',
             'cast': ['Helayna Marie'],
         },
     }, {
