@@ -9,6 +9,7 @@ class UMGDeIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?universal-music\.de/[^/?#]+/videos/(?P<slug>[^/?#]+-(?P<id>\d+))'
     _TESTS = [{
         'url': 'https://www.universal-music.de/sido/videos/jedes-wort-ist-gold-wert-457803',
+        'skip': 'universal-music.de TCP 443 times out from this environment',
         'info_dict': {
             'id': '457803',
             'ext': 'mp4',
@@ -24,6 +25,7 @@ class UMGDeIE(InfoExtractor):
         },
     }, {
         'url': 'https://www.universal-music.de/alexander-eder/videos/der-doktor-hat-gesagt-609533',
+        'skip': 'universal-music.de TCP 443 times out from this environment',
         'info_dict': {
             'id': '609533',
             'ext': 'mp4',
