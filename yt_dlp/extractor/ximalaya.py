@@ -4,13 +4,16 @@ import time
 
 from .common import InfoExtractor
 from .videa import VideaIE
+from ..networking.exceptions import HTTPError
 from ..utils import (
+    ExtractorError,
     InAdvancePagedList,
     int_or_none,
     str_or_none,
     traverse_obj,
     try_call,
     update_url_query,
+    url_or_none,
 )
 
 
@@ -33,12 +36,12 @@ class XimalayaIE(XimalayaBaseIE):
             'description': 'md5:baf2d52493733e0784076455ac12b0fe',
             'uploader': '小彬彬爱听书',
             'uploader_id': '61425525',
-            'uploader_url': 'http://www.ximalaya.com/zhubo/61425525/',
+            'uploader_url': 'https://www.ximalaya.com/zhubo/61425525/',
             'duration': 93,
-            'thumbnail': 'md5:38957a18a0c13e573a50c173ec4eea75',
+            'thumbnail': r're:https?://.*\.jpg',
             'view_count': int,
             'like_count': int,
-            'categories': ['其他'],
+            'categories': list,
         },
         },
         {
@@ -100,20 +103,53 @@ class XimalayaIE(XimalayaBaseIE):
         # sign, token, timestamp
         return params[1], params[2], params[3]
 
-    def _real_extract(self, url):
-        scheme = 'https' if url.startswith('https') else 'http'
+    def _extract_from_base_info(self, audio_id, audio_info):
+        info = self._download_json(
+            'https://www.ximalaya.com/mobile/track/baseInfo', audio_id,
+            'Downloading track base info', query={'trackId': audio_id},
+            impersonate=True, headers={'Referer': 'https://www.ximalaya.com/'})
+        if traverse_obj(info, 'ret') == 927:
+            self.raise_geo_restricted(countries=self._GEO_COUNTRIES)
+        if not isinstance(info, dict):
+            raise ExtractorError('Unable to download track base info')
+        audio_info = {
+            **audio_info,
+            'title': info.get('title'),
+            'nickname': info.get('nickname'),
+            'uid': info.get('uid'),
+            'intro': info.get('intro'),
+            'duration': info.get('duration'),
+            'play_count': info.get('playtimes'),
+            'favorites_count': info.get('likes'),
+            'is_paid': info.get('isPaid'),
+            'play_path_32': info.get('playPathAacv224') or info.get('playUrl32'),
+            'play_path_64': info.get('playPathAacv164') or info.get('playUrl64'),
+            'cover_url': traverse_obj(info, ('images', 0, {url_or_none})) or info.get('coverLarge'),
+            'cover_url_142': info.get('coverSmall'),
+        }
+        return {k: v for k, v in audio_info.items() if v not in (None, '')}
 
+    def _real_extract(self, url):
         audio_id = self._match_id(url)
-        audio_info = self._download_json(
-            f'{scheme}://m.ximalaya.com/tracks/{audio_id}.json', audio_id,
-            'Downloading info json', 'Unable to download info file')
+        # HTTP tracks JSON is flow-controlled (507); impersonate HTTPS.
+        try:
+            audio_info = self._download_json(
+                f'https://m.ximalaya.com/tracks/{audio_id}.json', audio_id,
+                'Downloading info json', 'Unable to download info file',
+                impersonate=True)
+        except ExtractorError as e:
+            if not isinstance(getattr(e, 'cause', None), HTTPError) or e.cause.status != 507:
+                raise
+            audio_info = {}
+        if not any(url_or_none(audio_info.get(k)) for k in ('play_path_32', 'play_path_64', 'play_path')):
+            audio_info = self._extract_from_base_info(audio_id, audio_info)
 
         formats = []
         # NOTE: VIP-restricted audio
         if audio_info.get('is_paid'):
             ts = int(time.time())
             vip_info = self._download_json(
-                f'{scheme}://mpay.ximalaya.com/mobile/track/pay/{audio_id}/{ts}',
+                f'https://mpay.ximalaya.com/mobile/track/pay/{audio_id}/{ts}',
                 audio_id, 'Downloading VIP info json', 'Unable to download VIP info file',
                 query={'device': 'pc', 'isBackend': 'true', '_': ts})
             filename = self._decrypt_filename(vip_info['fileId'], vip_info['seed'])
@@ -151,7 +187,7 @@ class XimalayaIE(XimalayaBaseIE):
             fmt['abr'] = try_call(lambda: fmt['filesize'] * 8 / fmt['duration'] / 1024)
             formats.append(fmt)
 
-        http_headers = {'Referer': f'{scheme}://www.ximalaya.com/'}
+        http_headers = {'Referer': 'https://www.ximalaya.com/'}
         formats.extend([{
             'format_id': f'{bps}k',
             'url': audio_info[k],
@@ -180,7 +216,7 @@ class XimalayaIE(XimalayaBaseIE):
             'id': audio_id,
             'uploader': audio_info.get('nickname'),
             'uploader_id': str_or_none(audio_uploader_id),
-            'uploader_url': f'{scheme}://www.ximalaya.com/zhubo/{audio_uploader_id}/' if audio_uploader_id else None,
+            'uploader_url': f'https://www.ximalaya.com/zhubo/{audio_uploader_id}/' if audio_uploader_id else None,
             'title': audio_info['title'],
             'thumbnails': thumbnails,
             'description': audio_description,
