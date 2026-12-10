@@ -1,5 +1,5 @@
 from .common import InfoExtractor
-from ..utils import url_or_none
+from ..utils import ExtractorError, url_or_none
 from ..utils.traversal import traverse_obj
 
 
@@ -7,6 +7,7 @@ class RadioRadicaleIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?radioradicale\.it/scheda/(?P<id>[0-9]+)'
     _TESTS = [{
         'url': 'https://www.radioradicale.it/scheda/471591',
+        'skip': 'Google reCAPTCHA challenge page from this environment',
         'md5': 'eb0fbe43a601f1a361cbd00f3c45af4a',
         'info_dict': {
             'id': '471591',
@@ -21,6 +22,7 @@ class RadioRadicaleIE(InfoExtractor):
         },
     }, {
         'url': 'https://www.radioradicale.it/scheda/742783/parlamento-riunito-in-seduta-comune-11a-della-xix-legislatura',
+        'skip': 'Google reCAPTCHA challenge page from this environment',
         'info_dict': {
             'id': '742783',
             'title': 'Parlamento riunito in seduta comune (11ª della XIX legislatura)',
@@ -80,7 +82,9 @@ class RadioRadicaleIE(InfoExtractor):
 
     def _real_extract(self, url):
         page_id = self._match_id(url)
-        webpage = self._download_webpage(url, page_id)
+        webpage = self._download_webpage(url, page_id, impersonate=True)
+        if 'Checking your browser' in webpage and 'reCAPTCHA' in webpage:
+            raise ExtractorError('Google reCAPTCHA challenge page', expected=True)
 
         videos_info = self._search_json(
             r'jQuery\.extend\(Drupal\.settings\s*,',

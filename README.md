@@ -2823,6 +2823,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **radiofrance:programschedule**: Parse SvelteKit `programs` Expression objects from public `grille-programmes` pages (JSON array, `loadProgramGrid` devalue fallback)
     * **radiojavan**: Use the public play.radiojavan.com video API instead of the old `video_host` page scrape
     * **radiokapital**: Use the `api.radiokapital.pl` WordPress REST API
+    * **radioradicale**: Impersonate the scheda page; raise an expected error when Google serves a reCAPTCHA challenge page
     * **radiozet**: Impersonate the player page and podcast API (plain urllib times out from this environment)
     * **raiplaysound**: Collect every season ContentSet from the program `filters` list so show URLs return the full archive, not only the current season
     * **rbgtum**: Use `/api/v2/streams/{slug}/{id}/watch` JWT HLS, with HTML m3u8 fallback; silent 404 on the old course API
