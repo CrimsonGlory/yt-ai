@@ -17,10 +17,10 @@ class PressTVIE(InfoExtractor):
             'id': '775150',
             'ext': 'mp4',
             'display_id': 'Aerial-footage-shows-massive-floods-in-Nepal-Rasuwa-district',
-            'title': 'Aerial footage shows massive floods in Nepals Rasuwa district',
+            'title': 'Aerial footage shows massive floods in Nepal\'s Rasuwa district',
             'upload_date': '20260827',
             'thumbnail': r're:https?://.*\.(?:jpg|jpeg)',
-            'description': 'md5:a33a9b8d41c1884ef548a85cd7bde699',
+            'description': 'md5:d15ba6d6145051b5c677424929168117',
         },
     }, {
         'url': 'http://www.presstv.ir/Detail/2016/04/09/459911/Australian-sewerage-treatment-facility-/',
