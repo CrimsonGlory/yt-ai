@@ -110,7 +110,7 @@ class TrtWorldIE(InfoExtractor):
 
     def _real_extract(self, url):
         display_id = self._match_id(url)
-        webpage = self._download_webpage(url, display_id)
+        webpage = self._download_webpage(url, display_id, impersonate=True)
         content = (
             traverse_obj(
                 self._search_nextjs_v13_data(webpage, display_id),

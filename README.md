@@ -2897,7 +2897,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **tnaflix**: Impersonate the browser (including Empflix)
     * **toongoggles**: Use the OTTera API and embedded player HLS instead of the old numeric show API; still match legacy `/shows/{id}/...` URLs
     * **toypics**: Extract OvenPlayer / og:video MP4s from current `/u/{user}/{id}` pages
-    * **trtworld**: Extract Next.js v13 CMS media (HLS/MP4) and YouTube fallbacks on current `/video/{slug}` URLs
+    * **trtworld**: Extract Next.js v13 CMS media (HLS/MP4) and YouTube fallbacks on current `/video/{slug}` URLs; impersonate the video page (urllib is HTTP 403)
     * **trunews**: Raise an expected error that trunews.com is a coming-soon landing page and no longer hosts videos
     * **tube8**: Extract playervars HLS/MP4 from current `/porn-video/` pages
     * **tubitv**: Raise geo-restriction when CloudFront redirects to gdpr.tubi.tv (X-Forwarded-For is ignored)
