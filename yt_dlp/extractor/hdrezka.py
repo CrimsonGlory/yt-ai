@@ -21,7 +21,7 @@ class HDRezkaIE(RezkaIE):
             'alt_title': 'Breaking Bad',
             'description': 'md5:0e107044b7f5962173fb7c5a421ef7be',
             'thumbnail': r're:https?://.+\.(?:jpg|jpeg|png)',
-            'duration': 2820,
+            'duration': 2880,
             'season': 'Season 1',
             'season_number': 1,
             'episode': 'Episode 1',
