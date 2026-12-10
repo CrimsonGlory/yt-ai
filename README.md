@@ -2967,7 +2967,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **youjizz**: Read duration and uploader from current Runtime/Submitted By HTML
     * **youporn**: Upload date is optional
     * **youku**: Request UPS metadata with web client `ccode` `0591`
-    * **youtube:tab**: Treat lockup `LOCKUP_CONTENT_TYPE_CHANNEL` as channel tabs; parse channel subscriber counts from pageHeaderViewModel metadataParts text and accessibilityLabel (including concatenated `9.44K277` / "9.44 thousand subscribers" forms)
+    * **youtube:tab**: Treat lockup `LOCKUP_CONTENT_TYPE_CHANNEL` as channel tabs; parse channel subscriber counts from pageHeaderViewModel metadataParts text and accessibilityLabel (including concatenated `9.44K277` / "9.44 thousand subscribers" forms); read Shorts `view_count` from overlay `secondRow.metadataParts` when `secondaryText` is absent
     * **younow**: Raise an expected error that live playback is WebRTC (Props SFU) and that public HLS/moments are gone
     * **zenporn**: Language-prefixed `/<lang>/video/` URLs; player `var embed` Txxx-family embeds (`videohclips.com` aliases) and videofile API `get_file` MP4s (impersonate)
     * **zenyandex**: Impersonate the browser on video pages and okcdn HLS/MP4 (plain urllib hits SSO/503 or HTTP 400); treat a missing channel feed-page JSON as end of playlist
