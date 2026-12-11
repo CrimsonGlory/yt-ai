@@ -14,6 +14,7 @@ class ScrolllerIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?scrolller\.com/(?P<id>[\w-]+)'
     _TESTS = [{
         'url': 'https://scrolller.com/a-helping-hand-1k9pxikxkw',
+        'skip': 'api.scrolller.com returns HTTP 522 (origin down)',
         'md5': 'cee62f8f16685fdd3558248e13a6c1af',
         'info_dict': {
             'id': 'a-helping-hand-1k9pxikxkw',
@@ -24,6 +25,7 @@ class ScrolllerIE(InfoExtractor):
         },
     }, {
         'url': 'https://scrolller.com/tigers-chasing-a-drone-c5d1f2so6j',
+        'skip': 'api.scrolller.com returns HTTP 522 (origin down)',
         'info_dict': {
             'id': 'tigers-chasing-a-drone-c5d1f2so6j',
             'ext': 'mp4',
@@ -34,6 +36,7 @@ class ScrolllerIE(InfoExtractor):
         'params': {'skip_download': True},
     }, {
         'url': 'https://scrolller.com/baby-rhino-smells-something-9chhugsv9p',
+        'skip': 'api.scrolller.com returns HTTP 522 (origin down)',
         'info_dict': {
             'id': 'baby-rhino-smells-something-9chhugsv9p',
             'ext': 'mp4',
@@ -44,6 +47,7 @@ class ScrolllerIE(InfoExtractor):
         'params': {'skip_download': True},
     }, {
         'url': 'https://scrolller.com/its-all-fun-and-games-cco8jjmoh7',
+        'skip': 'api.scrolller.com returns HTTP 522 (origin down)',
         'info_dict': {
             'id': 'its-all-fun-and-games-cco8jjmoh7',
             'ext': 'mp4',
@@ -54,6 +58,7 @@ class ScrolllerIE(InfoExtractor):
         'params': {'skip_download': True},
     }, {
         'url': 'https://scrolller.com/may-the-force-be-with-you-octokuro-yeytg1fs7a',
+        'skip': 'api.scrolller.com returns HTTP 522 (origin down)',
         'info_dict': {
             'id': 'may-the-force-be-with-you-octokuro-yeytg1fs7a',
             'ext': 'mp4',
