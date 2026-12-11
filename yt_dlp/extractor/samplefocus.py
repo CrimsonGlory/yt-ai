@@ -15,6 +15,7 @@ class SampleFocusIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?samplefocus\.com/samples/(?P<id>[^/?&#]+)'
     _TESTS = [{
         'url': 'https://samplefocus.com/samples/lil-peep-sad-emo-guitar',
+        'skip': 'Cloudflare challenge (HTTP 403)',
         'md5': '48c8d62d60be467293912e0e619a5120',
         'info_dict': {
             'id': '40316',
