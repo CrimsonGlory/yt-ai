@@ -2662,6 +2662,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **giantbomb**: JW Platform on current show/video slugs
     * **glide**: Nested share path IDs
     * **globalplayer:live**: Fetch the stream from the guacamole playables API
+    * **glomex**: Keep progressive MP4s when HLS manifests 404
     * **godtube**: Schema.org `contentUrl` instead of player XML
     * **gofile**: Sign `X-Website-Token` from `wt.obf.js` and download all folder files (any type) with the `accountToken` cookie
     * **GoogleDrive**: Fall back to the source-file download when the workspacevideo playback API returns HTTP 403/429 (anonymous playback quota)

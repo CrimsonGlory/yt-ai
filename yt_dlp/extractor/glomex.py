@@ -71,7 +71,7 @@ class GlomexBaseIE(InfoExtractor):
             if ext == 'm3u8':
                 formats_, subs_ = self._extract_m3u8_formats_and_subtitles(
                     format_url, video_id, 'mp4', m3u8_id=format_id,
-                    fatal=False)
+                    fatal=False, errnote=False)
                 formats.extend(formats_)
                 self._merge_subtitles(subs_, target=subs)
             else:
