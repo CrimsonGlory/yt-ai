@@ -2586,6 +2586,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **amazon**: Product-gallery `jQuery.parseJSON` videos; extract VSE HLS as MP4 formats from `/vdp/` and `/live/video/`; try urllib first on product pages, then Firefox, Safari, Chrome Windows 10, Chrome macOS, Edge, and Chrome Android (impersonated Chrome often gets a captcha interstitial); impersonate Chrome on VDP/live video pages
     * **angel**: Read Next.js App Router flight data (`contentEpisode.url`) when `__NEXT_DATA__` is absent
     * **apple:music:connect** / **apple:podcasts**: Match mixed-case Vite `/assets/index~*.js` hashes when minting the AMP JWT
+    * **asobichannel**: Public `/api/v1/vod/contents/{cuid}` HLS (and `/api/v1/live/events/{uuid}` for live); the old VSPF token + survapi endpoints 404
     * **asobichannel:tag**: Read tag title and playlist entries from the microCMS API instead of Next.js page data
     * **asobistage**: Raise an expected error when CloudFront redirects to the ASOBI STORE maintenance page; otherwise parse the original event URL
     * **azmedien**: OnePlus persisted GraphQL `RegioTvPlaybackContext` HLS/DASH from `/sendungen/.../play/` pages (`api.oneplus.ch/api/pgql`); raise geo-restriction on `OP_GEO_BLOCKED`

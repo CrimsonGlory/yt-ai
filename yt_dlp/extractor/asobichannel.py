@@ -64,42 +64,38 @@ class AsobiChannelIE(AsobiChannelBaseIE):
         },
     }]
 
-    _survapi_header = None
-
-    def _real_initialize(self):
-        token = self._download_json(
-            'https://asobichannel-api.asobistore.jp/api/v1/vspf/token', None,
-            note='Retrieving API token')
-        self._survapi_header = {'Authorization': f'Bearer {token}'}
-
     def _process_vod(self, video_id, metadata):
         content_id = metadata['contents']['video_id']
-
         vod_data = self._download_json(
-            f'https://survapi.channel.or.jp/proxy/v1/contents/{content_id}/get_by_cuid', video_id,
-            headers=self._survapi_header, note='Downloading vod data')
+            f'https://asobichannel-api.asobistore.jp/api/v1/vod/contents/{content_id}',
+            video_id, note='Downloading vod data')
+        stream_url = traverse_obj(vod_data, ('payload', 'streaming_url', {url_or_none}))
+        if not stream_url:
+            raise ExtractorError('No streaming URL', expected=True)
 
         return {
-            'formats': self._extract_m3u8_formats(vod_data['ex_content']['streaming_url'], video_id),
+            'formats': self._extract_m3u8_formats(stream_url, video_id),
         }
 
     def _process_live(self, video_id, metadata):
         content_id = metadata['contents']['video_id']
         event_data = self._download_json(
-            f'https://survapi.channel.or.jp/ex/events/{content_id}?embed=channel', video_id,
-            headers=self._survapi_header, note='Downloading event data')
-
-        player_type = traverse_obj(event_data, ('data', 'Player_type', {str}))
+            f'https://asobichannel-api.asobistore.jp/api/v1/live/events/{content_id}',
+            video_id, query={'embed': 'channel'}, note='Downloading event data')
+        payload = traverse_obj(event_data, ('payload', {dict})) or {}
+        player_type = traverse_obj(payload, ('player_type', {str}))
         if player_type == 'poster':
             self.raise_no_formats('Live event has not yet started', expected=True)
             live_status = 'is_upcoming'
             formats = []
         elif player_type == 'player':
+            live_url = traverse_obj(payload, ('channel', 'custom_live_url', {url_or_none}))
+            if not live_url:
+                raise ExtractorError('No live streaming URL', expected=True)
             live_status = 'is_live'
-            formats = self._extract_m3u8_formats(
-                event_data['data']['Channel']['Custom_live_url'], video_id, live=True)
+            formats = self._extract_m3u8_formats(live_url, video_id, live=True)
         else:
-            raise ExtractorError('Unsupported player type {player_type!r}')
+            raise ExtractorError(f'Unsupported player type {player_type!r}')
 
         return {
             'release_timestamp': traverse_obj(metadata, ('period', 'start', {parse_iso8601})),
