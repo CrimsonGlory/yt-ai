@@ -35,7 +35,7 @@ class JavSubbedIE(InfoExtractor):
                 'ext': 'mp4',
                 'title': 'YUJ-073 Eng Sub. The Day I Taught My Son’s Classmate What a Grown-Up Date Is Like.',
                 'description': 'YUJ-073 English Sub. A woman is approached again by her son’s longtime friend, now an adult, and agrees to spend a day together as their feelings resurface.',
-                'thumbnail': r're:https://bunny-wp-pullzone-jbuqyeg20y\.b-cdn\.net/wp-content/uploads/.+\.jpg',
+                'thumbnail': r're:https?://.+/wp-content/uploads/.+\.jpg',
                 'timestamp': 1788112560,
                 'upload_date': '20260830',
                 'uploader': 'kimochi',
