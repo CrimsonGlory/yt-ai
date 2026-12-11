@@ -14,6 +14,7 @@ class EbaumsWorldIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?ebaumsworld\.com/videos/[^/?#]+/(?P<id>\d+)'
     _TESTS = [{
         'url': 'https://www.ebaumsworld.com/videos/a-giant-python-opens-the-door/83367677/',
+        'skip': 'video pages return HTTP 500 (Laravel Server Error)',
         'md5': '3ce5f96d34ecb96eff3159fd89c3c2ce',
         'info_dict': {
             'id': '83367677',
