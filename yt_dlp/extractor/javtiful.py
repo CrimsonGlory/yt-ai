@@ -32,7 +32,7 @@ class JavtifulIE(InfoExtractor):
             'ext': 'mp4',
             'display_id': 'fsdss-979',
             'title': 'FSDSS-979 A completely positive mistress, a life of affairs where she pampers you to the fullest, Goddess Jun',
-            'description': 'md5:d298df0d964b7f7b1035f54b224e9173',
+            'description': 'md5:493cd61c36ecf8b8f271fd6fdd16bb66',
             'thumbnail': r're:https?://javtiful\.com/uploads/.+\.jpg',
             'duration': 7336,
             'timestamp': 1738675212,
@@ -97,7 +97,10 @@ class JavtifulIE(InfoExtractor):
         playback = traverse_obj(config, ('playback', {dict})) or {}
         endpoint = urljoin(url, playback['endpoint']) if playback.get('endpoint') else None
         ticket = traverse_obj(playback, ('ticket', {str}))
-        # Tokenized `/playback/token=` endpoints do not send a ticket field.
+        # Watch pages currently send a ticket and let watch.js fill
+        # `/video/{id}/playback`. Tokenized `/playback/token=` URLs omit ticket.
+        if not endpoint and ticket:
+            endpoint = urljoin(url, f'/video/{video_id}/playback')
         if not endpoint:
             return [], {}
 
