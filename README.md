@@ -2588,6 +2588,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **apple:music:connect** / **apple:podcasts**: Match mixed-case Vite `/assets/index~*.js` hashes when minting the AMP JWT
     * **asobichannel:tag**: Read tag title and playlist entries from the microCMS API instead of Next.js page data
     * **asobistage**: Raise an expected error when CloudFront redirects to the ASOBI STORE maintenance page; otherwise parse the original event URL
+    * **azmedien**: OnePlus persisted GraphQL `RegioTvPlaybackContext` HLS/DASH from `/sendungen/.../play/` pages (`api.oneplus.ch/api/pgql`); raise geo-restriction on `OP_GEO_BLOCKED`
     * **banbye**: Use `banbye.com/api` video/channel/playlist JSON and HLS `playback.urls` (`api.banbye.com` 404s)
     * **bandcamp:weekly**: Impersonate `player_data_web` JSON and the `stream_redirect` MP3 (Cloudflare otherwise returns a challenge page); fall back to the radio page `og:description` when player_data omits `description`
     * **bandlab**: When the revisions API omits plays/likes/comments, read counters from the nested post and fetch the related post JSON
