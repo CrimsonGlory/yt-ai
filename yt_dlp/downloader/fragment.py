@@ -121,6 +121,7 @@ class FragmentFD(FileDownloader):
             'http_headers': headers or info_dict.get('http_headers'),
             'request_data': request_data,
             'ctx_id': ctx.get('ctx_id'),
+            'downloader_options': info_dict.get('downloader_options', {}),
         }
         if 'impersonate' in info_dict:
             fragment_info_dict['impersonate'] = info_dict['impersonate']
