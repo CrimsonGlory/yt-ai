@@ -412,6 +412,7 @@ class NebulaChannelIE(NebulaBaseIE):
         'playlist_mincount': 2,
     }, {
         'url': 'https://nebula.tv/johnnyharris',
+        'skip': 'video gone',
         'info_dict': {
             'id': 'johnnyharris',
             'title': 'Johnny Harris',
