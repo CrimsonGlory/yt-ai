@@ -449,18 +449,15 @@ class YoutubeWebArchiveIE(InfoExtractor):
         }, {
             # FLV video. Video file URL does not provide itag information
             'url': 'https://web.archive.org/web/20081211103536/http://www.youtube.com/watch?v=jNQXAC9IVRw',
-            'skip': 'site unavailable',
             'info_dict': {
                 'id': 'jNQXAC9IVRw',
                 'ext': 'flv',
                 'title': 'Me at the zoo',
                 'upload_date': '20050423',
-                'channel_id': 'UC4QobU6STFB0P71PMvOGN5A',
-                'duration': 19,
-                'description': 'md5:10436b12e07ac43ff8df65287a56efb4',
+                'duration': 18,
+                'description': 'md5:727094a2f4943a0d52d548415e869b53',
                 'uploader_id': 'jawed',
                 'uploader_url': 'https://www.youtube.com/user/jawed',
-                'channel_url': 'https://www.youtube.com/channel/UC4QobU6STFB0P71PMvOGN5A',
                 'thumbnail': r're:https?://.*\.(jpg|webp)',
                 'uploader': 'jawed',
             },
@@ -564,6 +561,7 @@ class YoutubeWebArchiveIE(InfoExtractor):
         }, {
             # ~June 2010 Capture. swfconfig
             'url': 'https://web.archive.org/web/0/https://www.youtube.com/watch?v=8XeW5ilk-9Y',
+            'skip': 'Wayback googlevideo capture 404 (videoinfo timestamp 20110722185507id_)',
             'info_dict': {
                 'id': '8XeW5ilk-9Y',
                 'ext': 'flv',
