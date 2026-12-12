@@ -15,6 +15,8 @@ from ..utils.traversal import traverse_obj, value
 class BandlabBaseIE(InfoExtractor):
     def _call_api(self, endpoint, asset_id, **kwargs):
         headers = kwargs.pop('headers', None) or {}
+        # Latest Chrome impersonation / UA gets HTTP 500 from api/v1.3.
+        impersonate = kwargs.pop('impersonate', ('chrome-131', 'firefox-133', 'firefox'))
         return self._download_json(
             f'https://www.bandlab.com/api/v1.3/{endpoint}/{asset_id}',
             asset_id, headers={
@@ -22,8 +24,9 @@ class BandlabBaseIE(InfoExtractor):
                 'referer': 'https://www.bandlab.com/',
                 'x-client-id': 'BandLab-Web',
                 'x-client-version': '10.1.124',
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
                 **headers,
-            }, **kwargs)
+            }, impersonate=impersonate, **kwargs)
 
     def _parse_revision(self, revision_data, url=None):
         return {
@@ -431,13 +434,17 @@ class BandlabPlaylistIE(BandlabBaseIE):
             'collections': ['collections'],
             'embed': ['collections', 'albums'],
         }.get(playlist_type)
+        playlist_data = None
         for endpoint in endpoints:
-            playlist_data = self._call_api(
+            candidate = self._call_api(
                 endpoint, playlist_id, note=f'Downloading {endpoint[:-1]} data',
                 fatal=False, expected_status=404)
-            if not playlist_data.get('errorCode'):
+            if isinstance(candidate, dict) and not candidate.get('errorCode'):
+                playlist_data = candidate
                 playlist_type = endpoint
                 break
+        if not isinstance(playlist_data, dict):
+            raise ExtractorError('Could not find playlist data')
         if error_code := playlist_data.get('errorCode'):
             raise ExtractorError(f'Could not find playlist data. Error code: "{error_code}"')
 
