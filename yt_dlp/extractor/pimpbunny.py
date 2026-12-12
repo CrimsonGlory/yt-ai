@@ -2,10 +2,15 @@ import re
 
 from .common import InfoExtractor
 from ..utils import (
-    js_to_json,
+    extract_attributes,
+    int_or_none,
     merge_dicts,
+    parse_count,
     parse_resolution,
+    str_or_none,
     traverse_obj,
+    unescapeHTML,
+    unified_timestamp,
     url_or_none,
     urljoin,
 )
@@ -21,16 +26,14 @@ class PimpBunnyIE(InfoExtractor):
             'id': '467113',
             'ext': 'mp4',
             'title': 'Outdoor Teasing With Helayna Marie',
-            'description': 'Outdoor Teasing With Helayna Marie',
+            'description': str,
             'thumbnail': r're:https?://pimpbunny\.com/contents/videos_screenshots/.+\.jpg',
-            'duration': 532,
             'timestamp': 1762819200,
             'upload_date': '20251111',
             'view_count': int,
             'like_count': int,
             'age_limit': 18,
-            'categories': ['Outdoor', 'Big Boobs', 'Seduction', 'Big Ass'],
-            'tags': 'count:18',
+            'tags': 'count:20',
             'cast': ['Helayna Marie'],
         },
     }, {
@@ -41,61 +44,94 @@ class PimpBunnyIE(InfoExtractor):
         'only_matching': True,
     }]
 
+    def _decode_astro(self, obj):
+        if isinstance(obj, list) and len(obj) >= 2 and obj[0] in (0, 1):
+            payload = obj[1]
+            if obj[0] == 0:
+                return self._decode_astro(payload)
+            return [self._decode_astro(item) for item in payload]
+        if isinstance(obj, dict):
+            return {key: self._decode_astro(value) for key, value in obj.items()}
+        return obj
+
+    def _astro_island_props(self, webpage, name, video_id):
+        island = self._search_regex(
+            rf'(<astro-island[^>]+(?:component-url|component-export)="[^"]*{re.escape(name)}[^"]*"[^>]*>)',
+            webpage, f'{name} island', default='')
+        if not island:
+            return {}
+        props = extract_attributes(island).get('props')
+        if not props:
+            return {}
+        return self._decode_astro(
+            self._parse_json(unescapeHTML(props), video_id, fatal=False) or {})
+
     def _real_extract(self, url):
         display_id = self._match_id(url)
-        webpage = self._download_webpage(url, display_id)
+        webpage = self._download_webpage(url, display_id, impersonate=True)
 
-        from .generic import GenericIE
-
-        flashvars = self._search_json(
-            r'var\s+\w+\s*=', webpage, 'player config', display_id,
-            contains_pattern=r'\{[^{}]*video_url[^{}]*\}',
-            transform_source=js_to_json, default={})
-        if not flashvars.get('video_url'):
-            flashvars = dict(re.findall(
-                r'(video(?:_alt)?_url(?:\d*)?(?:_text)?|license_code|video_title|video_id|preview_url|video_categories|video_tags|video_models)\s*:\s*\'([^\']+)\'',
-                webpage))
-
+        player = self._astro_island_props(webpage, 'OpenPlayer', display_id)
         formats = []
-        for key in filter(re.compile(r'^video_(?:url|alt_url\d*)$').match, flashvars):
-            video_url = url_or_none(urljoin(url, flashvars[key]))
-            if not video_url or '/get_file/' not in video_url:
-                continue
-            format_id = flashvars.get(f'{key}_text', key)
+        for src in traverse_obj(player, ('sources', lambda _, v: url_or_none(v['src']))):
+            video_url = src['src']
+            format_id = str_or_none(src.get('name'))
             formats.append({
-                'url': GenericIE._kvs_get_real_url(
-                    video_url, flashvars.get('license_code')),
+                'url': video_url,
                 'format_id': format_id,
                 'ext': 'mp4',
                 **(parse_resolution(format_id) or parse_resolution(video_url) or {}),
                 'http_headers': {'Referer': url},
+                'impersonate': True,
             })
+        if not formats:
+            for video_url in re.findall(
+                    r'https?://(?:www\.)?pimpbunny\.com/get_video/[^"&]+', unescapeHTML(webpage)):
+                if re.search(r'_(?:pb_)?preview\.mp4', video_url):
+                    continue
+                formats.append({
+                    'url': video_url,
+                    'ext': 'mp4',
+                    **(parse_resolution(video_url) or {}),
+                    'http_headers': {'Referer': url},
+                    'impersonate': True,
+                })
+        self._remove_duplicate_formats(formats)
 
         info = self._search_json_ld(
             webpage, display_id, expected_type='VideoObject', default={})
         info.pop('url', None)
         info.pop('ext', None)
 
-        def split_csv(value):
-            if not value:
-                return None
-            return [item.strip() for item in value.split(',') if item.strip()] or None
-
-        video_id = traverse_obj(flashvars, ('video_id', {str})) or display_id
+        rating = self._astro_island_props(webpage, 'RatingBar', display_id)
         title = (
-            traverse_obj(flashvars, ('video_title', {str}))
+            self._html_search_regex(
+                r'id="video-title"[^>]*>([^<]+)', webpage, 'title', default=None)
             or info.get('title')
             or self._og_search_title(webpage, default=None)
             or self._html_extract_title(webpage))
+        if title:
+            title = re.sub(r'\s*\|\s*PimpBunny\s*$', '', title).strip() or title
+
+        tags = re.findall(r'<meta\s+property="video:tag"\s+content="([^"]+)"', webpage)
+        thumbnail = (
+            url_or_none(self._og_search_thumbnail(webpage, default=None))
+            or urljoin(url, traverse_obj(player, ('thumbnails', 'url', {url_or_none}))))
+        video_id = str_or_none(player.get('videoId')) or display_id
 
         return merge_dicts(info, {
             'id': video_id,
             'title': title,
-            'description': self._og_search_description(webpage),
-            'thumbnail': urljoin(url, traverse_obj(flashvars, ('preview_url', {url_or_none}))),
+            'description': info.get('description') or self._og_search_description(webpage),
+            'thumbnail': thumbnail,
+            'timestamp': unified_timestamp(self._html_search_meta(
+                'video:release_date', webpage, default=None)),
+            'view_count': parse_count(self._search_regex(
+                r'class="_views_[^"]*">(?:<svg[^>]*>.*?</svg>\s*)?([^<]+)',
+                webpage, 'view count', default=None, flags=re.S)),
+            'like_count': int_or_none(rating.get('likes')),
             'formats': formats,
             'age_limit': 18,
-            'categories': split_csv(traverse_obj(flashvars, ('video_categories', {str}))),
-            'tags': split_csv(traverse_obj(flashvars, ('video_tags', {str}))),
-            'cast': split_csv(traverse_obj(flashvars, ('video_models', {str}))),
+            'tags': tags or None,
+            'cast': list(dict.fromkeys(re.findall(
+                r'<a[^>]+href="/onlyfans-creators/[^"]+"[^>]*>\s*([^<]+?)\s*</a>', webpage))) or None,
         })
