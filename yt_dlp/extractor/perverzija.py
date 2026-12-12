@@ -58,7 +58,8 @@ class PerverzijaIE(InfoExtractor):
 
     def _download_xtremestream_bytes(self, api, video_id, note, query, headers):
         urlh = self._request_webpage(
-            api, video_id, note, query=query, headers=headers, fatal=False, errnote=False)
+            api, video_id, note, query=query, headers=headers, fatal=False, errnote=False,
+            impersonate=True)
         if urlh is False:
             return None
         return urlh.read()
@@ -133,6 +134,7 @@ class PerverzijaIE(InfoExtractor):
                 'hls_media_playlist_data': '\n'.join(lines) + '\n',
                 'hls_aes': {'key': key.hex()},
                 'http_headers': http_headers,
+                'impersonate': True,
                 'width': int_or_none(res[0]) if len(res) == 2 else None,
                 'height': int_or_none(res[1]) if len(res) == 2 else int_or_none(q),
                 'tbr': int_or_none(meta.get('bw'), scale=1000),
@@ -161,6 +163,7 @@ class PerverzijaIE(InfoExtractor):
                 errnote=False,
                 fatal=False,
                 headers={'Referer': referer},
+                impersonate=True,
             )
             if not player:
                 continue
@@ -187,7 +190,7 @@ class PerverzijaIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        webpage = self._download_webpage(url, video_id)
+        webpage = self._download_webpage(url, video_id, impersonate=True)
         formats, subtitles = self._extract_xtremestream(webpage, video_id, url)
         if not formats:
             raise ExtractorError('No video sources found', expected=True)
