@@ -56,6 +56,7 @@ class RTRFMIE(InfoExtractor):
         },
         {
             'url': 'https://rtrfm.com.au/shows/breakfast/?date=2026-11-13',
+            'skip': 'video gone',
             'md5': 'afdccb40be805014f56f39329d1d145e',
             'info_dict': {
                 'id': 'breakfast-2026-11-13',
@@ -64,6 +65,19 @@ class RTRFMIE(InfoExtractor):
                 'title': 'Breakfast with Pam 2026-11-13',
                 'description': 'md5:82e0c923f8dddf279c471b73fd964cb1',
                 'release_date': '20261113',
+                'duration': 10800,
+            },
+        },
+        {
+            'url': 'https://rtrfm.com.au/shows/breakfast/?date=2026-12-11',
+            'md5': 'e59d80c897dd45dce9148b83e78de0fb',
+            'info_dict': {
+                'id': 'breakfast-2026-12-11',
+                'ext': 'mp3',
+                'series': 'Breakfast with Pam',
+                'title': 'Breakfast with Pam 2026-12-11',
+                'description': 'md5:82e0c923f8dddf279c471b73fd964cb1',
+                'release_date': '20261211',
                 'duration': 10800,
             },
         },
