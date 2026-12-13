@@ -73,7 +73,11 @@ class EbayLiveIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        webpage = self._download_webpage(url, video_id)
+        # Event pages omit replay/vendorEventId; /stream has them. Without impersonate
+        # the stream page is a splashui challenge with no __APOLLO_DATA__.
+        webpage = self._download_webpage(
+            f'https://www.ebay.com/ebaylive/events/{video_id}/stream', video_id,
+            impersonate=True)
         apollo_data = self._search_json(
             r'window\.__APOLLO_DATA__\s*=', webpage, 'apollo data', video_id)
         live_event = traverse_obj(apollo_data, (f'LiveEvent:{video_id}', {dict}))
