@@ -1023,9 +1023,8 @@ The only reliable way to check if a site is supported is to try it.
  - **Nate**
  - **NateProgram**
  - **NationalGeographicTV**
- - **Naver**
+ - **naver**: NAVER
  - **Naver:blog**: Naver Blog
- - **Naver:live**
  - **nba**
  - **nba:channel**
  - **nba:embed**

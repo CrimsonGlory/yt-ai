@@ -2753,7 +2753,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **myvidster**: Follow YouTube (and other) embeds from current video pages
     * **n-joy**: JSON-LD / `data-config` ARD player media
     * **n-tv.de**: Extract Next.js player streams and current `-id` video URLs
-    * **naver**: Fall back from the dead now_web2 HMAC API to creatorhub `clipviewer/card` PLAY_API_3_0 progressive MP4 and HLS
+    * **naver**: creatorhub `clipviewer/card` v9.0 for Clip/shorts (mapped service types); follow `tv.naver.com` `/v/` and `/embed/` redirects and `clip.naver.com/contents` seedMediaId URLs
     * **nba**: Extract public team-site WordPress MP4s from Next.js `videoAssets`
     * **nbcsports**: Extract ThePlatform JWPlayer links when the old vplayer embed is gone
     * **nbcolympics**: Mark VOD as US geo-restricted (ThePlatform; X-Forwarded-For is ignored)
