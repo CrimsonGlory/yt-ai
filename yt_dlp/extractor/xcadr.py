@@ -15,17 +15,17 @@ from ..utils import (
 
 
 class XcadrIE(InfoExtractor):
-    IE_DESC = 'xcadr.tv'
-    _VALID_URL = r'https?://(?:www\.)?xcadr\.(?:tv|online)/videos/(?P<id>\d+)'
+    IE_DESC = 'xcadr.club'
+    _VALID_URL = r'https?://(?:www\.)?xcadr\.(?:club|online|tv)/videos/(?P<id>\d+)'
     _TESTS = [{
-        'url': 'https://xcadr.online/videos/67585/seksi-angelina-strechina-uchastvuet-v-marafone/',
+        'url': 'https://xcadr.club/videos/67585/seksi-angelina-strechina-uchastvuet-v-marafone/',
         'md5': 'ed05b30ef564b3c6502b939c5f7d1e5d',
         'info_dict': {
             'id': '67585',
             'ext': 'mp4',
             'title': 'Секси Ангелина Стречина участвует в марафоне',
             'description': 'Секси Ангелина Стречина участвует в марафоне – Осторожно люди (2025)',
-            'thumbnail': r're:https?://xcadr\.online/contents/videos_screenshots/.+\.jpg',
+            'thumbnail': r're:https?://xcadr\.(?:club|online|tv)/contents/videos_screenshots/.+\.jpg',
             'duration': 35,
             'timestamp': 1767852000,
             'upload_date': '20260108',
@@ -34,6 +34,9 @@ class XcadrIE(InfoExtractor):
             'tags': ['секси', 'бег', 'лосины'],
             'cast': ['Ангелина Стречина'],
         },
+    }, {
+        'url': 'https://xcadr.online/videos/67585/seksi-angelina-strechina-uchastvuet-v-marafone/',
+        'only_matching': True,
     }, {
         'url': 'https://xcadr.tv/videos/67585/seksi-angelina-strechina-uchastvuet-v-marafone/',
         'only_matching': True,
@@ -105,10 +108,10 @@ class XcadrIE(InfoExtractor):
 
 class XcadrPlaylistIE(InfoExtractor):
     IE_NAME = 'xcadr:playlist'
-    IE_DESC = 'xcadr.tv celeb/movie pages'
-    _VALID_URL = r'https?://(?:www\.)?xcadr\.(?:tv|online)/(?:celebs|movies)/(?P<id>[^/?#]+)/?'
+    IE_DESC = 'xcadr.club celeb/movie pages'
+    _VALID_URL = r'https?://(?:www\.)?xcadr\.(?:club|online|tv)/(?:celebs|movies)/(?P<id>[^/?#]+)/?'
     _TESTS = [{
-        'url': 'https://xcadr.tv/celebs/golaya-angelina-strechina/',
+        'url': 'https://xcadr.club/celebs/golaya-angelina-strechina/',
         'info_dict': {
             'id': 'golaya-angelina-strechina',
             'title': 'Голая Ангелина Стречина',
@@ -121,6 +124,9 @@ class XcadrPlaylistIE(InfoExtractor):
         },
     }, {
         'url': 'https://xcadr.online/movies/ostorojno-lyudi-eroticheskie-sceny/',
+        'only_matching': True,
+    }, {
+        'url': 'https://xcadr.tv/celebs/golaya-angelina-strechina/',
         'only_matching': True,
     }]
 

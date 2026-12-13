@@ -2566,7 +2566,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **WedoTV** (`wedotv.com`): Public `/api/player.get_video.php` HLS from the page `data-video-id`. Request: [yt-dlp/yt-dlp#14221](https://github.com/yt-dlp/yt-dlp/issues/14221)
     * **Welt** (`welt.de`): `WeltVideoPlayer` hydration JSON progressive MP4s and HLS. Request: [yt-dlp/yt-dlp#7513](https://github.com/yt-dlp/yt-dlp/issues/7513)
     * **Xbox** (`xbox.com`): Microsoft displaycatalog `CMSVideos` HLS/DASH store trailers. Request: [yt-dlp/yt-dlp#13591](https://github.com/yt-dlp/yt-dlp/issues/13591)
-    * **Xcadr** (`xcadr.tv`): KVS `kt_player` `flashvars` and license-decoded `get_file` MP4s; celeb/movie listings as playlists. Request: [yt-dlp/yt-dlp#6362](https://github.com/yt-dlp/yt-dlp/issues/6362)
+    * **Xcadr** (`xcadr.club`): KVS `kt_player` `flashvars` and license-decoded `get_file` MP4s; celeb/movie listings as playlists; `xcadr.online`/`xcadr.tv` redirect to `.club`. Request: [yt-dlp/yt-dlp#6362](https://github.com/yt-dlp/yt-dlp/issues/6362)
     * **XFetishTube** (`x-fetish.tube`): KVS `kt_player` config (randomized JS object) and license-decoded `get_file` MP4s. Request: [yt-dlp/yt-dlp#16623](https://github.com/yt-dlp/yt-dlp/issues/16623)
     * **XiaoHeiMi** (`xiaoheimi.net`): Impersonate Cloudflare, extract MacCMS `player_aaaa` HLS, and read the play-page title from `在线观看` as well as `在线播放`. Request: [yt-dlp/yt-dlp#5625](https://github.com/yt-dlp/yt-dlp/issues/5625)
     * **XMegaDrive** (`xmegadrive.com`): KVS `kt_player` `flashvars` and license-decoded `get_file` MP4s. Request: [yt-dlp/yt-dlp#4145](https://github.com/yt-dlp/yt-dlp/issues/4145)
