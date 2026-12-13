@@ -38,7 +38,7 @@ class CastboxIE(InfoExtractor):
             'ext': 'mp3',
             'title': 'Why Your Brain Is Strongest After You Nut',
             'description': 'md5:0df233d1d4ed1c817bea88beeedb96f8',
-            'thumbnail': r're:https://s3\.castbox\.fm/.+\.jpg',
+            'thumbnail': r're:https://(?:s3\.castbox\.fm/.+\.jpg|megaphone-images\.spotifycdn\.com/.+)',
             'duration': 780,
             'timestamp': 1780153200,
             'upload_date': '20260530',
