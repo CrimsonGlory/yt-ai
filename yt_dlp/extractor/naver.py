@@ -183,6 +183,7 @@ class NaverIE(InfoExtractor):
         },
     }, {
         'url': 'https://m.naver.com/shorts/oembed/?seedMediaId=FE1E5FD05C1E06E28028BB9EAD3D6B3A7A4A&serviceType=NTV',
+        'skip': 'geo-restricted to Korea',
         'info_dict': {
             'id': 'FE1E5FD05C1E06E28028BB9EAD3D6B3A7A4A',
             'ext': 'mp4',
