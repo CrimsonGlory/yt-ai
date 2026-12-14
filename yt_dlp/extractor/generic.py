@@ -439,6 +439,7 @@ class GenericIE(InfoExtractor):
         # KVS Player v7.10.3
         # kt_player.js?v=12
         'url': 'https://shooshtime.com/videos/204906/we-made-sure-to-film-this-one/',
+        'skip': 'video gone',
         'md5': '0d504730dd67421beec9768e08bdd4b1',
         'info_dict': {
             'id': '204906',
@@ -447,6 +448,20 @@ class GenericIE(InfoExtractor):
             'age_limit': 18,
             'description': str,
             'display_id': 'we-made-sure-to-film-this-one',
+            'thumbnail': r're:https?://.*',
+        },
+        'expected_warnings': ['Untested major version'],
+    }, {
+        # KVS Player
+        # kt_player.js?v=12
+        'url': 'https://shooshtime.com/videos/698829/victoria-rae-gets-fucked-while-handcuffed/',
+        'info_dict': {
+            'id': '698829',
+            'ext': 'mp4',
+            'title': r're:Victoria Rae Gets Fucked While Handcuffed.+Shooshtime',
+            'age_limit': 18,
+            'description': str,
+            'display_id': 'victoria-rae-gets-fucked-while-handcuffed',
             'thumbnail': r're:https?://.*',
         },
         'expected_warnings': ['Untested major version'],
