@@ -124,9 +124,12 @@ class LibraryOfCongressIE(InfoExtractor):
                     group="id",
                 )
 
-        data = self._download_json(f"https://media.loc.gov/services/v1/media?id={media_id}&context=json", media_id)[
-            "mediaObject"
-        ]
+        # media.loc.gov origin SSL fails over urllib (Cloudflare HTTP 525).
+        data = self._download_json(
+            f"https://media.loc.gov/services/v1/media?id={media_id}&context=json",
+            media_id,
+            impersonate=("chrome-131", "chrome", "firefox"),
+        )["mediaObject"]
 
         derivative = data["derivatives"][0]
         media_url = derivative["derivativeUrl"]
