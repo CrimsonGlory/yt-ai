@@ -2881,6 +2881,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **subsplash**: Mint a guest Bearer token from `core.subsplash.com/tokens/v1/token` when the SPA no longer sets `ss-token-guest`
     * **sunporno**: Decode KVS `get_file` hashes on current `/v/` and `/embed/` pages
     * **sverigesradio**: Extract `playAudio` / episode audio from Next.js App Router data instead of the dead playerajax API
+    * **svt:page**: Read `window.__URQL_DATA__` when `urqlState` is absent
     * **sztvhu**: Follow YouTube embeds instead of the old media.sztv.hu VOD player
     * **t-online.de**: Extract Next.js / JSON-LD HLS (and CMAF HTTP) on current `/video/` URLs instead of the dead `tid_json_video` API
     * **taptap**: Prime the Aliyun WAF cookie from the page, send site Origin/Referer on `webapiv2` JSON, retry HTTP 405, and batch `video-resource` multi-get

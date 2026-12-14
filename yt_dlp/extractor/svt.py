@@ -275,6 +275,7 @@ class SVTPlayIE(SVTBaseIE):
             'live_status': 'is_live',
         },
         'params': {'skip_download': True},
+        'skip': 'geo-restricted to Sweden',
     }, {
         # SVT Barn video
         'url': 'https://www.svtbarn.se/lilla-aktuellt-och-lilla-aktuellt-skola/de-far-ny-hockeyserie/eakgJ6A',
@@ -445,7 +446,7 @@ class SVTPageIE(SVTBaseIE):
             'ext': 'mp4',
             'duration': 3074,
             'age_limit': 0,
-            'series': '',
+            'series': 'Forum',
             'timestamp': 1702980479,
             'upload_date': '20231219',
             'episode': 'Mediestudier',
@@ -498,7 +499,9 @@ class SVTPageIE(SVTBaseIE):
         webpage = self._download_webpage(url, display_id)
         title = self._og_search_title(webpage)
 
-        urql_state = self._search_json(r'urqlState\s*[=:]', webpage, 'json data', display_id)
+        urql_state = self._search_json(
+            r'(?:window\.)?__URQL_DATA__\s*=|urqlState\s*[=:]',
+            webpage, 'json data', display_id)
 
         data = traverse_obj(urql_state, (..., 'data', {str}, {json.loads}), get_all=False) or {}
 
