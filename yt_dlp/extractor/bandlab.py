@@ -15,8 +15,8 @@ from ..utils.traversal import traverse_obj, value
 class BandlabBaseIE(InfoExtractor):
     def _call_api(self, endpoint, asset_id, **kwargs):
         headers = kwargs.pop('headers', None) or {}
-        # Latest Chrome impersonation / UA gets HTTP 500 from api/v1.3.
-        impersonate = kwargs.pop('impersonate', ('chrome-131', 'firefox-133', 'firefox'))
+        # curl_cffi Chrome/Firefox impersonation gets HTTP 500 from api/v1.3.
+        kwargs.pop('impersonate', None)
         return self._download_json(
             f'https://www.bandlab.com/api/v1.3/{endpoint}/{asset_id}',
             asset_id, headers={
@@ -26,7 +26,7 @@ class BandlabBaseIE(InfoExtractor):
                 'x-client-version': '10.1.124',
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
                 **headers,
-            }, impersonate=impersonate, **kwargs)
+            }, **kwargs)
 
     def _parse_revision(self, revision_data, url=None):
         return {
