@@ -21,7 +21,33 @@ class BrighteonIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?brighteon\.com/(?:embed/)?(?P<id>[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12})'
     _EMBED_REGEX = [rf'<(?:iframe|script)[^>]+\bsrc=(["\'])(?P<url>{_VALID_URL})']
     _TESTS = [{
+        'url': 'https://www.brighteon.com/f40815d0-ea01-4406-a05e-05329e7272bb',
+        'md5': '3c8e593ee46eeb83f802f0917c9db67e',
+        'info_dict': {
+            'id': 'f40815d0-ea01-4406-a05e-05329e7272bb',
+            'ext': 'mp4',
+            'title': '6/28/2024 Worldview Report With Brannon Howse',
+            'description': 'Watch "Worldview Report With Brannon Howse" on Brighteon.tv every weeknight starting at 9:00pm EST',
+            'thumbnail': r're:https?://photos\.brighteon\.com/.+',
+            'duration': 1836.133,
+            'timestamp': 1719640316,
+            'upload_date': '20240629',
+            'channel': 'BrighteonTV',
+            'channel_id': '123538c1-de87-46d0-a0ad-be8efebbfaa1',
+            'channel_url': 'https://www.brighteon.com/channels/brighteontv',
+            'uploader': 'brighteontv',
+            'uploader_id': '803a53de-43b0-4c9c-a1b5-84a41cb269e2',
+            'channel_follower_count': int,
+            'like_count': int,
+            'view_count': int,
+            'tags': ['brannon howse', 'brighteontv', 'worldview report'],
+            'categories': ['Politics & Current Events'],
+        },
+        'params': {'format': 'hls-435'},
+        'expected_warnings': ['MPD extraction failed'],
+    }, {
         'url': 'https://www.brighteon.com/90b78697-72f1-4468-9972-e3a654bccebe',
+        'skip': 'video gone',
         'md5': '7ebe335f25cb90066b89463008acc06c',
         'info_dict': {
             'id': '90b78697-72f1-4468-9972-e3a654bccebe',
