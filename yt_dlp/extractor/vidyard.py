@@ -346,7 +346,7 @@ class VidyardIE(VidyardBaseIE):
             'display_id': '2746529',
             'ext': 'mp4',
             'title': 'How To Powercycle the Smart Hub Panel',
-            'duration': 30.613,
+            'duration': 30.541,
             'thumbnail': 'https://cdn.vidyard.com/thumbnails/_-6cw8xQUJ3qiCs_JENc_A/b21d7a5e47967f49399d30_small.jpg',
         },
     }, {
