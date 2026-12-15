@@ -45,7 +45,23 @@ class CamFMShowIE(InfoExtractor):
 class CamFMEpisodeIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?camfm\.co\.uk/player/(?P<id>[^/]+)'
     _TESTS = [{
+        'url': 'https://camfm.co.uk/player/53555',
+        'md5': 'fac3dbe238d5454e7ffa7269710a8f26',
+        'info_dict': {
+            'id': '53555',
+            'title': 'Air Traffic Control - 21:00 Mon 14/12/2026',
+            'ext': 'mp3',
+            'upload_date': '20261214',
+            'description': 'Radio static and airport ambience.',
+            'timestamp': 1797282000,
+            'series': 'Air Traffic Control',
+            'thumbnail': 'https://camfm.co.uk/media/shows/sha1/5b73d39b94c79a754037ad64ba1fb586c9560863.jpg',
+            'categories': ['Experimental/Unsigned'],
+            'was_live': True,
+        },
+    }, {
         'url': 'https://camfm.co.uk/player/53361',
+        'skip': 'video gone',
         'md5': '3be6344f87f26277e8dc6e8a6d0d67cd',
         'info_dict': {
             'id': '53361',
