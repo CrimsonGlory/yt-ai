@@ -1,13 +1,18 @@
 import itertools
 
 from .common import InfoExtractor
+from ..networking import Request
 from ..utils import clean_html, traverse_obj, unescapeHTML, unified_strdate
 
 
 class RadioKapitalBaseIE(InfoExtractor):
     def _call_api(self, resource, video_id, note='Downloading JSON metadata', qs={}):
+        # api.radiokapital.pl often takes 40-50s; the default 20s socket timeout
+        # aborts the request before WordPress REST responds.
         return self._download_json(
-            f'https://api.radiokapital.pl/wp-json/kapital/v1/{resource}',
+            Request(
+                f'https://api.radiokapital.pl/wp-json/kapital/v1/{resource}',
+                extensions={'timeout': 90}),
             video_id, note=note, query=qs)
 
     def _parse_episode(self, data):
