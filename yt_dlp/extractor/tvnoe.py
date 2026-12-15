@@ -23,10 +23,10 @@ class TVNoeIE(InfoExtractor):
         'info_dict': {
             'id': '43216-outdoor-films-s-mudr-tomasem-kempnym-pomahat-potrebnym-nejen-u-nas',
             'ext': 'mp4',
-            'title': 'Pomáhat potřebným nejen u nás',
+            'title': 'Outdoor Films s MUDr. Tomášem Kempným',
             'description': 'md5:78b538ee32f7e881ec23b9c278a0ff3a',
             'release_date': '20250531',
-            'series': 'Outdoor Films s MUDr. Tomášem Kempným',
+            'series': 'Outdoor Films',
             'thumbnail': r're:https?://www\.tvnoe\.cz/.+\.jpg',
         },
     }, {
@@ -34,7 +34,7 @@ class TVNoeIE(InfoExtractor):
         'info_dict': {
             'id': '43205-zamysleni-tomase-halika-7-nedele-velikonocni',
             'ext': 'mp4',
-            'title': '7. neděle velikonoční',
+            'title': 'Zamyšlení Tomáše Halíka',
             'description': 'md5:6bb9908efc59abe60e1c8c7c0e9bb6cd',
             'release_date': '20250531',
             'series': 'Zamyšlení Tomáše Halíka',
