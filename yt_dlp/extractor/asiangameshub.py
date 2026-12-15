@@ -19,6 +19,7 @@ class AsianGamesHubIE(InfoExtractor):
     _API_KEY = 'WX41iaJiOw7hJW8sNbDP5JpVwmjaH6t6y3xbQUsc'
     _TESTS = [{
         'url': 'https://asiangamestv.com/videos/welcome-you-to-aichi-nagoya-1787755240131',
+        'skip': 'ViewLift entitlement API HTTP 503',
         'md5': '7396fce7a38b848d9c3009c111396543',
         'info_dict': {
             'id': 'cc1e5620-4dbd-44ae-bbbe-3475b89c5fdb',
