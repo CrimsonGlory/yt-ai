@@ -62,6 +62,7 @@ class SohuIE(InfoExtractor):
             'thumbnail': 'http://e3f49eaa46b57.cdn.sohucs.com//group1/M11/89/57/MTAuMTAuODguODA=/6_14cea022a1dg102SysCutcloud_78910339_8_0b.jpg',
             'tags': ['小苍MM', '英雄联盟', '实战秘籍'],
         },
+        'expected_warnings': ['Unable to download JSON metadata'],
         'playlist': [{
             'info_dict': {
                 'id': '78910339_part1',
@@ -178,16 +179,25 @@ class SohuIE(InfoExtractor):
 
                     if retries > 0:
                         download_note += f' (retry #{retries})'
-                    part_info = self._parse_json(self._download_webpage(
+                    # Individual qualities/parts can 404 on the allot CDN
+                    # without the rest of the video being gone.
+                    part_info = self._download_json(
                         f'http://{allot}/?{urllib.parse.urlencode(params)}',
-                        video_id, download_note), video_id)
+                        video_id, download_note, fatal=False)
+                    if not isinstance(part_info, dict):
+                        video_url = None
+                        break
 
                     video_url = part_info['url']
                     cdn_id = part_info.get('nid')
 
                     retries += 1
                     if retries > 5:
-                        raise ExtractorError('Failed to get video URL')
+                        video_url = None
+                        break
+
+                if not video_url or 'newflv.sohu.ccgslb.net' in video_url:
+                    continue
 
                 formats.append({
                     'url': video_url,
@@ -198,6 +208,9 @@ class SohuIE(InfoExtractor):
                     'height': int_or_none(data.get('height')),
                     'fps': int_or_none(data.get('fps')),
                 })
+
+            if not formats:
+                raise ExtractorError(f'Unable to extract formats for part {i + 1}')
 
             playlist.append({
                 'id': f'{video_id}_part{i + 1}',
@@ -279,6 +292,7 @@ class SohuVIE(InfoExtractor):
             'thumbnail': 'http://e3f49eaa46b57.cdn.sohucs.com//group1/M11/89/57/MTAuMTAuODguODA=/6_14cea022a1dg102SysCutcloud_78910339_8_0b.jpg',
             'tags': ['小苍MM', '英雄联盟', '实战秘籍'],
         },
+        'expected_warnings': ['Unable to download JSON metadata'],
         'playlist_mincount': 3,
     }]
 

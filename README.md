@@ -2872,6 +2872,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **sport5**: Extract Akamai HLS from current article player embeds
     * **sporteurope**: Use the public asset and web-player APIs for signed Mux HLS
     * **softwhiteunderbelly**: Treat anonymous VHX `_session` cookies as logged-out and require a subscribed account
+    * **sohu**: Skip individual allot CDN qualities/parts that 404 instead of aborting the whole extract
     * **soop:user**: List `/station/{id}/vod` (all) from `/api/{id}/vods` because `/vods/all` now returns an empty page
     * **sr:mediathek**: Join relative ARD player collection URLs
     * **startrek**: Parse Next.js App Router flight data instead of `__NEXT_DATA__`
