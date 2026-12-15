@@ -247,6 +247,7 @@ class LBRYIE(LBRYBaseIE):
     }, {
         # HLS live stream (might expire)
         'url': 'https://odysee.com/@RT:fd/livestream_RT:d',
+        'skip': 'Odysee livestream API HTTP 502',
         'info_dict': {
             'id': 'fdd11cb3ab75f95efb7b3bc2d726aa13ac915b66',
             'ext': 'mp4',
