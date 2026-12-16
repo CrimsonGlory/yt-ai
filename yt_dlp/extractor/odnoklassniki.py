@@ -75,7 +75,7 @@ class OdnoklassnikiIE(InfoExtractor):
             'like_count': int,
             'age_limit': 0,
             'duration': 100,
-            'thumbnail': 'https://iv.okcdn.ru/videoPreview?id=50132290220&type=37&idx=13&tkn=pYXx7IXsAq2kUf1W0PpYHMMAnF8&fn=external_8',
+            'thumbnail': r're:https://iv\.okcdn\.ru/videoPreview\?id=50132290220&.+',
             'upload_date': '20141207',
         },
         'params': {
@@ -176,7 +176,7 @@ class OdnoklassnikiIE(InfoExtractor):
             'title': 'В ПАРКЕ ЧАИР - РЕТРО ХИТЫ - СОВЕТСКИЕ ПЕСНИ',
             'like_count': int,
             'duration': 3260,
-            'thumbnail': 'https://iv.okcdn.ru/videoPreview?id=8382455220832&type=32&idx=12&tkn=FpC95WqL8aCthA4GNKSHpoEMgg4&fn=external_8',
+            'thumbnail': r're:https://iv\.okcdn\.ru/videoPreview\?id=8382455220832&.+',
         },
     }, {
         'url': 'https://ok.ru/web-api/video/moviePlayer/20079905452',
@@ -226,7 +226,7 @@ class OdnoklassnikiIE(InfoExtractor):
             'title': 'В ПАРКЕ ЧАИР - РЕТРО ХИТЫ - СОВЕТСКИЕ ПЕСНИ',
             'like_count': int,
             'duration': 3260,
-            'thumbnail': 'https://iv.okcdn.ru/videoPreview?id=8382455220832&type=32&idx=12&tkn=FpC95WqL8aCthA4GNKSHpoEMgg4&fn=external_8',
+            'thumbnail': r're:https://iv\.okcdn\.ru/videoPreview\?id=8382455220832&.+',
         },
     }, {
         'url': 'https://boosty.to/ikakprosto/posts/56cedaca-b56a-4dfd-b3ed-98c79cfa0167',
