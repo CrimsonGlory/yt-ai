@@ -52,10 +52,10 @@ class IvooxIE(InfoExtractor):
 
     def _real_extract(self, url):
         media_id = self._match_id(url)
-        # Chrome (and urllib) get HTTP 502 on episode pages from some networks.
+        # Episode pages often drop the TLS connection; vcore-web JSON is enough.
         webpage = self._download_webpage(
-            url, media_id, fatal=False, expected_status=(500, 502, 503),
-            impersonate='safari') or ''
+            url, media_id, fatal=False, errnote=False, expected_status=(500, 502, 503),
+            impersonate=('chrome', 'safari')) or ''
 
         data = self._search_nuxt_data(
             webpage, media_id, fatal=False, traverse=('data', 0, 'data', 'audio'))

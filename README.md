@@ -2684,7 +2684,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **indavideo**: Referer + JSONP callback on `playerHandler`
     * **iqiyi**: Current IQ/iQIYI playback (bid quality tags and signed play URLs)
     * **islamchannel**: VOD paths and a fallback stream URL
-    * **ivoox**: Use the public vcore-web audio JSON for metadata and MP3 URLs; impersonate Safari on episode pages and API requests
+    * **ivoox**: Use the public vcore-web audio JSON for metadata and MP3 URLs; impersonate Chrome then Safari; treat a dropped episode-page connection as non-fatal
     * **ixigua**: Decode play URLs and fetch with a Googlebot UA; retry the watch page once when SSR JSON is missing
     * **jable**: Impersonate the browser
     * **jamendo**: Serve mp3/ogg/flac from `prod-1.storage.jamendo.com` after `mp3l`/`flac.jamendo.com` certificates expired
