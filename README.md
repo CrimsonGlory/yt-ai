@@ -2729,6 +2729,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **massengeschmack.tv**: Parse Orangeflix Next.js clip `downloads` (`massengeschmack.tv/play` redirects to `orangeflix.de/clip`)
     * **matchtv**: Impersonate the live iframe host
     * **mave**: `cdn.mave.digital` storage
+    * **mbn**: Call `mbnVodPlayer_2020.mbn` with `content_cls_cd` 21 then 20 instead of scraping program pages that stall
     * **medaltv**: Public `/api/content/{id}` JSON for progressive MP4 and `socialMediaVideo`; HLS is optional (non-fatal)
     * **mediasite**: Prefer GetPlayerOptions HLS over Deliver progressive MP4; retry without TLS verification when the host certificate cannot be verified, and keep progressive MP4 when HLS cannot be fetched
     * **mediastream**: Scan page JSON for mdstrm.com embed and live-stream URLs, not only iframe/JSON-LD

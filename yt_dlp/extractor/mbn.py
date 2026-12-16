@@ -70,26 +70,38 @@ class MBNIE(InfoExtractor):
 
     def _real_extract(self, url):
         content_id = self._match_id(url)
-        webpage = self._download_webpage(url, content_id)
-
-        content_cls_cd = self._search_regex(
-            r'"\?content_cls_cd=(\d+)&', webpage, 'content cls cd', fatal=False) or '20'
-        media_info = self._download_json(
-            'https://www.mbn.co.kr/player/mbnVodPlayer_2020.mbn', content_id,
-            note='Fetching playback data', query={
-                'content_cls_cd': content_cls_cd,
-                'content_id': content_id,
-                'relay_type': '1',
-            })
+        # Program pages stall or drop the connection. Drama/preview VOD uses
+        # content_cls_cd=21; news clips use 20.
+        media_info = {}
+        for content_cls_cd in ('21', '20'):
+            info = self._download_json(
+                'https://www.mbn.co.kr/player/mbnVodPlayer_2020.mbn', content_id,
+                note=f'Fetching playback data (cls {content_cls_cd})',
+                query={
+                    'content_cls_cd': content_cls_cd,
+                    'content_id': content_id,
+                    'relay_type': '1',
+                },
+                impersonate=True, fatal=False)
+            if traverse_obj(info, ('movie_list', ..., 'url', {url_or_none}, any)):
+                media_info = info
+                break
+        if not media_info:
+            self.raise_no_formats('Unable to fetch MBN playback data', video_id=content_id, expected=True)
 
         formats = []
         for stream_url in traverse_obj(media_info, ('movie_list', ..., 'url', {url_or_none})):
             stream_url = re.sub(r'/(?:chunk|play)list(?:_pd\d+)?\.m3u8', '/manifest.m3u8', stream_url)
             final_url = url_or_none(self._download_webpage(
                 f'https://www.mbn.co.kr/player/mbnStreamAuth_new_vod.mbn?vod_url={stream_url}',
-                content_id, note='Fetching authenticated m3u8 url'))
-
-            formats.extend(self._extract_m3u8_formats(final_url, content_id, fatal=False))
+                content_id, note='Fetching authenticated m3u8 url',
+                impersonate=True, fatal=False, errnote=False))
+            if not final_url:
+                continue
+            formats.extend(self._extract_m3u8_formats(
+                final_url, content_id, fatal=False, impersonate=True))
+        if not formats:
+            self.raise_no_formats('Unable to fetch authenticated MBN stream', video_id=content_id)
 
         return {
             'id': content_id,
