@@ -2741,7 +2741,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **minds**: v2 entities API
     * **mirrorcouk**: JSON-LD VideoObject / Primis HLS; fetch article pages with a Googlebot UA to pass AWS WAF
     * **mit**: YouTube embeds on current OCW course URLs
-    * **mocha**: Current mocha.com.vn API
+    * **mocha**: Current mocha.com.vn API; skip a 404 keeng.vn m3u8 quality instead of aborting the extract
     * **moviepilot**: Impersonate Cloudflare on trailer pages, then follow the Dailymotion `remoteId`
     * **MovingImage**: Fall back to a Wayback Machine snapshot when AWS WAF captcha blocks the catalogue page
     * **mtg**: Use the TV3 Play/GO3 products API (via play.tv3.lt, tenant AVOD_*) instead of the dead playapi.mtgx.tv; download the public preview MP4 when full streams are DRM
