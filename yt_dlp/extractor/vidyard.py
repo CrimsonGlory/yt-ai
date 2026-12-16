@@ -115,7 +115,7 @@ class VidyardIE(VidyardBaseIE):
             'title': 'Homepage Video',
             'description': 'Look I changed the description.',
             'thumbnail': 'https://cdn.vidyard.com/thumbnails/50347/OUPa5LTKV46849sLYngMqQ_small.jpg',
-            'duration': 99,
+            'duration': 99.179,
             'tags': ['these', 'are', 'all', 'tags'],
         },
     }, {
@@ -160,7 +160,7 @@ class VidyardIE(VidyardBaseIE):
             'title': 'Homepage Video',
             'description': 'Look I changed the description.',
             'thumbnail': 'https://cdn.vidyard.com/thumbnails/50347/OUPa5LTKV46849sLYngMqQ_small.jpg',
-            'duration': 99,
+            'duration': 99.179,
             'tags': ['these', 'are', 'all', 'tags'],
         },
     }, {
