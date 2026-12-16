@@ -78,7 +78,7 @@ class SnapchatSpotlightIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        webpage = self._download_webpage(url, video_id)
+        webpage = self._download_webpage(url, video_id, impersonate=True)
         page_props = traverse_obj(
             self._search_nextjs_data(webpage, video_id, default={}),
             ('props', 'pageProps', {dict})) or {}
@@ -90,6 +90,7 @@ class SnapchatSpotlightIE(InfoExtractor):
                 'id': video_id,
                 'ext': 'mp4',
                 **self._legacy_page_info(video_data),
+                'impersonate': True,
             }
 
         video = traverse_obj(
@@ -111,6 +112,7 @@ class SnapchatSpotlightIE(InfoExtractor):
             }),
             'id': video_id,
             'ext': 'mp4',
+            'impersonate': True,
             'uploader_url': format_field(
                 traverse_obj(video, ('postingUsername', {str})), None,
                 'https://www.snapchat.com/@%s'),
