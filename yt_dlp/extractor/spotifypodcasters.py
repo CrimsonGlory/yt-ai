@@ -1,5 +1,6 @@
 from .common import InfoExtractor
 from ..utils import (
+    ExtractorError,
     clean_html,
     clean_podcast_url,
     format_field,
@@ -115,11 +116,7 @@ class SpotifyPodcastersShowIE(InfoExtractor):
     def suitable(cls, url):
         return False if SpotifyPodcastersIE.suitable(url) else super().suitable(url)
 
-    def _real_extract(self, url):
-        show_id = self._match_id(url)
-        webpage = self._download_webpage(url, show_id)
-        state = self._search_json(r'window\.__STATE__\s*=', webpage, 'state', show_id)
-
+    def _playlist_from_state(self, state, show_id):
         entries = []
         for episode in traverse_obj(state, (
             'episodePreview', 'episodes', lambda _, v: v.get('episodeId') and not v.get('isDeleted'),
@@ -131,9 +128,86 @@ class SpotifyPodcastersShowIE(InfoExtractor):
                 else f'https://creators.spotify.com/pod/profile/{show_id}/episodes/{episode_id}')
             entries.append(self.url_result(
                 episode_url, SpotifyPodcastersIE, episode_id, episode.get('title')))
-
+        if not entries:
+            return None
         return self.playlist_result(
             entries, show_id, **traverse_obj(state, ('station', 'podcastMetadata', {
                 'title': ('podcastName', {str}),
                 'description': ('podcastDescription', {clean_html}),
             })))
+
+    def _show_title_from_embed(self, spotify_id, show_id):
+        if not spotify_id:
+            return None
+        embed = self._download_webpage(
+            f'https://open.spotify.com/embed/show/{spotify_id}',
+            show_id, 'Downloading Spotify embed')
+        entity = traverse_obj(
+            self._search_nextjs_data(embed, show_id),
+            ('props', 'pageProps', 'state', 'data', 'entity', {dict})) or {}
+        if entity.get('type') == 'episode':
+            return entity.get('subtitle')
+        return entity.get('name') or entity.get('title')
+
+    def _itunes_rss_url(self, show_id, show_title=None):
+        def search(term):
+            return self._download_json(
+                'https://itunes.apple.com/search', show_id,
+                f'Looking up RSS feed for {term}', query={
+                    'term': term,
+                    'entity': 'podcast',
+                    'media': 'podcast',
+                    'limit': 5,
+                })
+
+        results = traverse_obj(search(show_id), ('results', ..., {dict}))
+        if show_title:
+            matched = traverse_obj(results, (
+                lambda _, v: (v.get('trackName') or '').casefold() == show_title.casefold(),
+                'feedUrl', {url_or_none}, any))
+            if matched:
+                return matched
+            if show_title.casefold() != show_id.casefold():
+                results = traverse_obj(search(show_title), ('results', ..., {dict}))
+                matched = traverse_obj(results, (
+                    lambda _, v: (v.get('trackName') or '').casefold() == show_title.casefold(),
+                    'feedUrl', {url_or_none}, any))
+                if matched:
+                    return matched
+        return traverse_obj(results, (..., 'feedUrl', {url_or_none}, any))
+
+    def _playlist_from_rss(self, rss_url, show_id):
+        doc = self._download_xml(rss_url, show_id, 'Downloading podcast RSS')
+        entries = []
+        for item in doc.findall('./channel/item'):
+            enclosure = item.find('enclosure')
+            media_url = url_or_none(enclosure.get('url')) if enclosure is not None else None
+            if not media_url:
+                continue
+            entries.append(self.url_result(
+                media_url, ie='Generic', video_id=item.findtext('guid'),
+                video_title=item.findtext('title')))
+        channel = doc.find('./channel')
+        return self.playlist_result(
+            entries, show_id,
+            title=channel.findtext('title') if channel is not None else None,
+            description=clean_html(channel.findtext('description') if channel is not None else None))
+
+    def _real_extract(self, url):
+        show_id = self._match_id(url)
+        webpage, urlh = self._download_webpage_handle(url, show_id)
+        playlist = self._playlist_from_state(self._search_json(
+            r'window\.__STATE__\s*=', webpage, 'state', show_id, default=None), show_id)
+        if playlist:
+            return playlist
+
+        spotify_id = self._search_regex(
+            r'open\.spotify\.com/show/([0-9A-Za-z]{22})',
+            urlh.url, 'spotify show id', default=None)
+        rss_url = self._itunes_rss_url(
+            show_id, self._show_title_from_embed(spotify_id, show_id))
+        if not rss_url:
+            raise ExtractorError(
+                'This Spotify for Creators show redirects to the Spotify web player '
+                'and no public RSS feed was found', expected=True)
+        return self._playlist_from_rss(rss_url, show_id)
