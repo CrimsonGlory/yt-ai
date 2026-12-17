@@ -2706,7 +2706,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **la7.it:pod:episode**: Raise an expected error when native `limone.iltrovatore.it` MP3s are gone (pages redirect to la7play.it)
     * **la7play.it**: Also match `la7.it` video URLs, `tg.la7.it/repliche-tgla7` editions, and `/embedded/la7` player iframes
     * **laracasts**: Inertia `data-page` JSON
-    * **lastfm**: Impersonate playlist pages as Safari (Chrome impersonation returns HTTP 600) and retry on HTTP 600
+    * **lastfm**: Impersonate playlist pages as Chrome, then Safari, then Firefox, and continue on HTTP 600/5xx
     * **lbry**: Fall back to `api.na-backend.odysee.com` when `api.lbry.tv` returns an internal SDK getter error
     * **leeco**: Guard missing `playstatus`
     * **lefigaro**: JW Platform on non-embed video URLs
