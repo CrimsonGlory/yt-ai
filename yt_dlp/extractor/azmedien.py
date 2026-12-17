@@ -38,6 +38,8 @@ class AZMedienIE(InfoExtractor):
             'description': 'md5:dd9f96751ec9c35e409a698a328402f3',
             'thumbnail': r're:https://files\.oneplus\.ch/.+',
             'duration': 1920,
+            'timestamp': 1538324400,
+            'upload_date': '20180930',
         },
     }, {
         'url': 'https://www.telezueri.ch/sendungen/sonntalk/play/190131688',
