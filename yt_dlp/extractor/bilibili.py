@@ -2486,7 +2486,7 @@ class BilibiliAudioIE(BilibiliAudioBaseIE):
             "thumbnail": r"re:^https?://.+\.jpg",
             "timestamp": 1564836614,
             "upload_date": "20190803",
-            "uploader": "十六夜tsukimiつきみぐ",
+            "uploader": "Migu-tsukimi",
             "view_count": int,
             "artists": list,
         },
