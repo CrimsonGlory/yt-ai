@@ -250,6 +250,7 @@ class DailymotionIE(DailymotionBaseInfoExtractor):
     }, {
         # https://geo.dailymotion.com/player/xf7zn.html?playlist=x7wdsj
         'url': 'https://www.cycleworld.com/blogs/ask-kevin/ducati-continues-to-evolve-with-v4/',
+        'skip': 'cycleworld.com TLS hostname mismatch (certificate is for wordpress.com)',
         'info_dict': {
             'id': 'x7wdsj',
         },
