@@ -6,8 +6,10 @@ import urllib.parse
 
 from .common import InfoExtractor
 from .youtube import YoutubeBaseInfoExtractor
+from ..networking.exceptions import HTTPError
 from ..utils import (
     KNOWN_EXTENSIONS,
+    ExtractorError,
     clean_html,
     dict_get,
     extract_attributes,
@@ -1137,16 +1139,30 @@ class YoutubeWebArchiveIE(InfoExtractor):
         self.write_debug('Captures to try: ' + join_nonempty(*capture_dates, delim=', '))
         info = {'id': video_id}
         for capture in capture_dates:
-            webpage = self._download_webpage(
-                (self._WAYBACK_BASE_URL + 'http://www.youtube.com/watch?v=%s') % (capture, video_id),
-                video_id=video_id, fatal=False, errnote='unable to download capture webpage (it may not be archived)',
-                note='Downloading capture webpage', impersonate=True)
+            webpage, capture_url = None, (
+                self._WAYBACK_BASE_URL + 'http://www.youtube.com/watch?v=%s') % (capture, video_id)
+            for attempt in range(3):
+                try:
+                    webpage = self._download_webpage(
+                        capture_url, video_id=video_id, impersonate=True,
+                        note='Downloading capture webpage' if attempt == 0
+                        else f'Retrying capture webpage ({attempt + 1}/3)')
+                    break
+                except ExtractorError as e:
+                    status = e.cause.status if isinstance(e.cause, HTTPError) else None
+                    if status in (500, 502, 503, 504, 600) and attempt < 2:
+                        continue
+                    webpage = None
+                    break
             current_info = self._extract_metadata(video_id, webpage or '')
             # Try avoid getting deleted video metadata
             if current_info.get('title'):
                 info = merge_dicts(info, current_info)
                 if 'captures' not in self._configuration_arg('check_all'):
                     break
+        if not info.get('title'):
+            self.report_warning(
+                'unable to download capture webpage (it may not be archived)', video_id=video_id)
 
         info['thumbnails'] = self._extract_thumbnails(video_id)
 
