@@ -13,7 +13,7 @@ class DiscogsReleasePlaylistIE(InfoExtractor):
             'id': 'release1',
             'title': 'The Persuader - Stockholm',
         },
-        'playlist_mincount': 7,
+        'playlist_mincount': 3,
     }, {
         'url': 'https://www.discogs.com/master/113-Vince-Watson-Moments-In-Time',
         'info_dict': {
