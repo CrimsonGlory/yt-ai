@@ -2176,7 +2176,7 @@ class YoutubeIE(YoutubeBaseInfoExtractor):
             'description': 'md5:4b9ff94e90fe3ca38d3f0a78b160638b',
             'thumbnail': '/media/uca-2020/hero-headers/250911_UCA_WEB_HIGH_RES_LANDINGPAGE_01-(1).jpg',
         },
-        'playlist_count': 6,
+        'playlist_count': 7,
         'expected_warnings': [
             'Remote component challenge solver script',
             'unable to extract yt initial data',
