@@ -31,6 +31,7 @@ class DanmarkPaaFilmIE(InfoExtractor):
                 'creators': ['Jørgen Leth'],
             },
             'params': {'format': 'bv'},
+            'skip': 'danmarkpaafilm.dk returns HTTP 503 (Varnish backend fetch failed)',
         },
         {
             'url': 'https://www.danmarkpaafilm.dk/klip/glimt-fra-roedding-hoejskole',
