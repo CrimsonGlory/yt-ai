@@ -36,6 +36,7 @@ class CamwhoresTVIE(InfoExtractor):
             'tags': ['private show', 'Sofitrolita'],
             'cast': ['Sofitrolita'],
         },
+        'skip': 'get_file CDN host connection refused',
     }, {
         'url': 'https://www.camwhores.tv/videos/5967342/sua-college-girls-massage-parlor/',
         'md5': 'c6f52cbd9c8e26f90f57cf7fcc98d84d',
