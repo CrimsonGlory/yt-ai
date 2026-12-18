@@ -19,7 +19,7 @@ class FilmzieIE(InfoExtractor):
     _CDN_BASE = 'https://d3qxhvuywdalwo.cloudfront.net/'
     _TESTS = [{
         'url': 'https://filmzie.com/content/intermate-2019',
-        'md5': 'a852ddbc2b1b0d3f7f4fd925a03f578e',
+        'md5': '30366cb788a7caf8299a3a01f1c61705',
         'info_dict': {
             'id': '63a43a6c9b52a1714855eba0',
             'ext': 'mp4',
