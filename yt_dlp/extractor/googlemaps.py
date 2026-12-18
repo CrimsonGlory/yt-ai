@@ -1,5 +1,7 @@
 import re
+import urllib.error
 import urllib.parse
+import urllib.request
 
 from .common import InfoExtractor
 from ..networking import HEADRequest
@@ -15,6 +17,18 @@ class GoogleMapsIE(InfoExtractor):
     )
     _TESTS = [
         {
+            'url': 'https://maps.app.goo.gl/Ucm7jftugUegUCLu9',
+            'md5': '23f1479cdd267d4e2d8d9ca44050c8ed',
+            'info_dict': {
+                'id': 'AF1QipNcc-XcNkxhKgcAj9vrhdSeKDD0MphZ4caRdE_d',
+                'ext': 'mp4',
+                'title': 'Dosa Express',
+                'thumbnail': r're:https://lh\d+\.googleusercontent\.com/p/AF1Qip',
+                'width': 1440,
+                'height': 1440,
+            },
+        },
+        {
             'url': 'https://maps.app.goo.gl/p1b9kDiD4tXMaYBK8',
             'md5': 'a1bb146410e975da5cb3056d60de0ef7',
             'info_dict': {
@@ -25,6 +39,7 @@ class GoogleMapsIE(InfoExtractor):
                 'width': 1920,
                 'height': 1080,
             },
+            'skip': 'video gone',
         },
         {
             'url': 'https://www.google.com/maps/place/Hamburg/@53.5510846,9.9936819,3a,75y,90t/data=!3m8!1e5!3m6!1sAF1QipN5tBYtrxCbrQ5F7jd8ftUHXyEJCMmKz4P9hEhr!2e10!3e10!7i1920!8i1080',
@@ -49,7 +64,32 @@ class GoogleMapsIE(InfoExtractor):
         self._set_cookie('.google.com', 'SOCS', 'CAI')
 
     def _photo_id_from_text(self, text):
-        return self._search_regex(rf'(?:!1s|/p/)({self._PHOTO_ID_RE})', text, 'photo id', default=None)
+        if not text:
+            return None
+        m = re.search(rf'(?:!1s|/p/)({self._PHOTO_ID_RE})', text)
+        return m.group(1) if m else None
+
+    def _resolve_share_url(self, url):
+        """Follow maps.app.goo.gl without browser impersonation.
+
+        Chrome impersonation returns a 200 JS shell instead of a 302 to the
+        place URL that contains the AF1Qip photo id.
+        """
+        timeout = self.get_param('socket_timeout') or 20
+        req = urllib.request.Request(url, headers={
+            'User-Agent': 'Mozilla/5.0',
+            'Cookie': 'CONSENT=YES+; SOCS=CAI',
+        })
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return urllib.parse.unquote(resp.geturl())
+        except urllib.error.HTTPError as e:
+            loc = e.headers.get('Location')
+            if loc:
+                return urllib.parse.unquote(urllib.parse.urljoin(url, loc))
+        except OSError:
+            return None
+        return None
 
     def _media_url(self, photo_id, suffix):
         return f'https://lh3.googleusercontent.com/p/{photo_id}={suffix}'
@@ -79,6 +119,10 @@ class GoogleMapsIE(InfoExtractor):
 
         photo_id = display_id if re.fullmatch(self._PHOTO_ID_RE, display_id) else None
         photo_id = photo_id or self._photo_id_from_text(maps_url)
+
+        if not photo_id:
+            maps_url = self._resolve_share_url(url) or maps_url
+            photo_id = self._photo_id_from_text(maps_url)
 
         if not photo_id:
             webpage, urlh = self._download_webpage_handle(url, display_id, note='Resolving Maps URL')
@@ -120,30 +164,26 @@ class GoogleMapsIE(InfoExtractor):
             extra = self._probe_video(fmt_url, photo_id, f'Checking itag {itag}')
             if extra is None:
                 continue
-            formats.append(
-                {
-                    'url': fmt_url,
-                    'format_id': str(itag),
-                    'ext': 'mp4',
-                    'height': itag_height,
-                    **extra,
-                },
-            )
+            formats.append({
+                'url': fmt_url,
+                'format_id': str(itag),
+                'ext': 'mp4',
+                'height': itag_height,
+                **extra,
+            })
 
         original_url = self._media_url(photo_id, 'dv')
         extra = self._probe_video(original_url, photo_id, 'Checking original video')
         if extra is not None:
-            formats.append(
-                {
-                    'url': original_url,
-                    'format_id': 'original',
-                    'ext': 'mp4',
-                    'width': width,
-                    'height': height,
-                    'quality': 1,
-                    **extra,
-                },
-            )
+            formats.append({
+                'url': original_url,
+                'format_id': 'original',
+                'ext': 'mp4',
+                'width': width,
+                'height': height,
+                'quality': 1,
+                **extra,
+            })
 
         if not formats:
             self.raise_no_formats(
