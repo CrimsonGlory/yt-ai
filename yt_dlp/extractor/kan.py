@@ -105,6 +105,8 @@ class KanIE(InfoExtractor):
         return urljoin(self._BASE_URL, url)
 
     def _page_meta(self, webpage, video_id):
+        # Kan HTML-encodes the JSON-LD MIME as application/ld&#x2B;json
+        webpage = webpage.replace('application/ld&#x2B;json', 'application/ld+json')
         json_ld = self._search_json_ld(webpage, video_id, default={})
         json_ld.pop('url', None)
         json_ld.pop('formats', None)
