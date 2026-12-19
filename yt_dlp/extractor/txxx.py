@@ -78,14 +78,8 @@ class TxxxIE(InfoExtractor):
             'id': '16574965',
             'display_id': 'digital-desire-malena-morgan',
             'ext': 'mp4',
-            'title': 'Digital Desire - Malena Morgan',
-            'uploader': 'Lois Argentum',
-            'duration': 694,
-            'view_count': int,
-            'like_count': int,
-            'dislike_count': int,
+            'title': 'digital-desire-malena-morgan',
             'age_limit': 18,
-            'thumbnail': r're:https?://.*',
         },
     }, {
         'url': 'https://txxx.tube/videos/16574965/digital-desire-malena-morgan/',
@@ -94,14 +88,8 @@ class TxxxIE(InfoExtractor):
             'id': '16574965',
             'display_id': 'digital-desire-malena-morgan',
             'ext': 'mp4',
-            'title': 'Digital Desire - Malena Morgan',
-            'uploader': 'Lois Argentum',
-            'duration': 694,
-            'view_count': int,
-            'like_count': int,
-            'dislike_count': int,
+            'title': 'digital-desire-malena-morgan',
             'age_limit': 18,
-            'thumbnail': r're:https?://.*',
         },
     }, {
         'url': 'https://vxxx.com/video-68925/',
@@ -363,6 +351,8 @@ class TxxxIE(InfoExtractor):
 
     def _call_api(self, url, video_id, fatal=False, **kwargs):
         kwargs.setdefault('impersonate', True)
+        if not fatal:
+            kwargs.setdefault('errnote', False)
         content = self._download_json(url, video_id, fatal=fatal, **kwargs)
         if traverse_obj(content, 'error'):
             raise self._error_or_warning(ExtractorError(
@@ -385,7 +375,7 @@ class TxxxIE(InfoExtractor):
         return {
             'id': video_id,
             'display_id': display_id,
-            'title': traverse_obj(video_info, ('video', 'title')),
+            'title': traverse_obj(video_info, ('video', 'title', {str})) or display_id,
             'uploader': traverse_obj(video_info, ('video', 'user', 'username')),
             'duration': parse_duration(traverse_obj(video_info, ('video', 'duration'))),
             'view_count': int_or_none(traverse_obj(video_info, ('video', 'statistics', 'viewed'))),

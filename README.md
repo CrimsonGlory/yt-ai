@@ -2931,7 +2931,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **twitcasting**: Treat `data-status="live"` as live
     * **twitter:amplify**: Extract current `video.twimg.com` Amplify VMAP instead of the decommissioned `amp.twimg.com` player
     * **twitter:broadcast**: Rewrite regional `video.periscope.tv` Fastly replay hosts to `prod-fastly-a.video.pscp.tv` after GraphQL `BroadcastQuery` (stream URLs still use the old hosts)
-    * **txxx**: Impersonate the videofile API and media CDN (urllib is closed without a response)
+    * **txxx**: Impersonate the videofile API and media CDN (urllib is closed without a response); treat a downed `/api/json/video` MySQL error page as missing metadata instead of failing JSON parse
     * **unistra**: Extract HTML5 `vod-stream.di.unistra.fr` MP4s instead of the dead Flash `vod-flash.u-strasbg.fr` host
     * **unity**: Follow YouTube embeds on current Unity Learn tutorial pages (including `learn.unity.com`)
     * **urort**: Extract S3 `data-trackurl` from current `/track/` pages
