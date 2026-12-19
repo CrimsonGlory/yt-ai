@@ -1865,7 +1865,11 @@ Some extractors accept additional arguments which can be passed using `--extract
 
 Note: In CLI, `ARG` can use `-` instead of `_`; e.g. `youtube:player-client"` becomes `youtube:player_client"`
 
-The following extractors use this feature:
+There is an option supported by all extractors that can be used on a per-extractor basis:
+
+* `use_phantomjs`: Opt in to using PhantomJS if the given extractor requires it. One of `true` or `false`. An empty value (e.g. `--extractor-args "douyutv:use_phantomjs"`) is the same as `true`. The default is `false` due to security concerns about PhantomJS, which is unmaintained
+
+The following extractors support their own specific options:
 
 #### youtube
 * `lang`: Prefer translated metadata (`title`, `description` etc) of this language code (case-sensitive). By default, the video primary language metadata is preferred, with a fallback to `en` translated. See [youtube/_base.py](https://github.com/CrimsonGlory/yt-ai/blob/415b4c9f955b1a0391204bd24a7132590e7b3bdb/yt_dlp/extractor/youtube/_base.py#L402-L409) for the list of supported content language codes
@@ -2274,7 +2278,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
 
 ### New features
 
-* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@c5fa3f291**](https://github.com/yt-dlp/yt-dlp/commit/c5fa3f291))
+* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@5069ada73**](https://github.com/yt-dlp/yt-dlp/commit/5069ada73))
 
 * **Independent branding**: Binaries, config, cache, and plugin paths use `yt-ai`, so yt-ai can be installed alongside yt-dlp. The Python import remains `yt_dlp`. See [CONFIGURATION](#configuration)
 
@@ -2625,7 +2629,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **disney**: Prefer Matterhorn `__matterhorn-*__` watch-page JSON (Kaltura flavors) over the retired `/embed/` player
     * **discogs**: Impersonate Safari on release/master pages and collect YouTube IDs from `i.ytimg.com` thumbs (`api.discogs.com` now returns HTTP 401 without a personal token)
     * **doodstream**: Impersonate the browser and join relative `pass_md5` URLs
-    * **douyu**: Sign streams with Node instead of PhantomJS
+    * **douyu**: Sign streams with Node.js; PhantomJS remains an opt-in fallback (`douyutv:use_phantomjs`)
     * **dplay**: Use Disco playback v3; treat TLS handshake failures on DASH/HLS manifests as missing so the other playback URL can be tried
     * **drtalks**: Follow BunnyCDN embeds from Next.js v13 instead of Brightcove
     * **drtuber**: Use HTTPS `player_config_json` and tolerate missing files

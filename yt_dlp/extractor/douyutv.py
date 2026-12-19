@@ -60,7 +60,7 @@ class DouyuBaseIE(InfoExtractor):
             return stdout
 
         if check_executable('phantomjs', ['-v']):
-            phantom = PhantomJSwrapper(self)
+            phantom = PhantomJSwrapper(self, ie_key='douyutv')
             return phantom.execute(jscode, video_id, note=note)
 
         raise ExtractorError(
