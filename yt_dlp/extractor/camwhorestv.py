@@ -74,7 +74,10 @@ class CamwhoresTVIE(InfoExtractor):
         if not parsed.hostname:
             return None
         path = parsed.path + (('?' + parsed.query) if parsed.query else '')
+        ua = traverse_obj(self.get_param('http_headers'), ('User-Agent', {str}))
         req_headers = {'Connection': 'close', **headers}
+        if ua:
+            req_headers.setdefault('User-Agent', ua)
         cookie = self.cookiejar.get_cookie_header(url)
         if cookie:
             req_headers['Cookie'] = cookie
