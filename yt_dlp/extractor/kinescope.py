@@ -21,7 +21,7 @@ class KinescopeIE(InfoExtractor):
     _EMBED_REGEX = [r'<iframe[^>]+\bsrc=(["\'])(?P<url>https?://(?:www\.)?kinescope\.io/(?:embed/)?(?!oembed)[A-Za-z0-9_-]+[^"\']*)\1']
     _TESTS = [{
         'url': 'https://kinescope.io/200597093/',
-        'md5': '7c750e03ed6e555afd7a8ac5baa9d44a',
+        'md5': 'd87dc43d38861587c1e6fe7e2e8cb53b',
         'info_dict': {
             'id': '200597093',
             'ext': 'mp4',
