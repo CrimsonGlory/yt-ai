@@ -8,6 +8,7 @@ class MeridixIE(InfoExtractor):
     _HEADERS = {'Referer': 'https://www.meridix.com/'}
     _TESTS = [{
         'url': 'https://www.meridix.com/event/245473',
+        'skip': 'event pages 404 to Stack Sports; Qwilt VOD CDN hostname does not resolve',
         'md5': '04fc6d5807e12864d99eb67e47da0182',
         'info_dict': {
             'id': '245473',
@@ -34,7 +35,7 @@ class MeridixIE(InfoExtractor):
         for candidate in candidates:
             formats, subtitles = self._extract_m3u8_formats_and_subtitles(
                 candidate, video_id, 'mp4', m3u8_id='hls',
-                headers=self._HEADERS, fatal=False)
+                headers=self._HEADERS, fatal=False, errnote=False)
             if formats:
                 break
         else:
