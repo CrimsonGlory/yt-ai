@@ -36,6 +36,7 @@ class MindsIE(MindsBaseIE):
     _VALID_URL = MindsBaseIE._VALID_URL_BASE + r'(?:media|newsfeed|archive/view)/(?P<id>[0-9]+)'
     _TESTS = [{
         'url': 'https://www.minds.com/media/1822030968257515520',
+        'skip': 'minds.com video entity and download APIs return HTTP 500',
         'md5': '1440c1a78dc3e97b859082220c0f11bb',
         'info_dict': {
             'id': '1822030968257515520',
@@ -55,6 +56,7 @@ class MindsIE(MindsBaseIE):
     }, {
         # entity.type == 'activity' and empty title
         'url': 'https://www.minds.com/newsfeed/1822031379869736960',
+        'skip': 'minds.com video entity and download APIs return HTTP 500',
         'md5': '1440c1a78dc3e97b859082220c0f11bb',
         'info_dict': {
             'id': '1822030968257515520',
