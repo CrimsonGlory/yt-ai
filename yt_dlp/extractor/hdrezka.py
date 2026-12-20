@@ -13,6 +13,7 @@ class HDRezkaIE(RezkaIE):
     _VALID_URL = r'https?://(?:www\.)?(?:hdrezka\.ag|hdrezka-home\.tv)/(?:films|series|cartoons|animation)/[^/?#]+/(?P<id>\d+)(?:-[^/?#]+)?(?:/(?P<translator>[^/?#]+))?'
     _TESTS = [{
         'url': 'https://hdrezka.ag/series/thriller/646-vo-vse-tyazhkie-2008.html#t:56-s:1-e:1',
+        'skip': 'HTTP Error 500: Internal Server Error',
         'md5': '10849cbbe98dfc11ec6d02caa7d84820',
         'info_dict': {
             'id': '646_s1e1',
@@ -32,7 +33,19 @@ class HDRezkaIE(RezkaIE):
         },
     }, {
         'url': 'https://hdrezka.ag/films/drama/92189-istoriya-lyubvi-v-chennai-2026.html',
-        'only_matching': True,
+        'md5': 'caa0a2c1e99a3c805b8fa964bf614bf9',
+        'info_dict': {
+            'id': '92189',
+            'ext': 'mp4',
+            'title': 'История любви в Ченнаи (2026)',
+            'alt_title': 'Chennai Love Story',
+            'description': 'md5:149a2d1c83133ea2140753b3542fa473',
+            'thumbnail': r're:https?://.+\.(?:jpg|jpeg|png)',
+            'duration': 10800,
+        },
+        'params': {
+            'format': 'best[protocol=https]',
+        },
     }, {
         'url': 'https://hdrezka-home.tv/series/thriller/646-vo-vse-tyazhkie-2008.html',
         'only_matching': True,
