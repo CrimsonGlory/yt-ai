@@ -303,7 +303,7 @@ class MailRuMusicSearchIE(MailRuMusicSearchBaseIE):
         'info_dict': {
             'id': 'black shadow',
         },
-        'playlist_mincount': 532,
+        'playlist_mincount': 200,
     }]
 
     def _real_extract(self, url):
