@@ -322,6 +322,7 @@ class ArteTVPlaylistIE(ArteTVBaseIE):
         },
     }, {
         'url': 'https://www.arte.tv/de/videos/RC-027513/twin-peaks/',
+        'skip': 'video gone',
         'playlist_mincount': 48,
         'info_dict': {
             'description': 'md5:35d48133f245afde5d3cd2d20def9a84',
