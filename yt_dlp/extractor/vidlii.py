@@ -18,6 +18,7 @@ class VidLiiIE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?vidlii\.com/(?:watch|embed)\?.*?\bv=(?P<id>[0-9A-Za-z_-]{11})'
     _TESTS = [{
         'url': 'https://www.vidlii.com/watch?v=tJluaH4BJ3v',
+        'skip': 'HTTP Error 503: Service Unavailable',
         'md5': '9bf7d1e005dfa909b6efb0a1ff5175e2',
         'info_dict': {
             'id': 'tJluaH4BJ3v',
