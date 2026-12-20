@@ -448,6 +448,7 @@ class ZDFIE(ZDFBaseIE):
     }, {
         # zdfheute video, also available on zdf.de
         'url': 'https://www.zdfheute.de/video/heute-journal/heute-journal-vom-19-dezember-2025-100.html',
+        'skip': 'video gone',
         'md5': '47af8c2cfa30abf74501170f62754c63',
         'info_dict': {
             'id': 'heute-journal-vom-19-dezember-2025-100',
@@ -468,6 +469,28 @@ class ZDFIE(ZDFBaseIE):
             '_old_archive_ids': ['zdf 251219_2200_sendung_hjo'],
         },
     }, {
+        # zdfheute video, also available on zdf.de
+        'url': 'https://www.zdfheute.de/video/heute-journal/heute-journal-vom-19-dezember-2026-100.html',
+        'info_dict': {
+            'id': 'heute-journal-vom-19-dezember-2026-100',
+            'ext': 'mp4',
+            'title': 'heute journal vom 19. Dezember 2026',
+            'description': 'md5:eafe1b54653d97d53e3500e35f830a34',
+            'duration': 876.0,
+            'thumbnail': 'https://epg-image.zdf.de/fotobase-webdelivery/images/273e5545-16e7-4ca3-898e-52fe9e06d964?layout=2400x1350',
+            'chapters': 'count:7',
+            'series': 'heute journal',
+            'series_id': 'heute-journal-104',
+            'season': 'Season 2026',
+            'season_number': 2026,
+            'episode': 'Episode 374',
+            'episode_number': 374,
+            'timestamp': 1797713100,
+            'upload_date': '20261219',
+            '_old_archive_ids': ['zdf 261219_2145_sendung_hjo'],
+        },
+        'params': {'format': 'bv*[protocol=m3u8_native]'},
+    }, {
         # zdfheute video, not available on zdf.de (uses the fallback extraction path)
         'url': 'https://www.zdfheute.de/politik/deutschland/wildberger-ki-einsatz-rede-texte-100.html',
         'md5': '7e3f7bb4fcaf0ce2c7a56f6cfb33e054',
@@ -485,6 +508,7 @@ class ZDFIE(ZDFBaseIE):
     }, {
         # logo! video, also available on zdf.de
         'url': 'https://www.logo.de/logo-vom-freitag-19-dezember-2025-102.html',
+        'skip': 'video gone',
         'md5': 'cfb1a0988b1249f052a437a55851134b',
         'info_dict': {
             'id': 'logo-vom-freitag-19-dezember-2025-102',
@@ -504,6 +528,27 @@ class ZDFIE(ZDFBaseIE):
             'upload_date': '20251219',
             '_old_archive_ids': ['zdf 251219_1925_sendung_log'],
         },
+    }, {
+        # logo! video, also available on zdf.de
+        'url': 'https://www.logo.de/logo-vom-samstag-19-dezember-2026-102.html',
+        'info_dict': {
+            'id': 'logo-vom-samstag-19-dezember-2026-102',
+            'ext': 'mp4',
+            'title': 'logo! vom Samstag, 19. Dezember 2026',
+            'description': 'md5:4976ef2cb1996c5303e307ded971c008',
+            'duration': 656.0,
+            'thumbnail': r're:https://www\.zdf\.de/assets/261219-sendungsthumbnail-100~original\?cb=\d+',
+            'series': 'logo!',
+            'series_id': 'logo-154',
+            'season': 'Season 2026',
+            'season_number': 2026,
+            'episode': 'Episode 348',
+            'episode_number': 348,
+            'timestamp': 1797706200,
+            'upload_date': '20261219',
+            '_old_archive_ids': ['zdf 261219_1950_sendung_log'],
+        },
+        'params': {'format': 'bv*[protocol=m3u8_native]'},
     }, {
         # logo! video, not available on zdf.de (uses the fallback extraction path)
         'url': 'https://www.logo.de/kinderreporter-vivaan-trifft-alina-grijseels-100.html',
