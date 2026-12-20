@@ -63,13 +63,13 @@ class ShowcamripsIE(InfoExtractor):
 
         player = self._download_webpage(
             urljoin(url, f'/play.php?idd={video_id}'), video_id,
-            'Downloading player', headers=headers)
+            'Downloading player', headers=headers).replace('\\/', '/')
 
         formats = []
         for entry in self._parse_html5_media_entries(url, player, video_id) or []:
             formats.extend(entry.get('formats') or [])
         for video_url in orderedSet(re.findall(
-                r'''(?x)(?:video\.src\s*=\s*|<video[^>]+\bsrc=)["'](https?://[^"']+)''', player)):
+                r'''(?x)(?:video\.src\s*=\s*|mainSrc\s*=\s*|<video[^>]+\bsrc=)["'](https?://[^"']+)''', player)):
             ext = determine_ext(video_url, default_ext='')
             if ext in ('php', 'js', 'html', 'mp6') or 'ads-click' in video_url or 'livecamstreamrip.com' in video_url:
                 continue
