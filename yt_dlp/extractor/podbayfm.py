@@ -46,7 +46,7 @@ class PodbayFMIE(InfoExtractor):
 
     def _real_extract(self, url):
         episode_id = self._match_id(url)
-        webpage = self._download_webpage(url, episode_id, impersonate=True)
+        webpage = self._download_webpage(url, episode_id, impersonate=('safari', 'firefox'))
         data = self._search_nextjs_data(webpage, episode_id)
         return result_from_props(data['props']['pageProps']['episode'])
 
@@ -103,7 +103,7 @@ class PodbayFMChannelIE(InfoExtractor):
 
     def _real_extract(self, url):
         channel_id = self._match_id(url)
-        webpage = self._download_webpage(url, channel_id, impersonate=True)
+        webpage = self._download_webpage(url, channel_id, impersonate=('safari', 'firefox'))
         podcast = traverse_obj(
             self._search_nextjs_data(webpage, channel_id),
             ('props', 'pageProps', 'podcast', {dict})) or {}
