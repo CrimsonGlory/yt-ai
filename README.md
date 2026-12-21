@@ -2872,6 +2872,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **sky:news**: Impersonate the browser and extract Brightcove IDs from the video sitemap / iframe widget when Akamai returns 403 or a challenge page
     * **sky:sports**: Fetch a Condatis Brightcove JWT and match current `/{sport}/video/` clip URLs
     * **slideshare**: Extract public slide images from the GraphQL API after the Next.js rebrand; keep slideshow HTML parsing internal so Generic webpage extraction is not shadowed
+    * **slideslive**: Read `playerToken` from the Vue embed `data-props` JSON and `player_token` query when `data-player-token` is absent
     * **slutload**: Impersonate the browser and extract HLS from CamSoda `/porn/video/` preloaded JSON
     * **smotrim**: Use the `player-api.smotrim.ru` v1 API instead of the old iframe `datavideo` JSON; impersonate playlist pages and rewrite `/N-sezon` to `/season-N` to avoid QRATOR timeouts on urllib redirects
     * **snapchat:spotlight**: Impersonate the spotlight page; fall back to Next.js App Router flight data and JSON-LD VideoObject when `__NEXT_DATA__` is absent

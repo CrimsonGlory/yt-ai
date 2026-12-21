@@ -406,7 +406,12 @@ class SlidesLiveIE(InfoExtractor):
                 'Origin': f'https://{domain}',
             })
 
-        player_token = self._search_regex(r'data-player-token="([^"]+)"', webpage, 'player token')
+        player_token = self._search_regex((
+            r'data-player-token="([^"]+)"',
+            r'[?&]player_token=([\w.-]+)',
+            r'&quot;playerToken&quot;\s*:\s*&quot;([^&]+)&quot;',
+            r'"playerToken"\s*:\s*"([^"]+)"',
+        ), webpage, 'player token')
         player_data = self._download_webpage(
             f'https://slideslive.com/player/{video_id}', video_id,
             note='Downloading player info', query={'player_token': player_token})
