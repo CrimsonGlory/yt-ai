@@ -1,16 +1,15 @@
 from .common import InfoExtractor
-from ..utils import format_field, traverse_obj, unified_timestamp
+from ..utils import traverse_obj, unified_timestamp, url_or_none
 
 
 class LivestreamfailsIE(InfoExtractor):
-    _VALID_URL = r'https?://(?:www\.)?livestreamfails\.com/(?:clip|post)/(?P<id>[0-9]+)'
+    _VALID_URL = r'https?://(?:www\.)?livestreamfails\.com/(?:clip|post)/(?P<id>[^/?#]+)'
     _TESTS = [{
         'url': 'https://livestreamfails.com/clip/139200',
         'md5': '8a03aea1a46e94a05af6410337463102',
         'info_dict': {
             'id': '139200',
             'ext': 'mp4',
-            'display_id': 'ConcernedLitigiousSalmonPeteZaroll-O8yo9W2L8OZEKhV2',
             'title': 'Streamer jumps off a trampoline at full speed',
             'creator': 'paradeev1ch',
             'thumbnail': r're:^https?://.+',
@@ -19,20 +18,32 @@ class LivestreamfailsIE(InfoExtractor):
             'creators': list,
         },
     }, {
+        'url': 'https://livestreamfails.com/clip/wFthXlzklR8m/streamer-jumps-off-a-trampoline-at-full-speed',
+        'only_matching': True,
+    }, {
         'url': 'https://livestreamfails.com/post/139200',
         'only_matching': True,
     }]
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        api_response = self._download_json(f'https://api.livestreamfails.com/clip/{video_id}', video_id)
+        webpage = self._download_webpage(url, video_id)
+        video_obj = next((
+            ld for ld in self._yield_json_ld(webpage, video_id, fatal=False)
+            if ld.get('@type') == 'VideoObject'), {})
+        video_url = url_or_none(video_obj.get('contentUrl')) or self._og_search_video_url(webpage)
+        if not video_url:
+            self.raise_no_formats('Unable to extract clip video URL', expected=True, video_id=video_id)
+
+        thumbnail = traverse_obj(
+            video_obj, ('thumbnailUrl', ..., {url_or_none}, any),
+        ) or self._og_search_thumbnail(webpage)
 
         return {
             'id': video_id,
-            'display_id': api_response.get('sourceId'),
-            'timestamp': unified_timestamp(api_response.get('createdAt')),
-            'url': f'https://livestreamfails-video-prod.b-cdn.net/video/{api_response["videoId"]}',
-            'title': api_response.get('label'),
-            'creator': traverse_obj(api_response, ('streamer', 'label')),
-            'thumbnail': format_field(api_response, 'imageId', 'https://livestreamfails-image-prod.b-cdn.net/image/%s'),
+            'url': video_url,
+            'title': video_obj.get('name') or self._og_search_title(webpage),
+            'creator': traverse_obj(video_obj, ('creator', 'name', {str})),
+            'thumbnail': thumbnail,
+            'timestamp': unified_timestamp(video_obj.get('uploadDate')),
         }

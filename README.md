@@ -2724,6 +2724,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **listennotes**: Impersonate the browser
     * **litv**: Authenticated `get-urls` API
     * **livejournal**: Current video JSON
+    * **livestreamfails**: Extract clip MP4s from JSON-LD/Open Graph after `api.livestreamfails.com` stopped resolving
     * **loc**: Impersonate Chrome 131 for `media.loc.gov` JSON (urllib gets Cloudflare HTTP 525)
     * **locipo**: Direct `video_file_name` when the Streaks API key is gone
     * **loco**: Use ivory v2 `/streams/playback/` for tokenized HLS; raise `UserNotLive` when the streamer is offline
