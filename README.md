@@ -2728,6 +2728,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **loc**: Impersonate Chrome 131 for `media.loc.gov` JSON (urllib gets Cloudflare HTTP 525)
     * **locipo**: Direct `video_file_name` when the Streaks API key is gone
     * **loco**: Use ivory v2 `/streams/playback/` for tokenized HLS; raise `UserNotLive` when the streamer is offline
+    * **lookmovie2**: Raise an expected error when `/threat-protection/captcha` (Google reCAPTCHA) is served
     * **lovehomeporn**: Use HTTPS Nuevo config and raise login required when the player is replaced by a premium gate
     * **lrt**: Try each live HLS URL and continue when one returns HTTP 403
     * **macaulaylibrary**: GET Anubis `css-load/{challenge_id}` before `pass-challenge`; skip Anubis difficulty above 5 and download Cornell CDN video/audio plus Open Graph metadata instead

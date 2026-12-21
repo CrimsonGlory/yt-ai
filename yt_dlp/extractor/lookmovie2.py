@@ -19,6 +19,7 @@ class LookMovie2IE(InfoExtractor):
     _VALID_URL = r'https?://(?:www\.)?lookmovie2\.to/(?P<media_type>movies|shows)/(?:play|view)/(?P<id>[\w-]+)'
     _TESTS = [{
         'url': 'https://www.lookmovie2.to/movies/play/1756855-coyote-vs-acme-2026',
+        'skip': 'Google reCAPTCHA challenge from this environment',
         'md5': '96f84ed4621c0a8dbe2fb470b631a15a',
         'info_dict': {
             'id': '156087',
@@ -43,7 +44,10 @@ class LookMovie2IE(InfoExtractor):
     def _real_extract(self, url):
         media_type, slug = self._match_valid_url(url).group('media_type', 'id')
         play_url = re.sub(r'/(?:view|play)/', '/play/', url, count=1)
-        webpage = self._download_webpage(play_url, slug)
+        webpage, urlh = self._download_webpage_handle(play_url, slug)
+        if 'threat-protection/captcha' in urlh.url or 'g-recaptcha' in webpage:
+            raise ExtractorError(
+                'LookMovie2 is serving a Google reCAPTCHA challenge', expected=True)
 
         if media_type == 'shows':
             return self._extract_show(play_url, webpage, slug)
