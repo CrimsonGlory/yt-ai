@@ -41,6 +41,7 @@ class ICourse163IE(InfoExtractor):
                 'Failed to download m3u8 information',
                 'timed out',
             ],
+            'skip': 'icourse163.org connection timed out from this environment',
         },
         {
             'url': 'https://www.icourse163.org/learn/USTC-1462062166?tid=1465253471',
