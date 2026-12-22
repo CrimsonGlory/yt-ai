@@ -28,6 +28,7 @@ class XinpianchangIE(InfoExtractor):
                 'categories': ['广告片', '体育/运动', '视觉探索', '视觉艺术'],
                 'tags': ['自然', '登山', '始祖鸟', '广告', '情绪', '视觉'],
             },
+            'skip': 'app.xinpianchang.com/article HTTP 403 from this environment',
         }, {
             'url': 'https://www.xinpianchang.com/a13809870',
             'skip': 'video gone',
