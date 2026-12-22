@@ -29,6 +29,7 @@ class MyVideoGeIE(InfoExtractor):
             'dislike_count': int,
             'like_count': int,
         },
+        'skip': 'myvideo.ge Cloudflare HTTP 523 from this environment',
     }
     _MONTH_NAMES_KA = ['იანვარი', 'თებერვალი', 'მარტი', 'აპრილი', 'მაისი', 'ივნისი', 'ივლისი', 'აგვისტო', 'სექტემბერი', 'ოქტომბერი', 'ნოემბერი', 'დეკემბერი']
 
