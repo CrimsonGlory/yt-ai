@@ -230,11 +230,19 @@ class TarangPlusPlaylistIE(TarangPlusBaseIE):
         'playlist_mincount': 40,
     }, {
         'url': 'https://tarangplus.in/latest-songs/all',
+        'skip': 'latest-songs catalog is currently empty',
         'info_dict': {
             'id': 'latest-songs',
             'title': 'Latest Songs',
         },
         'playlist_mincount': 46,
+    }, {
+        'url': 'https://tarangplus.in/home-movies/all',
+        'info_dict': {
+            'id': 'home-movies',
+            'title': 'Movies',
+        },
+        'playlist_mincount': 15,
     }, {
         'url': 'https://tarangplus.in/premium-serials-episodes/all',
         'info_dict': {
