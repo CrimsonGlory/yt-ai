@@ -58,8 +58,12 @@ class BildIE(InfoExtractor):
 
         video = traverse_obj(page_context, (
             'CLIENT_STORE_INITIAL_STATE', 'pageAggregation', 'content',
-            'children', ..., 'children',
-            lambda _, v: v['type'] == 'VIDEO_ELEMENT',
+            ((
+                'children', lambda _, v: v['type'] == 'VIDEO_ELEMENT',
+            ), (
+                'children', ..., 'children',
+                lambda _, v: v['type'] == 'VIDEO_ELEMENT',
+            )),
             'props', {dict}, any, {require('video data')}))
 
         formats = []

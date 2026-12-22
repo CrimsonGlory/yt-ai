@@ -2601,6 +2601,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **bandlab**: Call `api/v1.3` over urllib with a Chrome 131 User-Agent (curl_cffi Chrome/Firefox impersonation gets HTTP 500); when the revisions API omits plays/likes/comments, read counters from the nested post and fetch the related post JSON
     * **beatport**: Next.js `track_name` / `track_length_ms` / release `image_url` fields
     * **beeg**: Sign HLS from `store.externulls.com/video/play_url/{id}` when `hls_resources` is omitted
+    * **bild**: Extract `VIDEO_ELEMENT` from `pageAggregation.content.children` on current video pages (and still from nested children)
     * **bilibili**: Bangumi seasons from `pgc/view/web/season`; impersonate video, bangumi, dynamic, and space pages; on 412 fall back to `wbi/view/detail` / `pgc/player/web/v2/playurl`; keep webpage `__playinfo__` when anonymous `wbi/playurl` returns no dash/durl; honor `fatal=False` on `wbi/playurl`; resolve opus/dynamic `bvid` when `jump_url` is missing; treat audio-album `song/of-menu` HTTP 404 as an empty playlist and still return `menu/info` title
     * **bitchute**: Impersonate CDN downloads (urllib GETs are reset) and rewrite hashed media hosts onto seed CDNs
     * **bleacherreport**: Fall back to a YouTube embed URL when Next.js Article hydration omits video
