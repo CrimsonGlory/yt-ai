@@ -36,6 +36,7 @@ class PornzogIE(InfoExtractor):
             'thumbnail': r're:https?://.*',
         },
         'add_ie': [TxxxIE.ie_key()],
+        'skip': 'pornzog.com does not resolve (NXDOMAIN)',
     }, {
         'url': 'https://pornzog.com/video/27423219/french-alt-babe-takes-double-vaginal-penetration/',
         'only_matching': True,
