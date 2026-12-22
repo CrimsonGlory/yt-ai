@@ -22,6 +22,7 @@ class N1InfoAssetIE(InfoExtractor):
         'params': {
             'skip_download': 'm3u8',
         },
+        'skip': 'united.cloud HLS HTTP 403 from this environment',
     }]
 
     def _real_extract(self, url):
