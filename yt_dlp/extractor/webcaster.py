@@ -20,6 +20,7 @@ class WebcasterIE(InfoExtractor):
             'title': 'Мастер-шоу КХЛ 2017',
             'thumbnail': r're:^https?://.*\.jpg$',
         },
+        'skip': 'bl.webcaster.pro DNS SERVFAIL from this environment',
     }, {
         # http://video.khl.ru/quotes/393859
         'url': 'http://bl.webcaster.pro/quote/start/free_c8cefd240aa593681c8d068cff59f407_hd/q393859/eb173f99dd5f558674dae55f4ba6806d/1480289104?sr%3D105%26fa%3D1%26type_id%3D18',
