@@ -313,32 +313,31 @@ class MailRuMusicSearchIE(MailRuMusicSearchBaseIE):
 
         LIMIT = 100
         offset = 0
-        empty_offsets = 0
         known_total = None
 
-        for _ in itertools.count(1):
+        for page_num in itertools.count(1):
             search = self._search(query, url, query, LIMIT, offset)
             results = try_get(search, lambda x: x['Results']['music']) or {}
-            # Successful pages include a qid; empty pages report Total=0 and
-            # must not be treated as the end of the playlist.
+            # Successful pages include a qid and a NewOffset cursor. Empty
+            # pages report Total=0 and only advance NewOffset by 1.
             if results.get('qid'):
                 known_total = int_or_none(results.get('Total')) or known_total
             music_data = search.get('MusicData')
-            if not music_data or not isinstance(music_data, list):
-                empty_offsets += 1
-                if empty_offsets >= 8:
-                    break
-                offset += LIMIT
-                continue
+            if music_data and isinstance(music_data, list):
+                for t in music_data:
+                    track = self._extract_track(t, fatal=False)
+                    if track:
+                        entries.append(track)
 
-            empty_offsets = 0
-            for t in music_data:
-                track = self._extract_track(t, fatal=False)
-                if track:
-                    entries.append(track)
+            new_offset = int_or_none(results.get('NewOffset'))
+            if new_offset is None or new_offset <= offset:
+                page_size = len(music_data) if music_data and isinstance(music_data, list) else 1
+                new_offset = offset + (page_size or 1)
+            offset = new_offset
 
-            offset += LIMIT
             if known_total is not None and offset >= known_total:
+                break
+            if page_num >= 40:
                 break
 
         return self.playlist_result(entries, query)

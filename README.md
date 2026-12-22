@@ -2733,7 +2733,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **lovehomeporn**: Use HTTPS Nuevo config and raise login required when the player is replaced by a premium gate
     * **lrt**: Try each live HLS URL and continue when one returns HTTP 403
     * **macaulaylibrary**: GET Anubis `css-load/{challenge_id}` before `pass-challenge`; skip Anubis difficulty above 5 and download Cornell CDN video/audio plus Open Graph metadata instead
-    * **mailru:music:search**: Skip empty search pages (`qid` missing / Total=0) and parse string result totals so pagination continues
+    * **mailru:music:search**: Follow search `NewOffset` through empty pages (`qid` missing / Total=0) and parse string result totals so pagination continues
     * **maoritv**: maoriplus.co.nz, live/movie URLs, and a dynamic Brightcove account
     * **manyvids**: Fall back to page JSON-LD preview MP4 when the BFF store API returns HTTP 5xx
     * **massengeschmack.tv**: Parse Orangeflix Next.js clip `downloads` (`massengeschmack.tv/play` redirects to `orangeflix.de/clip`)
