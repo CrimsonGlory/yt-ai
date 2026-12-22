@@ -43,6 +43,7 @@ class KidoodleIE(InfoExtractor):
             'genres': ['Family'],
             'subtitles': 'count:1',
         },
+        'skip': 'Albedo AVOD watch/manifest.json HTTP 500 from this environment',
     }, {
         'url': 'https://kidoodle.tv/player/Numberblocks2022/83111',
         'only_matching': True,
