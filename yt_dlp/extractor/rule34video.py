@@ -50,6 +50,7 @@ class Rule34VideoIE(InfoExtractor):
                 'upload_date': '20211222',
                 'tags': 'mincount:40',
             },
+            'skip': 'rule34video.com HTTP 503 from this environment',
         },
     ]
 
