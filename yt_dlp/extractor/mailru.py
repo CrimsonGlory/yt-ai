@@ -313,26 +313,32 @@ class MailRuMusicSearchIE(MailRuMusicSearchBaseIE):
 
         LIMIT = 100
         offset = 0
+        empty_offsets = 0
+        known_total = None
 
         for _ in itertools.count(1):
             search = self._search(query, url, query, LIMIT, offset)
-
+            results = try_get(search, lambda x: x['Results']['music']) or {}
+            # Successful pages include a qid; empty pages report Total=0 and
+            # must not be treated as the end of the playlist.
+            if results.get('qid'):
+                known_total = int_or_none(results.get('Total')) or known_total
             music_data = search.get('MusicData')
             if not music_data or not isinstance(music_data, list):
-                break
+                empty_offsets += 1
+                if empty_offsets >= 8:
+                    break
+                offset += LIMIT
+                continue
 
+            empty_offsets = 0
             for t in music_data:
                 track = self._extract_track(t, fatal=False)
                 if track:
                     entries.append(track)
 
-            total = try_get(
-                search, lambda x: x['Results']['music']['Total'], int)
-
-            if total is not None:
-                if offset > total:
-                    break
-
             offset += LIMIT
+            if known_total is not None and offset >= known_total:
+                break
 
         return self.playlist_result(entries, query)
