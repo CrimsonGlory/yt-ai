@@ -11,7 +11,7 @@ from ..utils import (
 
 
 class RottenTomatoesIE(InfoExtractor):
-    _VALID_URL = r'https?://(?:www\.)?rottentomatoes\.com/m/(?P<playlist>[^/]+)(?:/(?P<tr>trailers)(?:/(?P<id>\w+))?)?'
+    _VALID_URL = r'https?://(?:www\.)?rottentomatoes\.com/m/(?P<playlist>[^/]+)(?:/(?P<tr>videos|trailers)(?:/(?P<id>\w+))?)?'
 
     _TESTS = [{
         'url': 'http://www.rottentomatoes.com/m/toy_story_3/trailers/11028566/',
@@ -23,7 +23,7 @@ class RottenTomatoesIE(InfoExtractor):
         },
         'skip': 'No longer available',
     }, {
-        'url': 'https://www.rottentomatoes.com/m/toy_story_3/trailers/VycaVoBKhGuk',
+        'url': 'https://www.rottentomatoes.com/m/toy_story_3/videos/VycaVoBKhGuk',
         'info_dict': {
             'id': 'VycaVoBKhGuk',
             'ext': 'mp4',
@@ -33,6 +33,9 @@ class RottenTomatoesIE(InfoExtractor):
             'duration': 149.941,
         },
     }, {
+        'url': 'https://www.rottentomatoes.com/m/toy_story_3/trailers/VycaVoBKhGuk',
+        'only_matching': True,
+    }, {
         'url': 'http://www.rottentomatoes.com/m/toy_story_3',
         'skip': 'extractor broken: Unable to extract data',
         'info_dict': {
@@ -41,7 +44,14 @@ class RottenTomatoesIE(InfoExtractor):
         },
         'playlist_mincount': 4,
     }, {
+        'url': 'https://www.rottentomatoes.com/m/toy_story_3/videos',
+        'info_dict': {
+            'id': 'toy_story_3-videos',
+        },
+        'playlist_mincount': 5,
+    }, {
         'url': 'http://www.rottentomatoes.com/m/toy_story_3/trailers',
+        'skip': 'trailers path now redirects to /videos/',
         'info_dict': {
             'id': 'toy_story_3-trailers',
         },
@@ -70,15 +80,21 @@ class RottenTomatoesIE(InfoExtractor):
     def _real_extract(self, url):
         movie_id, trailers, video_id = self._match_valid_url(url).group('playlist', 'tr', 'id')
         playlist_id = join_nonempty(movie_id, trailers)
-        webpage = self._download_webpage(url, playlist_id)
-        data = self._extract_videos_json(webpage, playlist_id)
-        list_url = f'https://www.rottentomatoes.com/m/{movie_id}/trailers'
-        if not data and list_url.rstrip('/') != url.split('?', 1)[0].rstrip('/'):
-            webpage = self._download_webpage(
-                list_url, playlist_id, 'Downloading trailers page')
-            data = self._extract_videos_json(webpage, playlist_id)
+        webpage = self._download_webpage(url, playlist_id, fatal=False)
+        data = self._extract_videos_json(webpage, playlist_id) if webpage else None
         if not data:
-            if 'Maintenance in progress' in webpage:
+            for path in ('videos', 'trailers'):
+                list_url = f'https://www.rottentomatoes.com/m/{movie_id}/{path}'
+                if list_url.rstrip('/') == url.split('?', 1)[0].rstrip('/'):
+                    continue
+                alt_webpage = self._download_webpage(
+                    list_url, playlist_id, f'Downloading {path} page', fatal=False)
+                data = self._extract_videos_json(alt_webpage, playlist_id) if alt_webpage else None
+                if data:
+                    webpage = alt_webpage
+                    break
+        if not data:
+            if webpage and 'Maintenance in progress' in webpage:
                 raise ExtractorError(
                     'Rotten Tomatoes is undergoing maintenance', expected=True)
             raise ExtractorError('Unable to extract data')
