@@ -1,10 +1,5 @@
-import re
-
 from .common import InfoExtractor
-from ..utils import (
-    parse_duration,
-    unified_strdate,
-)
+from ..utils import ExtractorError
 
 
 class SapoIE(InfoExtractor):
@@ -14,7 +9,7 @@ class SapoIE(InfoExtractor):
     _TESTS = [
         {
             'url': 'http://videos.sapo.pt/UBz95kOtiWYUMTA5Ghfi',
-            'skip': 'HTTP Error 403',
+            'skip': 'videos.sapo.pt shut down (HTTP 410)',
             'md5': '79ee523f6ecb9233ac25075dee0eda83',
             'note': 'SD video',
             'info_dict': {
@@ -30,6 +25,7 @@ class SapoIE(InfoExtractor):
         },
         {
             'url': 'http://videos.sapo.pt/IyusNAZ791ZdoCY5H5IF',
+            'skip': 'videos.sapo.pt shut down (HTTP 410)',
             'md5': '90a2f283cfb49193fe06e861613a72aa',
             'note': 'HD video',
             'info_dict': {
@@ -49,6 +45,7 @@ class SapoIE(InfoExtractor):
         },
         {
             'url': 'http://v2.videos.sapo.pt/yLqjzPtbTimsn2wWBKHz',
+            'skip': 'videos.sapo.pt shut down (HTTP 410)',
             'md5': 'e5aa7cc0bdc6db9b33df1a48e49a15ac',
             'note': 'v2 video',
             'info_dict': {
@@ -69,55 +66,5 @@ class SapoIE(InfoExtractor):
     ]
 
     def _real_extract(self, url):
-        mobj = self._match_valid_url(url)
-        video_id = mobj.group('id')
-
-        item = self._download_xml(
-            f'http://rd3.videos.sapo.pt/{video_id}/rss2', video_id).find('./channel/item')
-
-        title = item.find('./title').text
-        description = item.find('./{http://videos.sapo.pt/mrss/}synopse').text
-        thumbnail = item.find('./{http://search.yahoo.com/mrss/}content').get('url')
-        duration = parse_duration(item.find('./{http://videos.sapo.pt/mrss/}time').text)
-        uploader = item.find('./{http://videos.sapo.pt/mrss/}author').text
-        upload_date = unified_strdate(item.find('./pubDate').text)
-        view_count = int(item.find('./{http://videos.sapo.pt/mrss/}views').text)
-        comment_count = int(item.find('./{http://videos.sapo.pt/mrss/}comment_count').text)
-        tags = item.find('./{http://videos.sapo.pt/mrss/}tags').text
-        categories = tags.split() if tags else []
-        age_limit = 18 if item.find('./{http://videos.sapo.pt/mrss/}m18').text == 'true' else 0
-
-        video_url = item.find('./{http://videos.sapo.pt/mrss/}videoFile').text
-        video_size = item.find('./{http://videos.sapo.pt/mrss/}videoSize').text.split('x')
-
-        formats = [{
-            'url': video_url,
-            'ext': 'mp4',
-            'format_id': 'sd',
-            'width': int(video_size[0]),
-            'height': int(video_size[1]),
-        }]
-
-        if item.find('./{http://videos.sapo.pt/mrss/}HD').text == 'true':
-            formats.append({
-                'url': re.sub(r'/mov/1$', '/mov/39', video_url),
-                'ext': 'mp4',
-                'format_id': 'hd',
-                'width': 1280,
-                'height': 720,
-            })
-
-        return {
-            'id': video_id,
-            'title': title,
-            'description': description,
-            'thumbnail': thumbnail,
-            'duration': duration,
-            'uploader': uploader,
-            'upload_date': upload_date,
-            'view_count': view_count,
-            'comment_count': comment_count,
-            'categories': categories,
-            'age_limit': age_limit,
-            'formats': formats,
-        }
+        self._match_id(url)
+        raise ExtractorError('videos.sapo.pt has shut down', expected=True)
