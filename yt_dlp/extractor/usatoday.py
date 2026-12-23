@@ -62,24 +62,35 @@ class USATodayIE(InfoExtractor):
             end_pattern=r'\1', default={}, transform_source=unescapeHTML)
         json_ld = self._search_json_ld(webpage, display_id, default={})
 
-        video_id = traverse_obj(video_data, ('id', {str_or_none})) or display_id
-        hls_url = traverse_obj(video_data, ('hlsURL', {url_or_none}))
-        if not hls_url:
+        # Gannett minifies data-c-vpd keys (id/hlsURL/title/...) to single letters
+        video_id = traverse_obj(video_data, (('id', 'h'), {str_or_none}, any)) or display_id
+        hls_url = traverse_obj(video_data, (('hlsURL', 'g'), {url_or_none}, any))
+        mp4_url = traverse_obj(video_data, (('mp4URL', 'm'), {url_or_none}, any)) or json_ld.get('url')
+        if not hls_url and not mp4_url:
             raise ExtractorError('no video on the webpage', expected=True)
 
-        formats, subtitles = self._extract_m3u8_formats_and_subtitles(
-            hls_url, video_id, 'mp4', m3u8_id='hls')
+        formats, subtitles = [], {}
+        if hls_url:
+            formats, subtitles = self._extract_m3u8_formats_and_subtitles(
+                hls_url, video_id, 'mp4', m3u8_id='hls')
+        if mp4_url:
+            formats.append({
+                'format_id': 'http-mp4',
+                'url': mp4_url,
+                'ext': 'mp4',
+            })
 
         return {
             'id': video_id,
             'formats': formats,
             'subtitles': subtitles,
-            'title': (traverse_obj(video_data, (('title', 'headline'), {str}, filter, any))
+            'title': (traverse_obj(video_data, (('title', 'headline', 'v'), {str}, filter, any))
                       or json_ld.get('title')),
-            'description': video_data.get('promoBrief') or json_ld.get('description'),
-            'thumbnail': url_or_none(video_data.get('videoStill')) or json_ld.get('thumbnail'),
-            'duration': int_or_none(video_data.get('length')) or json_ld.get('duration'),
-            'timestamp': (int_or_none(video_data.get('cd'), scale=1000)
+            'description': (traverse_obj(video_data, (('promoBrief', 'o'), {str}, filter, any))
+                            or json_ld.get('description')),
+            'thumbnail': traverse_obj(video_data, (('videoStill', 'x'), {url_or_none}, any)) or json_ld.get('thumbnail'),
+            'duration': int_or_none(traverse_obj(video_data, (('length', 'k'), any))) or json_ld.get('duration'),
+            'timestamp': (int_or_none(traverse_obj(video_data, (('cd', 'c'), any)), scale=1000)
                           or json_ld.get('timestamp')),
-            'uploader': video_data.get('byline') or video_data.get('origin'),
+            'uploader': traverse_obj(video_data, (('byline', 'b', 'origin', 'n'), {str}, filter, any)),
         }

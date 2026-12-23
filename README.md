@@ -2943,7 +2943,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **unity**: Follow YouTube embeds on current Unity Learn tutorial pages (including `learn.unity.com`)
     * **urort**: Extract S3 `data-trackurl` from current `/track/` pages
     * **urplay**: Treat a Cloudflare 403 on urplay.se as non-fatal and play HLS from `media-api.urplay.se`; fall back to the URL slug for title and `assets.ur.se` for thumbnails when JSON-LD is missing
-    * **usatoday**: Impersonate the browser (Gannett returns HTTP 402 to the default UA) and extract CDN HLS from `data-c-vpd` instead of Brightcove
+    * **usatoday**: Impersonate the browser (Gannett returns HTTP 402 to the default UA) and extract CDN HLS/MP4 from `data-c-vpd` (including minified single-letter keys) instead of Brightcove
     * **ustream**: Fetch IBM Video Streaming HLS over HTTPS UMS long-poll when `media_urls` is empty
     * **ustudio:embed**: Fetch embed `config.json` over HTTPS and read `image_url` posters
     * **vqq:video**: Fall back to the union / float_vinfo2 APIs when pinia/OG metadata is gone; impersonate progressive CDN URLs with a v.qq.com Referer; skip `*.tc.qq.com` progressive hosts that return HTTP 418 (keep smtcdns) and retry getvinfo when that leaves no formats
