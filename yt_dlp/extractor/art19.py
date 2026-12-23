@@ -81,8 +81,31 @@ class Art19IE(InfoExtractor):
             'episode': 'Episode 52',
         },
     }, {
-        # Live wishtv.com article 403s yt-dlp; Wayback snapshot still has the Art19 embed
+        # Live wishtv.com article 403s without impersonate
+        'url': 'https://www.wishtv.com/podcast-episode/larry-bucshon-announces-retirement-from-congress/',
+        'params': {'extractor_args': {'generic': {'impersonate': ['chrome']}}},
+        'info_dict': {
+            'id': '8da368bd-08d1-46d0-afaa-c134a4af7dc0',
+            'ext': 'mp3',
+            'title': 'Larry Bucshon announces retirement from congress',
+            'upload_date': '20240115',
+            'episode_number': 148,
+            'episode': 'Episode 148',
+            'thumbnail': r're:^https?://content\.production\.cdn\.art19\.com.*\.jpeg$',
+            'release_date': '20240115',
+            'timestamp': 1705328205,
+            'release_timestamp': 1705329275,
+            'series': 'All INdiana Politics',
+            'modified_date': '20240117',
+            'modified_timestamp': 1705458901,
+            'series_id': 'c4af6c27-b10f-4ff2-9f84-0f407df86ff1',
+            'episode_id': '8da368bd-08d1-46d0-afaa-c134a4af7dc0',
+            'description': 'md5:53b5239e4d14973a87125c217c255b2a',
+            'duration': 1256.18848,
+        },
+    }, {
         'url': 'https://web.archive.org/web/20240223123349/https://www.wishtv.com/podcast-episode/larry-bucshon-announces-retirement-from-congress/',
+        'skip': 'Wayback HTTP 503',
         'params': {'extractor_args': {'generic': {'impersonate': ['chrome']}}},
         'info_dict': {
             'id': '8da368bd-08d1-46d0-afaa-c134a4af7dc0',
