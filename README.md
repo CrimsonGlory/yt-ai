@@ -2819,6 +2819,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **popcorntimes**: Follow public trailer YouTube/Dailymotion embeds; raise geo-restriction for DACH-only feature films (X-Forwarded-For is ignored)
     * **popcorntv**: Match `/streaming/` and `/guarda/` URLs, fetch via `www` to avoid the apex's expired TLS cert, and follow YouTube trailer embeds
     * **pornbox**: Extract public trailer streams when the full scene requires login
+    * **pornhat**: Read JSON-LD `creator.name` as uploader and `actor.name` as cast
     * **pornotube**: Use the site `/deliver` HLS endpoint instead of the dead AEBN clips API
     * **pornovoisines**: Extract Revma pack MP4s and JSON-LD trailers instead of the dead settings API
     * **porntube**: Impersonate the browser with a Chrome 120 User-Agent on `/video/` pages (Cloudflare 403s urllib and modern-Chrome impersonation)

@@ -116,7 +116,8 @@ class PornHatIE(InfoExtractor):
                 or self._og_search_thumbnail(webpage, default=None)),
             'duration': json_ld.get('duration') or int_or_none(self._search_regex(
                 r'\$duration_video\s*=\s*(\d+)', webpage, 'duration', default=None)),
-            'cast': traverse_obj(schema, ('actor', ..., {str})) or None,
+            'uploader': traverse_obj(schema, ('creator', 'name', {str})) or json_ld.get('uploader'),
+            'cast': traverse_obj(schema, ('actor', ..., 'name', {str})) or None,
             'tags': traverse_obj(schema, ('keywords', ..., {str})) or None,
             'formats': formats,
             'subtitles': subtitles or None,
