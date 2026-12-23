@@ -12,6 +12,7 @@ class S4CIE(InfoExtractor):
     _TESTS = [
         {
             'url': 'https://www.s4c.cymru/clic/programme/850147113',
+            'skip': 'video gone',
             # HLS --test only fetches the CMAF init fragment (~743B), below the default 10KB check
             'file_minsize': None,
             'info_dict': {
