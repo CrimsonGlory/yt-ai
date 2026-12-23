@@ -439,6 +439,7 @@ class GoDiscoveryIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:go\.)?discovery\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://go.discovery.com/video/in-the-eye-of-the-storm-discovery-atve-us/trapped-in-a-twister',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '5352642',
             'ext': 'mp4',
@@ -487,6 +488,7 @@ class TravelChannelIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:(?:www|watch)\.)?travelchannel\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://www.travelchannel.com/video/paranormal-caught-on-camera-travel-channel/uninvited-ghoul-and-more',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'md5': '2278ba09d3a298749b0cc81a20d5943d',
         'info_dict': {
             'id': '2147248',
@@ -604,6 +606,7 @@ class HGTVUsaIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:watch\.)?hgtv\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://watch.hgtv.com/video/flip-or-flop-the-final-flip-hgtv-atve-us/flip-or-flop-the-final-flip',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '5025585',
             'display_id': 'flip-or-flop-the-final-flip-hgtv-atve-us/flip-or-flop-the-final-flip',
@@ -647,6 +650,7 @@ class FoodNetworkIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:watch\.)?foodnetwork\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://watch.foodnetwork.com/video/duff-takes-the-cake-food-network/baked-sealed-and-delivered',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '2151062',
             'display_id': 'duff-takes-the-cake-food-network/baked-sealed-and-delivered',
@@ -715,6 +719,7 @@ class DestinationAmericaIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:www\.)?destinationamerica\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://www.destinationamerica.com/video/bbq-pit-wars-destination-america/georgia-big-pig-jig',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '2346991',
             'display_id': 'bbq-pit-wars-destination-america/georgia-big-pig-jig',
@@ -783,6 +788,7 @@ class InvestigationDiscoveryIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:www\.)?investigationdiscovery\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://www.investigationdiscovery.com/video/deadly-influence-the-social-media-murders-investigation-discovery-atve-us/rip-bianca',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '5341132',
             'display_id': 'deadly-influence-the-social-media-murders-investigation-discovery-atve-us/rip-bianca',
@@ -878,6 +884,7 @@ class ScienceChannelIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:www\.)?sciencechannel\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://www.sciencechannel.com/video/spaces-deepest-secrets-science-atve-us/mystery-of-the-dead-planets',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '2347335',
             'display_id': 'spaces-deepest-secrets-science-atve-us/mystery-of-the-dead-planets',
@@ -925,6 +932,7 @@ class DiscoveryLifeIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:www\.)?discoverylife\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://www.discoverylife.com/video/er-files-discovery-life-atve-us/sweet-charity',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '2347614',
             'display_id': 'er-files-discovery-life-atve-us/sweet-charity',
@@ -1036,6 +1044,7 @@ class TLCIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:go\.)?tlc\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://go.tlc.com/video/baylen-out-loud-censored-tlc-atve-us/airport-is-a-tic-disaster',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'md5': 'd0b912897b35ffd1c95e5ca57febeb3a',
         'info_dict': {
             'id': '5435621',
