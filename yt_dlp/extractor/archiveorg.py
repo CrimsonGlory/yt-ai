@@ -451,6 +451,7 @@ class YoutubeWebArchiveIE(InfoExtractor):
         }, {
             # FLV video. Video file URL does not provide itag information
             'url': 'https://web.archive.org/web/20081211103536/http://www.youtube.com/watch?v=jNQXAC9IVRw',
+            'skip': 'Wayback capture webpage HTTP 503 (impersonate) / 429 (urllib) from this environment',
             'info_dict': {
                 'id': 'jNQXAC9IVRw',
                 'ext': 'flv',
