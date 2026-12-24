@@ -335,6 +335,18 @@ class FranceTVSiteIE(FranceTVBaseInfoExtractor):
         'skip': 'geo-restricted',
     }, {
         # Journaux télévisés are available worldwide
+        'url': 'https://www.france.tv/france-2/journal-20h00/9165547-edition-du-mercredi-23-decembre-2026.html',
+        'info_dict': {
+            'id': '1e0511e7-b9c6-4222-acee-ce9f89b48453',
+            'ext': 'mp4',
+            'title': 'Journal 20h00 - Édition du mercredi 23 décembre 2026',
+            'duration': 3520,
+            'thumbnail': r're:https?://.+/.+\.jpg',
+            'timestamp': 1798052272,
+            'upload_date': '20261223',
+        },
+    }, {
+        # Page is still published, but the player API returns 422 code 2007 (live ended)
         'url': 'https://www.france.tv/france-2/journal-20h00/9043468-edition-du-lundi-23-novembre-2026.html',
         'info_dict': {
             'id': '49eeb731-299b-4813-a3db-db32aaeedd70',
@@ -345,6 +357,7 @@ class FranceTVSiteIE(FranceTVBaseInfoExtractor):
             'timestamp': 1795460270,
             'upload_date': '20261123',
         },
+        'skip': 'replay expired (live ended)',
     }, {
         # Page is still published, but the player API returns 422 code 2007 (live ended)
         'url': 'https://www.france.tv/france-2/journal-20h00/8939235-edition-du-samedi-24-octobre-2026.html',
