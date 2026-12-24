@@ -980,6 +980,7 @@ class AnimalPlanetIE(DiscoveryPlusBaseIE):
     _VALID_URL = r'https?://(?:www\.)?animalplanet\.com/video' + DPlayBaseIE._PATH_REGEX
     _TESTS = [{
         'url': 'https://www.animalplanet.com/video/puppy-bowl-presents-20-years-of-puppies-discovery-atve-us/puppy-bowl-presents-20-years',
+        'skip': 'playback CDN dplus-northamerica-cloudfront-gcs.prod-vod.h264.io does not resolve from this environment',
         'info_dict': {
             'id': '5266753',
             'display_id': 'puppy-bowl-presents-20-years-of-puppies-discovery-atve-us/puppy-bowl-presents-20-years',
