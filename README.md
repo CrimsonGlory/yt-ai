@@ -2816,6 +2816,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **polsatgo**: Use the Polsat Box Go `pbg` portal after Polsat Go shutdown; raise login when playback is denied
     * **polskieradio**: Fetch article JSON from `api-gateway.polskieradio.pl` when the Next.js page is an empty shell or errors
     * **polskieradio:category**: Match two-part `<title>` values on current legacy category pages
+    * **polskieradio:podcast:list**: Fetch podcast metadata from `api-gateway.polskieradio.pl` `Podcast/Get` and episodes from the RSS `podcastUrl` after `apipodcasts.polskieradio.pl` started returning HTTP 500
     * **popcorntimes**: Follow public trailer YouTube/Dailymotion embeds; raise geo-restriction for DACH-only feature films (X-Forwarded-For is ignored)
     * **popcorntv**: Match `/streaming/` and `/guarda/` URLs, fetch via `www` to avoid the apex's expired TLS cert, and follow YouTube trailer embeds
     * **pornbox**: Extract public trailer streams when the full scene requires login

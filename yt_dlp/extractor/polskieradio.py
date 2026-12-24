@@ -1,17 +1,16 @@
 import itertools
 import json
-import math
 import re
 import urllib.parse
 
 from .common import InfoExtractor
 from ..utils import (
     ExtractorError,
-    InAdvancePagedList,
     determine_ext,
     extract_attributes,
     int_or_none,
     js_to_json,
+    parse_duration,
     parse_iso8601,
     strip_or_none,
     traverse_obj,
@@ -538,6 +537,9 @@ class PolskieRadioPlayerIE(InfoExtractor):
 
 class PolskieRadioPodcastBaseIE(InfoExtractor):
     _API_BASE = 'https://apipodcasts.polskieradio.pl/api'
+    _GATEWAY_API = 'https://api-gateway.polskieradio.pl/v4'
+    _GATEWAY_API_KEY = '9bf6c5a2-a7d0-4980-9ed7-a3f7291f2a81'
+    _ITUNES_NS = {'itunes': 'http://www.itunes.com/dtds/podcast-1.0.dtd'}
 
     def _parse_episode(self, data):
         return {
@@ -567,27 +569,47 @@ class PolskieRadioPodcastListIE(PolskieRadioPodcastBaseIE):
             'description': 'md5:7a2a2461a7b8b1cb9e4e5cb691ed7530',
             'uploader': 'Renata Grochal',
         },
-        'playlist_mincount': 714,
+        'playlist_mincount': 10,
     }]
-    _PAGE_SIZE = 10
-
-    def _call_api(self, podcast_id, page):
-        return self._download_json(
-            f'{self._API_BASE}/Podcasts/{podcast_id}/?pageSize={self._PAGE_SIZE}&page={page}',
-            podcast_id, f'Downloading page {page}')
 
     def _real_extract(self, url):
         podcast_id = self._match_id(url)
-        data = self._call_api(podcast_id, 1)
+        data = self._download_json(
+            f'{self._GATEWAY_API}/Podcast/Get', podcast_id,
+            'Downloading podcast JSON', query={'id': podcast_id},
+            headers={'x-api-key': self._GATEWAY_API_KEY})['data']
 
-        def get_page(page_num):
-            page_data = self._call_api(podcast_id, page_num + 1) if page_num else data
-            yield from (self._parse_episode(ep) for ep in page_data['items'])
+        rss = self._download_xml(data['podcastUrl'], podcast_id, 'Downloading podcast RSS')
+        entries = []
+        for item in rss.findall('./channel/item'):
+            enclosure = item.find('enclosure')
+            media_url = url_or_none(None if enclosure is None else enclosure.get('url'))
+            if not media_url:
+                continue
+            guid = (item.findtext('guid') or '').strip()
+            episode_id = self._search_regex(
+                r'([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})',
+                guid or media_url, 'episode id', default=None) or guid
+            duration_raw = item.findtext('itunes:duration', namespaces=self._ITUNES_NS)
+            image = item.find('itunes:image', self._ITUNES_NS)
+            entries.append({
+                'id': episode_id,
+                'title': item.findtext('title'),
+                'url': media_url,
+                'filesize': int_or_none(None if enclosure is None else enclosure.get('length')),
+                'description': item.findtext('description'),
+                'duration': int_or_none(duration_raw) or parse_duration(duration_raw),
+                'timestamp': unified_timestamp(item.findtext('pubDate')),
+                'thumbnail': (
+                    url_or_none(None if image is None else image.get('href'))
+                    or url_or_none(data.get('imageUrl'))),
+                'series': data.get('title'),
+                'episode': item.findtext('title'),
+            })
 
         return {
             '_type': 'playlist',
-            'entries': InAdvancePagedList(
-                get_page, math.ceil(data['itemCount'] / self._PAGE_SIZE), self._PAGE_SIZE),
+            'entries': entries,
             'id': str(data['id']),
             'title': data.get('title'),
             'description': data.get('description'),
