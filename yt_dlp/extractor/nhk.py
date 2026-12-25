@@ -564,6 +564,7 @@ class NhkRadiruIE(InfoExtractor):
     }, {
         # playlist, currently lists public catch-up episodes
         'url': 'https://www.nhk.or.jp/radio/ondemand/detail.html?p=LG96ZW5KZ4_01',
+        'skip': 'no current on-demand episodes',
         'info_dict': {
             'id': 'LG96ZW5KZ4_01',
             'title': 'クラシックの庭',
@@ -573,6 +574,20 @@ class NhkRadiruIE(InfoExtractor):
             'uploader': 'NHK FM',
             'channel': 'NHK FM',
             'series': 'クラシックの庭',
+        },
+        'playlist_mincount': 1,
+    }, {
+        # playlist, daily radio calisthenics with public catch-up
+        'url': 'https://www.nhk.or.jp/radio/ondemand/detail.html?p=N9N4P87RLP_01',
+        'info_dict': {
+            'id': 'N9N4P87RLP_01',
+            'title': 'ラジオ体操',
+            'description': 'md5:82681a1df6096ba5bd7a4baca8e7676e',
+            'thumbnail': r're:https://(?:img|www)\.nhk\.jp/.+N9N4P87RLP-eyecatch_.+\.jpg',
+            'series_id': 'N9N4P87RLP_01',
+            'uploader': 'NHK R1',
+            'channel': 'NHK R1',
+            'series': 'ラジオ体操',
         },
         'playlist_mincount': 1,
     }, {
