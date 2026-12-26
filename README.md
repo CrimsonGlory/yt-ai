@@ -2871,6 +2871,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **sbs**: Fall back to the public FOS `mpx/video/stream` HLS API when `video_smil` is gone
     * **sbs.co.kr**: Use the current `apis.sbs.co.kr/play-api` host instead of the dead `api.play.sbs.co.kr` endpoint
     * **screencastomatic**: Extract ScreenPal `player/stream` MP4s after the Screencast-O-Matic rebrand
+    * **screenrec**: Fall back to HTTP for `service.webvideocore.net` clip XML and HLS when the `*.webvideocore.net` TLS certificate is expired
     * **scrolller**: Use the current `api.scrolller.com/admin` GraphQL `getPost` query
     * **sexu**: Use `/api/video-info` (HLS + MP4) and JSON-LD instead of the old JWPlayer setup
     * **showroom**: Use the public room API instead of Nuxt + login cookie

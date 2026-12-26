@@ -53,8 +53,10 @@ class ScreenRecIE(InfoExtractor):
                 r'var\s+params\s*=', webpage, 'player params',
                 video_id, transform_source=js_to_json)['live_id']
 
+        # *.webvideocore.net currently presents an expired Sectigo cert
+        # (notAfter 2026-12-25); the same XML and HLS are served over HTTP.
         info_xml = self._download_xml(
-            'https://service.webvideocore.net/', video_id, query={
+            'http://service.webvideocore.net/', video_id, query={
                 'l': 'info',
                 'a': 'xmlClipPath',
                 'page_url': url,
@@ -66,6 +68,8 @@ class ScreenRecIE(InfoExtractor):
             })
 
         m3u8_url = traverse_obj(info_xml, ('info/url/text()', ..., any, {require('m3u8 URL')}))
+        if m3u8_url.startswith('https://') and '.webvideocore.net/' in m3u8_url:
+            m3u8_url = 'http://' + m3u8_url[8:]
         metadata = traverse_obj(info_xml, ('info/meta', ..., any))
 
         return {
