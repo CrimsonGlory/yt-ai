@@ -214,8 +214,17 @@ class GenericIE(InfoExtractor):
     }, {
         # XSPF playlist (ccMixter public query feed)
         'url': 'https://ccmixter.org/api/query?f=xspf',
+        'skip': 'ccmixter.org TCP connection timed out',
         'info_dict': {
             'id': 'query?f=xspf',
+        },
+        'playlist_mincount': 5,
+        'params': {'skip_download': True},
+    }, {
+        # XSPF playlist (Internet Archive public radio playlist)
+        'url': 'https://archive.org/download/alternative-radio/alternative-radio.xspf',
+        'info_dict': {
+            'id': 'alternative-radio',
         },
         'playlist_mincount': 5,
         'params': {'skip_download': True},
