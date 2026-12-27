@@ -1,5 +1,6 @@
 from .youtube import YoutubeIE
 from .zdf import ZDFBaseIE
+from ..networking.exceptions import SSLError
 from ..utils import (
     ExtractorError,
     int_or_none,
@@ -14,6 +15,7 @@ class PhoenixIE(ZDFBaseIE):
     _VALID_URL = r'https?://(?:www\.)?phoenix\.de/(?:[^/?#]+/)*[^/?#&]*-a-(?P<id>\d+)\.html'
     _TESTS = [{
         'url': 'https://www.phoenix.de/sendungen/gespraeche/phoenix-tagesgespraech/mit-adis-ahmetovic-aussen-a-5237097.html',
+        'skip': 'phoenix.de is parked at united-domains; HTTPS fails with TLS unrecognized_name',
         'info_dict': {
             'id': '261002_phx_tg_ahmetovic_logo',
             'ext': 'mp4',
@@ -77,9 +79,16 @@ class PhoenixIE(ZDFBaseIE):
     def _real_extract(self, url):
         article_id = self._match_id(url)
 
-        article = self._download_json(
-            f'https://www.phoenix.de/response/id/{article_id}', article_id,
-            'Downloading article JSON')
+        try:
+            article = self._download_json(
+                f'https://www.phoenix.de/response/id/{article_id}', article_id,
+                'Downloading article JSON')
+        except ExtractorError as e:
+            if isinstance(e.cause, SSLError) or 'unrecognized name' in str(e).lower():
+                raise ExtractorError(
+                    'phoenix.de is parked at united-domains and no longer serves video',
+                    expected=True)
+            raise
 
         video = None
         for item in article.get('absaetze') or []:

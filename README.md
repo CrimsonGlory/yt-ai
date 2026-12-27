@@ -2805,7 +2805,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **performgroup**: Use the DAZN feeds VOD API instead of the dead Perform Feeds ep3 host; treat remaining CloudFront progressive MP4s as gone when they 403
     * **periscope**: Keep `periscope.tv` / `pscp.tv` extraction via the public `accessVideoPublic` API; rewrite regional `video.periscope.tv` Fastly replay hosts to `prod-fastly-a.video.pscp.tv` (the old hosts return HTTP 400)
     * **photobucket**: Extract sharing-link videos via GraphQL instead of the old `Pb.Data.Shared` page JSON
-    * **phoenix.de**: Read `video-smubl` absätze (skip empty blocks) and play PTMD via `beitrags_details.php` `content` ids
+    * **phoenix.de**: Raise an expected error when phoenix.de is parked at united-domains (HTTPS TLS unrecognized_name); keep PTMD via `beitrags_details.php` `content` ids
     * **pinkbike**: Impersonate the browser and extract current Video.js sources
     * **pinterest**: Impersonate the resource API to avoid HTTP 429
     * **playtvak**: Call the public `servix.idnes.cz` player API and match current iDNES.tv URLs
