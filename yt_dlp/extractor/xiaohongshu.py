@@ -14,7 +14,26 @@ class XiaoHongShuIE(InfoExtractor):
     IE_DESC = '小红书'
     _TESTS = [
         {
+            'url': 'https://www.xiaohongshu.com/explore/68e880c0000000000301a257?xsec_token=AB5yMNNKrLn5kLE3kSv1c2A5Zww9eIgbZtAPM_e5SRA2g=&xsec_source=pc_feed',
+            'md5': '1422690be791763383cfc7c94fbfd060',
+            'params': {
+                # Origin (`direct`) availability flaps and changes the --test hash
+                'format': 'best[format_id!=direct]',
+            },
+            'info_dict': {
+                'id': '68e880c0000000000301a257',
+                'ext': 'mp4',
+                'uploader_id': '5c0e70b4f7e8b9080dd404d9',
+                'description': 'md5:a4a58aa205ea5f74e2dd369914d340bd',
+                'title': '秋日烟火气大餐鲜虾豆腐煲：好吃低卡又简单',
+                'tags': ['做菜我是认真的', '中式养胃计划', '懒人食谱', '减脂减肥吃这些', '低卡低脂', '一人食吃什么', '家常菜', '超级下饭的家常菜', '热气腾腾的三餐', '蔡成的菜'],
+                'duration': 97.451,
+                'thumbnail': r're:https?://(?:sns-webpic-qc\.xhscdn\.com/\d+/[\da-f]+/[^/]+|sns-web-[^./]+\.rednotecdn\.com/.+)',
+            },
+        },
+        {
             'url': 'https://www.xiaohongshu.com/explore/6ab88861000000001801514e?xsec_token=ABDkte3IkodvO27CdPu5gtHV_0WUSGdZybgRKYeqJpIHc=',
+            'skip': 'video gone',
             'md5': '993a6c422dd804541649ab765a3b9cfc',
             'params': {
                 # Origin (`direct`) availability flaps and changes the --test hash
