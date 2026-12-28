@@ -24,6 +24,7 @@ class ToonGogglesIE(InfoExtractor):
     _API_BASE = 'https://api.toongoggles.com'
     _TESTS = [{
         'url': 'https://www.toongoggles.com/shows/mya-go/season/1/episode/6',
+        'skip': 'geo-restricted: otteravision.com CloudFront blocks this country (X-Forwarded-For is ignored)',
         'md5': '7917f857bb6ea47a3b3519af105fb85e',
         'info_dict': {
             'id': '274578',
