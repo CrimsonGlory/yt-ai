@@ -128,6 +128,7 @@ class ExtremeMusicIE(ExtremeMusicBaseIE):
     _VALID_URL = r'https?://(?:www\.)?extrememusic\.com/tracks/(?P<id>\d+)/?(?:[?#]|$)'
     _TESTS = [{
         'url': 'https://www.extrememusic.com/tracks/111618',
+        'skip': 'snapi.extrememusic.com HTTP 503 from this environment',
         'md5': 'a7f888591be8f147f96e73569bc64272',
         'info_dict': {
             'id': '111618',
@@ -176,6 +177,7 @@ class ExtremeMusicAlbumIE(ExtremeMusicBaseIE):
     _VALID_URL = r'https?://(?:www\.)?extrememusic\.com/albums/(?P<id>\d+)/?(?:[?#]|$)'
     _TESTS = [{
         'url': 'https://www.extrememusic.com/albums/6778',
+        'skip': 'snapi.extrememusic.com HTTP 503 from this environment',
         'info_dict': {
             'id': '6778',
             'title': 'Ethereal Voices',
@@ -209,6 +211,7 @@ class ExtremeMusicPlaylistIE(ExtremeMusicBaseIE):
     _VALID_URL = r'https?://(?:www\.)?extrememusic\.com/playlists/(?P<id>[\w-]+)/?(?:[?#]|$)'
     _TESTS = [{
         'url': 'https://www.extrememusic.com/playlists/8Appff68pKK820pAfAffKApApIrEYdS_AAffKAfUpUKU5KK8UUAUpKU4Kv7s74S',
+        'skip': 'snapi.extrememusic.com HTTP 503 from this environment',
         'info_dict': {
             'id': '8Appff68pKK820pAfAffKApApIrEYdS_AAffKAfUpUKU5KK8UUAUpKU4Kv7s74S',
             'title': 'TRAILER CANDY',
