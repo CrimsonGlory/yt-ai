@@ -488,7 +488,7 @@ class WeTvEpisodeIE(WeTvBaseIE):
             'id': 'p0039b9nvik',
             'ext': 'mp4',
             'title': 'EP1: You Are My Glory',
-            'description': 'md5:831363a4c3b4d7615e1f3854be3a123b',
+            'description': 'md5:54953e4130fc4a753d2f4765c3ac3e01',
             'duration': 2454,
             'thumbnail': r're:^https?://[^?#]+u37kgfnfzs73kiu',
             'series': 'You Are My Glory',
@@ -524,7 +524,7 @@ class WeTvSeriesIE(WeTvBaseIE):
         'info_dict': {
             'id': 'air11ooo2rdsdi3',
             'title': 'Cute Programmer',
-            'description': 'md5:e87beab3bf9f392d6b9e541a63286343',
+            'description': 'md5:30e743a891dc116e964170d1fb1d49d2',
         },
         'playlist_count': 30,
     }, {
@@ -532,7 +532,7 @@ class WeTvSeriesIE(WeTvBaseIE):
         'info_dict': {
             'id': 'u37kgfnfzs73kiu',
             'title': 'You Are My Glory',
-            'description': 'md5:831363a4c3b4d7615e1f3854be3a123b',
+            'description': 'md5:54953e4130fc4a753d2f4765c3ac3e01',
         },
         'playlist_count': 32,
     }]
