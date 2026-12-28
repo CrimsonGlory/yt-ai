@@ -22,7 +22,28 @@ class SpinitronIE(InfoExtractor):
     IE_DESC = 'Spinitron'
     _VALID_URL = r'https?://(?:www\.)?spinitron\.com/(?P<station>[^/?#]+)/pl/(?P<id>\d+)'
     _TESTS = [{
+        'url': 'https://spinitron.com/KPOV/pl/23563766/Calling-All-Cowboys',
+        'info_dict': {
+            'id': '23563766',
+            'ext': 'mp4',
+            'title': 'Calling All Cowboys Sun Dec 27 with Chuckaroo The Buckaroo on 88.9FM KPOV Bend',
+            'description': 'md5:e41316b6bf2a1e2c7f81fc94c137429e',
+            'thumbnail': 'https://spinitron.com/images/Show/01/18/11860-img_show.225x225.jpg?v=1675713243',
+            'timestamp': 1798408800,
+            'upload_date': '20261227',
+            'series': 'Calling All Cowboys',
+            'series_id': '11860',
+            'uploader': '88.9FM KPOV Bend',
+            'uploader_id': 'KPOV',
+            'channel': '88.9FM KPOV Bend',
+            'channel_id': 'KPOV',
+            'channel_url': 'https://spinitron.com/KPOV/',
+            'creators': ['Chuckaroo The Buckaroo'],
+            'genres': ['Music'],
+        },
+    }, {
         'url': 'https://spinitron.com/KPOV/pl/23493483/Calling-All-Cowboys',
+        'skip': 'audio expired',
         'info_dict': {
             'id': '23493483',
             'ext': 'mp4',
