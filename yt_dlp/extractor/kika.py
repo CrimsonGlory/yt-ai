@@ -161,6 +161,7 @@ class KikaPlaylistIE(InfoExtractor):
 
     _TESTS = [{
         'url': 'https://www.kika.de/logo/logo-die-welt-und-ich-562',
+        'skip': 'kika.de HTTP 503 (Varnish) from this environment',
         'info_dict': {
             'id': 'logo-die-welt-und-ich-562',
             'title': 'logo!',
