@@ -404,6 +404,7 @@ class GenericIE(InfoExtractor):
         # KVS Player v7.3.3
         # kt_player.js?v=5.1.1
         'url': 'https://bogmedia.org/videos/21217/40-nochey-2016/',
+        'skip': 'bogmedia.org TCP connection timed out',
         'md5': '94166bdb26b4cb1fb9214319a629fc51',
         'info_dict': {
             'id': '21217',
@@ -413,6 +414,19 @@ class GenericIE(InfoExtractor):
             'display_id': '40-nochey-2016',
             'thumbnail': r're:https?://bogmedia\.org/contents/videos_screenshots/.+\.jpg',
         },
+    }, {
+        # KVS Player v7.13.10
+        # kt_player.js?v=7.13.10
+        'url': 'https://youix.com/video/poyushchie-trusy-intim-ne-predlagat/',
+        'md5': '8416c504ff0799ecdb65ff320055e6b0',
+        'info_dict': {
+            'id': '2982',
+            'ext': 'mp4',
+            'title': 'Клип: Пающие Трусы - Интим не предлагать скачать, смотреть онлайн | Youix.com',
+            'display_id': 'poyushchie-trusy-intim-ne-predlagat',
+            'thumbnail': r're:https?://youix\.com/contents/videos_screenshots/.+\.jpg',
+        },
+        'expected_warnings': ['Untested major version'],
     }, {
         # KVS Player v7.7.11
         # kt_player.js?v=5.5.1
