@@ -24,7 +24,7 @@ class Funker530IE(InfoExtractor):
     _THUMB_BASE = 'https://images.funker530.com/images/media/'
     _TESTS = [{
         'url': 'https://funker530.com/video/azov-patrol-caught-in-open-under-automatic-grenade-launcher-fire/',
-        'md5': '085f50fea27523a388bbc22e123e09c8',
+        'md5': 'd472f8c9c6ae02a12fa047fd0df9799c',
         'info_dict': {
             'id': 'eeb9c731-fa9e-4c38-9200-46a243d282ac',
             'ext': 'mp4',
@@ -37,6 +37,7 @@ class Funker530IE(InfoExtractor):
             'view_count': int,
             'like_count': int,
             'comment_count': int,
+            'duration': 28,
             'age_limit': 0,
         },
     }, {
