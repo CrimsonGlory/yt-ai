@@ -24,6 +24,7 @@ class VrSquareIE(InfoExtractor):
     _VALID_URL = r'https?://livr\.jp/contents/(?P<id>[\w-]+)'
     _TESTS = [{
         'url': 'https://livr.jp/contents/P262452119',
+        'skip': 'livr.jp scheduled maintenance until 2027-01-04',
         'md5': '7ff6143127a66a2354d4b36738e7d3fb',
         'info_dict': {
             'id': 'P262452119',
@@ -134,6 +135,7 @@ class VrSquareChannelIE(VrSquarePlaylistBaseIE):
     _VALID_URL = r'https?://livr\.jp/channel/(?P<id>\w+)'
     _TESTS = [{
         'url': 'https://livr.jp/channel/H372648599',
+        'skip': 'livr.jp scheduled maintenance until 2027-01-04',
         'info_dict': {
             'id': 'H372648599',
             'title': 'AKB48＋チャンネル',
@@ -156,6 +158,7 @@ class VrSquareSearchIE(VrSquarePlaylistBaseIE):
     _VALID_URL = r'https?://livr\.jp/web-search/?\?(?:[^#]+&)?w=[^#]+'
     _TESTS = [{
         'url': 'https://livr.jp/web-search?w=%23%E5%B0%8F%E6%A0%97%E6%9C%89%E4%BB%A5',
+        'skip': 'livr.jp scheduled maintenance until 2027-01-04',
         'info_dict': {
             'id': '#小栗有以',
         },
