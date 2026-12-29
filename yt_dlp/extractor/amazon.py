@@ -55,11 +55,21 @@ class AmazonStoreIE(InfoExtractor):
         'expected_warnings': ['Unable to extract data'],
     }, {
         'url': 'https://www.amazon.es/Samsung-Smartphone-s-AMOLED-Quad-c%C3%A1mara-espa%C3%B1ola/dp/B08WX337PQ',
+        'skip': 'video gone',
         'info_dict': {
             'id': 'B08WX337PQ',
             'title': str,
         },
         'playlist_mincount': 1,
+        'expected_warnings': ['Unable to extract data'],
+    }, {
+        'url': 'https://www.amazon.es/dp/B0DWFYQPJN',
+        'info_dict': {
+            'id': 'B0DWFYQPJN',
+            'title': str,
+        },
+        'playlist_mincount': 1,
+        'params': {'skip_download': 'm3u8'},
         'expected_warnings': ['Unable to extract data'],
     }]
 
