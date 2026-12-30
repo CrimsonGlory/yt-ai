@@ -119,13 +119,13 @@ class GlobalPlayerAudioIE(GlobalPlayerBaseIE):
         },
     }, {
         # radio catchup
-        'url': 'https://www.globalplayer.com/catchup/lbc/uk/46vyD7z/',
+        'url': 'https://www.globalplayer.com/catchup/lbc/uk/b8FPjMN/',
         'playlist_mincount': 2,
         'info_dict': {
-            'id': '46vyD7z',
-            'thumbnail': 'md5:664ad62a8fb920a2b8e264ed780eee3d',
-            'description': 'md5:53b6fa5ef71a3cff6628551bcc416384',
-            'title': 'Nick Ferrari',
+            'id': 'b8FPjMN',
+            'thumbnail': 'md5:da756dec64daeae8ab69d96c14049f91',
+            'description': 'md5:b194123fadf7269f56f0dff0c013de96',
+            'title': 'Ian Payne',
         },
     }]
 
