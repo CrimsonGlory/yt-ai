@@ -185,15 +185,26 @@ class MindsIE(MindsBaseIE):
 
 
 class MindsFeedBaseIE(MindsBaseIE):
-    _PAGE_SIZE = 150
+    _PAGE_SIZE = 24
+
+    def _fetch_feed_page(self, feed_id, query, page):
+        data = None
+        for attempt in range(3):
+            data = self._call_api(
+                f'v2/feeds/container/{feed_id}/videos',
+                feed_id, f'page {page}', query)
+            entities = data.get('entities') if isinstance(data, dict) else None
+            if entities or (isinstance(data, dict) and data.get('status') == 'success'):
+                return data
+            if attempt < 2:
+                self._sleep(2 * (attempt + 1), feed_id)
+        return data if isinstance(data, dict) else {}
 
     def _entries(self, feed_id):
         query = {'limit': self._PAGE_SIZE, 'sync': 1}
         i = 1
         while True:
-            data = self._call_api(
-                f'v2/feeds/container/{feed_id}/videos',
-                feed_id, f'page {i}', query)
+            data = self._fetch_feed_page(feed_id, query, i)
             entities = data.get('entities') or []
             for entity in entities:
                 guid = entity.get('guid')
@@ -202,7 +213,7 @@ class MindsFeedBaseIE(MindsBaseIE):
                 yield self.url_result(
                     'https://www.minds.com/newsfeed/' + guid,
                     MindsIE.ie_key(), guid)
-            query['from_timestamp'] = data['load-next']
+            query['from_timestamp'] = data.get('load-next')
             if not (query['from_timestamp'] and len(entities) == self._PAGE_SIZE):
                 break
             i += 1

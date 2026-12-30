@@ -2749,7 +2749,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **metacritic**: JW Platform on movie/game/tv pages
     * **microsoft:build**: Read on-demand Medius URLs from `build.microsoft.com/api/session/all` (`api-v2.build.microsoft.com` returns 403)
     * **microsoft:medius**: Extract HLS from JSON `StreamUrl` / `master.m3u8` when Smooth Streaming is gone
-    * **minds**: v2 entities API
+    * **minds**: v2 entities API; channel/group video feeds use smaller pages, retry transient circuit-breaker errors, and treat a missing `load-next` cursor as end of list
     * **mirrorcouk**: JSON-LD VideoObject / Primis HLS; fetch article pages with a Googlebot UA to pass AWS WAF
     * **mit**: YouTube embeds on current OCW course URLs
     * **mocha**: Current mocha.com.vn API; skip a 404 keeng.vn m3u8 quality instead of aborting the extract
