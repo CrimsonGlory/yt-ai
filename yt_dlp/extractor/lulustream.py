@@ -19,6 +19,7 @@ class LuluStreamIE(InfoExtractor):
     _TESTS = [
         {
             'url': 'https://lulustream.com/d/yzip3nvuot20',
+            'skip': 'Cloudflare HTTP 521 (origin down)',
             'md5': '4bf278e31cd8acf79dcf75aaa2c1a76b',
             'info_dict': {
                 'id': 'yzip3nvuot20',
