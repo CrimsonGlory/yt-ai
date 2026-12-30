@@ -22,7 +22,7 @@ class StreamableIE(InfoExtractor):
             'description': '',
             'duration': 61.516,
             'thumbnail': r're:https?://.+\.jpg',
-            'timestamp': 1454964157.351147,
+            'timestamp': 1454964157,
             'upload_date': '20160208',
             'view_count': int,
         },
