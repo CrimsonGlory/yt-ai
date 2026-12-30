@@ -18,6 +18,7 @@ class ArchivebateIE(InfoExtractor):
     _TESTS = [
         {
             'url': 'https://www.archivebate.com/watch/16436003',
+            'skip': 'archivebate.com returns HTTP 522 (origin down)',
             'md5': 'cf4137b63710fd61fb63296ddb464758',
             'info_dict': {
                 'id': '16436003',
