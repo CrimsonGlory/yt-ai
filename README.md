@@ -2335,7 +2335,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **BrandXMusic** (`brandxmusic.net`): CadenzaBox `api.cadenzabox.com` track/release JSON and public GCS `webAudio` MP3. Request: [yt-dlp/yt-dlp#3304](https://github.com/yt-dlp/yt-dlp/issues/3304)
     * **Brighteon** (`brighteon.com`): Next.js `__NEXT_DATA__` HLS/DASH and `/api-v3/channels` listings. Request: [yt-dlp/yt-dlp#8214](https://github.com/yt-dlp/yt-dlp/issues/8214)
     * **Brollie** (`brollie.com.au`): MAZ catalog `item_feeds` plus anonymous Zype HLS from `api.maz.tv`. Request: [yt-dlp/yt-dlp#15164](https://github.com/yt-dlp/yt-dlp/issues/15164)
-    * **Bunkr** (`bunkr.cr`): File-page `data-file-id` via `dl.bunkr.cr/api/_001_v2` and signed CDN URL from `glb-apisign.cdn.cr`. Request: [yt-dlp/yt-dlp#12536](https://github.com/yt-dlp/yt-dlp/issues/12536)
+    * **Bunkr** (`bunkr.cr`): File-page `data-file-id` via `dl.bunkr.cr/api/_001_v2` and signed CDN URL from the page `signUrl` (`sign-1sze5u7f.cdn.cr`, with `glb-apisign.cdn.cr` fallback). Request: [yt-dlp/yt-dlp#12536](https://github.com/yt-dlp/yt-dlp/issues/12536)
     * **cablecast** (`cablecast.tv`): Public `/cablecastapi/v1` show/VOD JSON and HLS/MP4. Request: [yt-dlp/yt-dlp#9785](https://github.com/yt-dlp/yt-dlp/issues/9785)
     * **Camwhoresbay** (`camwhoresbay.com`): KVS `kt_player` `flashvars` and license-decoded `get_file` MP4s. Request: [yt-dlp/yt-dlp#11625](https://github.com/yt-dlp/yt-dlp/issues/11625)
     * **CamwhoresTV** (`camwhores.tv`): KVS `kt_player` `flashvars` and license-decoded `get_file` MP4s, with `camvideos.org` embed fallback (Referer required); HTTP fallback for dummy-cert `vN.wpnrtnmrewunrtok.xyz` CDN redirects (User-Agent on the get_file redirect probe)

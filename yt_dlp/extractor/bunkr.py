@@ -39,7 +39,10 @@ class BunkrIE(InfoExtractor):
         'only_matching': True,
     }]
     _API_URL = 'https://dl.bunkr.cr/api/_001_v2'
-    _SIGN_URL = 'https://glb-apisign.cdn.cr/sign'
+    _SIGN_URLS = (
+        'https://sign-1sze5u7f.cdn.cr/sign',
+        'https://glb-apisign.cdn.cr/sign',
+    )
     _DL_ORIGIN = 'https://dl.bunkr.cr'
 
     def _dl_headers(self, file_id):
@@ -69,10 +72,24 @@ class BunkrIE(InfoExtractor):
         if not cdn or not path:
             raise ExtractorError('Unable to extract CDN URL', expected=True)
 
-        sign = self._download_json(
-            self._SIGN_URL, video_id, 'Signing download URL',
-            query={'path': path}, headers=self._dl_headers(file_id))
-        token = traverse_obj(sign, 'token', {str})
+        sign_urls = []
+        page_sign = self._search_regex(
+            r'(?:var\s+)?signUrl\s*=\s*["\'](https?://[^"\']+)["\']',
+            webpage, 'sign URL', default=None)
+        if page_sign:
+            sign_urls.append(page_sign)
+        sign_urls.extend(u for u in self._SIGN_URLS if u not in sign_urls)
+
+        token = None
+        sign = None
+        for i, sign_url in enumerate(sign_urls):
+            sign = self._download_json(
+                sign_url, video_id, 'Signing download URL',
+                query={'path': path}, headers=self._dl_headers(file_id),
+                fatal=i == len(sign_urls) - 1)
+            token = traverse_obj(sign, 'token', {str})
+            if token:
+                break
         if not token:
             raise ExtractorError('Unable to sign download URL', expected=True)
 
