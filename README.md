@@ -2894,6 +2894,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **sr:mediathek**: Join relative ARD player collection URLs
     * **startrek**: Parse Next.js App Router flight data instead of `__NEXT_DATA__`
     * **startv**: Call the DYG `video_info` API using the page `referenceId`
+    * **streamable**: Coerce `date_added` to an integer unix timestamp
     * **stv:player**: Mark playback as UK geo-restricted (Brightcove CDN; X-Forwarded-For is ignored)
     * **substack**: Read `script#preloads-json` post JSON (window._preloads JSON.parse string is gone)
     * **subsplash**: Mint a guest Bearer token from `core.subsplash.com/tokens/v1/token` when the SPA no longer sets `ss-token-guest`

@@ -97,7 +97,7 @@ class StreamableIE(InfoExtractor):
             'description': video.get('description'),
             'thumbnail': self._proto_relative_url(video.get('thumbnail_url')),
             'uploader': video.get('owner', {}).get('user_name'),
-            'timestamp': float_or_none(video.get('date_added')),
+            'timestamp': int_or_none(float_or_none(video.get('date_added'))),
             'duration': float_or_none(video.get('duration')),
             'view_count': int_or_none(video.get('plays')),
             'formats': formats,
