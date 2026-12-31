@@ -1858,6 +1858,7 @@ class TwitterSpacesIE(TwitterBaseIE):
         'params': {'skip_download': 'm3u8'},
     }, {
         'url': 'https://x.com/i/spaces/1POBAEogNbdjkj',
+        'skip': 'Twitter Space not found',
         'info_dict': {
             'id': '1POBAEogNbdjkj',
             'ext': 'm4a',
@@ -1870,6 +1871,23 @@ class TwitterSpacesIE(TwitterBaseIE):
             'upload_date': '20261122',
             'release_timestamp': 1795335587,
             'release_date': '20261122',
+            'live_status': 'was_live',
+        },
+        'params': {'skip_download': 'm3u8'},
+    }, {
+        'url': 'https://x.com/i/spaces/1PJqrNkZjrLxb',
+        'info_dict': {
+            'id': '1PJqrNkZjrLxb',
+            'ext': 'm4a',
+            'title': '"1 YEAR ANNIVERSARY 🎉 2,500 collection LIVE + $1,100 GIVEAWAY',
+            'description': r're:Twitter Space participated by .+',
+            'uploader': '𝗞𝗜𝗡𝗚-𝗔𝗕™',
+            'uploader_id': 'Alpha_BillionX',
+            'thumbnail': r're:https?://pbs\.twimg\.com/profile_images/.+',
+            'timestamp': 1790314595,
+            'upload_date': '20260925',
+            'release_timestamp': 1790877658,
+            'release_date': '20261001',
             'live_status': 'was_live',
         },
         'params': {'skip_download': 'm3u8'},
