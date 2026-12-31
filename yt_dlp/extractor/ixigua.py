@@ -37,6 +37,7 @@ class IxiguaIE(InfoExtractor):
         },
         # 10KiB test-mode Range fetches from rotating xgwap CDNs flake under load
         'params': {'skip_download': True},
+        'skip': 'Cookies (not necessarily logged in) are needed',
     }]
     _GOOGLEBOT_USER_AGENT = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)'
 
