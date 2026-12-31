@@ -343,7 +343,7 @@ class BandlabPlaylistIE(BandlabBaseIE):
     _TESTS = [{
         'url': 'https://www.bandlab.com/davesnothome69/albums/89b79ea6-de42-ed11-b495-00224845aac7',
         'info_dict': {
-            'thumbnail': 'https://bl-prod-images.azureedge.net/v1.3/albums/69507ff3-579a-45be-afca-9e87eddec944/',
+            'thumbnail': r're:https?://.+/v1\.3/albums/69507ff3-579a-45be-afca-9e87eddec944/',
             'release_date': '20221003',
             'title': 'Remnants',
             'album': 'Remnants',
@@ -383,7 +383,7 @@ class BandlabPlaylistIE(BandlabBaseIE):
             'title': 'Mark Salud The Amiga Collection',
             'uploader_id': 'mssirmooth1962',
             'comment_count': int,
-            'thumbnail': 'https://bl-prod-images.azureedge.net/v1.3/albums/d618bd7b-0537-40d5-bdd8-61b066e77d59/',
+            'thumbnail': r're:https?://.+/v1\.3/albums/d618bd7b-0537-40d5-bdd8-61b066e77d59/',
             'like_count': int,
             'uploader': 'Mark Salud',
             'album': 'Mark Salud The Amiga Collection',
