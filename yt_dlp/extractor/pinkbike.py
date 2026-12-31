@@ -56,7 +56,7 @@ class PinkbikeIE(InfoExtractor):
 
         webpage = self._download_webpage(
             f'https://www.pinkbike.com/video/{video_id}/', video_id,
-            impersonate=True)
+            impersonate='safari')
 
         if 'This video is password protected' in webpage:
             raise ExtractorError('This video is password protected', expected=True)
@@ -113,5 +113,5 @@ class PinkbikeIE(InfoExtractor):
             'view_count': view_count,
             'comment_count': comment_count,
             'formats': formats,
-            'impersonate': True,
+            'impersonate': 'safari',
         }

@@ -2806,7 +2806,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **periscope**: Keep `periscope.tv` / `pscp.tv` extraction via the public `accessVideoPublic` API; rewrite regional `video.periscope.tv` Fastly replay hosts to `prod-fastly-a.video.pscp.tv` (the old hosts return HTTP 400)
     * **photobucket**: Extract sharing-link videos via GraphQL instead of the old `Pb.Data.Shared` page JSON
     * **phoenix.de**: Raise an expected error when phoenix.de is parked at united-domains (HTTPS TLS unrecognized_name); keep PTMD via `beitrags_details.php` `content` ids
-    * **pinkbike**: Impersonate the browser and extract current Video.js sources
+    * **pinkbike**: Impersonate Safari and extract current Video.js sources (Chrome/Firefox get a Cloudflare challenge)
     * **pinterest**: Impersonate the resource API to avoid HTTP 429
     * **playtvak**: Call the public `servix.idnes.cz` player API and match current iDNES.tv URLs
     * **playvids**: Read the numeric ID from `get_related_videos` when the player has no `data-id`
@@ -2935,7 +2935,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **tvc**: Match https iframe embeds
     * **tvigle**: Resolve current `/video/` pages from Next.js data and the cloud play API
     * **tvn24**: Extract JSON-LD VideoObject MP4s on current `/...-vd` pages instead of the old data-quality player
-    * **tvnoe**: Extract Shaka `var _url` DASH/HLS from current `/porad/` pages, with INIT_PLAYER tracks as fallback
+    * **tvnoe**: Impersonate `/porad/` pages (urllib gets HTTP 455 from WEDOS WAF) and extract Shaka `var _url` DASH/HLS, with INIT_PLAYER tracks as fallback
     * **tvopengr**: Impersonate Cloudflare on watch/embed pages; player JSON from `cdn.ethnos.gr` when `tvopen.gr/templates/data/player` 500s; canonical watch JSON-LD and player thumbs when the current page has no VideoObject; fall back to `tvopen.gr/watch/{id}/{slug}` when ethnos.gr or cdn embed pages 403
     * **tvp**: Fall back to the original TVPlayer object id when retired portals such as swipeto.pl 301 to the VOD homepage
     * **tvw**: Impersonate the browser
