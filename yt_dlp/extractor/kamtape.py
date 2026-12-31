@@ -24,11 +24,13 @@ class KamTapeIE(InfoExtractor):
             'title': 'skyward fire (bartender2000 dnb bootleg remix)',
             'description': 'md5:dfee8396a7512923ea339e9f629ddf68',
             'thumbnail': r're:https?://.+\.jpg',
-            'uploader': 'Amendoim...',
-            'uploader_id': 'AmendoimTorrado',
-            'uploader_url': 'https://www.kamtape.com/user/AmendoimTorrado',
+            'uploader': 'Bartender2000',
+            'uploader_id': 'Bartender2000',
+            'uploader_url': 'https://www.kamtape.com/user/Bartender2000',
             'upload_date': '20260724',
             'duration': 385,
+            'view_count': int,
+            'comment_count': int,
             'tags': ['ut99', 'unreal', 'tournament', 'dnb'],
         },
     }, {
@@ -77,9 +79,14 @@ class KamTapeIE(InfoExtractor):
             or remove_start(self._html_extract_title(webpage, default=''), 'KamTape - ')
             or None)
 
-        uploader_id, uploader = self._html_search_regex(
+        uploader_id, uploader = self._html_search_regex((
+            r'<span[^>]*>From:\s*</span>\s*<a[^>]+href=["\']/user/(?P<id>[^"\'/?#]+)["\'][^>]*>(?P<name>[^<]+)',
             r'<a[^>]+href=["\']/profile\?user=(?P<id>[^"\'&]+)["\'][^>]*>(?P<name>[^<]+)',
-            webpage, 'uploader', default=(None, None), group=('id', 'name'))
+        ), webpage, 'uploader', default=(None, None), group=('id', 'name'))
+        if not uploader_id:
+            uploader_id = self._search_regex(
+                r"var\s+watchUsername\s*=\s*'([^']+)'", webpage, 'uploader id', default=None)
+            uploader = uploader or uploader_id
 
         category = self._html_search_regex(
             r'Category(?:&nbsp;|\s)*</span>\s*<a[^>]*>([^<]+)',
@@ -97,8 +104,11 @@ class KamTapeIE(InfoExtractor):
             'uploader_url': format_field(uploader_id, None, 'https://www.kamtape.com/user/%s'),
             'upload_date': unified_strdate(
                 self._html_search_meta('og:video:release_date', webpage, default=None)
-                or self._html_search_regex(
-                    r'Added:</span>(?:\s|&nbsp;)*<b[^>]*>([^<]+)', webpage, 'upload date', default=None)),
+                or self._html_search_regex((
+                    r'class="watch-video-added[^"]*">([^<]+)',
+                    r'Added:\s*<span class="watch-stat">([^<]+)',
+                    r'Added:</span>(?:\s|&nbsp;)*<b[^>]*>([^<]+)',
+                ), webpage, 'upload date', default=None)),
             'duration': int_or_none(self._search_regex(
                 r'(?<![a-zA-Z])duration\s*:\s*(\d+)', webpage, 'duration', default=None),
             ) or int_or_none(self._og_search_property('video:duration', webpage, default=None)),
@@ -109,6 +119,8 @@ class KamTapeIE(InfoExtractor):
             'categories': [category] if category else None,
             'tags': orderedSet(re.findall(
                 r'<meta[^>]+property=["\']og:video:tag["\'][^>]+content=["\']([^"\']+)',
+                webpage) or re.findall(
+                r'<a[^>]+href="/results\?search_query=([^"&]+)&amp;search=tag"',
                 webpage)) or None,
             'formats': formats,
         }
