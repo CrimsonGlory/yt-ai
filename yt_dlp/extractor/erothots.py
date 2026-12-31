@@ -15,6 +15,7 @@ class ErothotsIE(InfoExtractor):
     _EMBED_REGEX = [r'<iframe[^>]+\bsrc=["\'](?P<url>https?://(?:www\.)?(?:erothots\.co|erothots1\.com)/embed/video/[^"\']+)']
     _TESTS = [{
         'url': 'https://erothots.co/video/vgrqoafhb/latina-hot-wifee/',
+        'skip': 'erothots.co DNS sinkholed to localhost; site is down',
         'md5': 'c3f92c2eaa69a457ee58e5359ce806b3',
         'info_dict': {
             'id': 'vgrqoafhb',
