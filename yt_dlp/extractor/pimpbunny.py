@@ -32,6 +32,7 @@ class PimpBunnyIE(InfoExtractor):
             'upload_date': '20251111',
             'view_count': int,
             'like_count': int,
+            'duration': 532,
             'age_limit': 18,
             'tags': 'count:20',
             'cast': ['Helayna Marie'],
