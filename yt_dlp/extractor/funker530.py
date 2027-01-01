@@ -24,9 +24,9 @@ class Funker530IE(InfoExtractor):
     _THUMB_BASE = 'https://images.funker530.com/images/media/'
     _TESTS = [{
         'url': 'https://funker530.com/video/azov-patrol-caught-in-open-under-automatic-grenade-launcher-fire/',
-        'md5': 'd472f8c9c6ae02a12fa047fd0df9799c',
+        'md5': '085f50fea27523a388bbc22e123e09c8',
         'info_dict': {
-            'id': 'eeb9c731-fa9e-4c38-9200-46a243d282ac',
+            'id': 'v2qbmu4',
             'ext': 'mp4',
             'title': 'Azov Patrol Caught In Open Under Automatic Grenade Launcher Fire',
             'display_id': 'azov-patrol-caught-in-open-under-automatic-grenade-launcher-fire',
@@ -37,8 +37,12 @@ class Funker530IE(InfoExtractor):
             'view_count': int,
             'like_count': int,
             'comment_count': int,
-            'duration': 28,
+            'duration': 27,
             'age_limit': 0,
+            'uploader': 'Funker530',
+            'channel': 'Funker530',
+            'channel_url': 'https://rumble.com/c/c-1199543',
+            'live_status': 'not_live',
         },
     }, {
         'url': 'https://funker530.com/video/my-friends-joined-the-russians-civdiv/',
@@ -91,11 +95,14 @@ class Funker530IE(InfoExtractor):
 
         bunny_id = traverse_obj(video, ('bunnyId', {str}, filter))
         if bunny_id:
-            return self.url_result(
-                smuggle_url(
-                    f'https://iframe.mediadelivery.net/embed/{self._BUNNY_LIBRARY_ID}/{bunny_id}',
-                    {'Referer': url}),
-                ie=BunnyCdnIE, video_id=bunny_id, url_transparent=True, **info)
+            bunny_embed = f'https://iframe.mediadelivery.net/embed/{self._BUNNY_LIBRARY_ID}/{bunny_id}'
+            bunny_page = self._download_webpage(
+                bunny_embed, bunny_id, 'Downloading BunnyCDN embed',
+                headers={'Referer': url}, fatal=False)
+            if bunny_page and self._html_extract_title(bunny_page, default=None) != '403':
+                return self.url_result(
+                    smuggle_url(bunny_embed, {'Referer': url}),
+                    ie=BunnyCdnIE, video_id=bunny_id, url_transparent=True, **info)
 
         rumble_id = traverse_obj(video, ('rumbleJson', {json.loads}, 'vid', {str}))
         embed_html = video.get('connatixVid') or ''

@@ -2659,7 +2659,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **francetv**: Read `siId` from the page JSON when Next.js flight data has no `options.id`; raise an expected error when k7.ftven.fr returns 2007 (live ended)
     * **freespeech**: Zype embeds, live-tv URLs, and browser impersonation
     * **freetv**: Use the current playback API instead of WordPress admin-ajax; raise geo-restriction on HTTP 403 Acceso denegado (US/LATAM; X-Forwarded-For is ignored)
-    * **funker530**: Follow BunnyCDN / current embeds instead of Rumble-only
+    * **funker530**: Follow BunnyCDN embeds, falling back to Rumble when Bunny returns 403
     * **gamedevtv**: Extract public course preview media via sales-data / BunnyCDN without login
     * **gamejolt**: Skip incomplete search posts without `action_resource_model`
     * **gamespot**: JW Platform embeds and slug URLs
