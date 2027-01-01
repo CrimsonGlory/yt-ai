@@ -41,7 +41,12 @@ class ScreenRecIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        webpage = self._download_webpage(url, video_id)
+        # Apex screenrec.com DNS times out. www is reachable but /share/{id}
+        # 301s onto a trailing-slash URL that 404s. Request www with
+        # Host: screenrec.com so nginx serves the player page.
+        webpage = self._download_webpage(
+            f'https://www.screenrec.com/share/{video_id}', video_id,
+            headers={'Host': 'screenrec.com'})
 
         clip_id = traverse_obj(
             self._search_json(
