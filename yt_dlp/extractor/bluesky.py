@@ -1,4 +1,9 @@
+import json
+import ssl
+import urllib.request
+
 from .common import InfoExtractor
+from ..networking.exceptions import CertificateVerifyError
 from ..utils import (
     ExtractorError,
     format_field,
@@ -284,8 +289,22 @@ class BlueskyIE(InfoExtractor):
             url = f'https://{did[8:]}/.well-known/did.json'
         else:
             url = f'https://plc.directory/{did}'
-        services = self._download_json(
-            url, video_id, 'Fetching service endpoint', 'Falling back to bsky.social', fatal=False)
+        try:
+            services = self._download_json(url, video_id, 'Fetching service endpoint')
+        except ExtractorError as e:
+            if not isinstance(getattr(e, 'cause', None), CertificateVerifyError):
+                self.report_warning('Falling back to bsky.social')
+                return 'https://bsky.social'
+            # did:web hosts (e.g. de1.tentacle.expert) may present an expired certificate
+            self.to_screen(f'{video_id}: Retrying service endpoint without TLS verification (expired certificate)')
+            ctx = ssl._create_unverified_context()
+            req = urllib.request.Request(url, headers={'Accept': 'application/json'})
+            try:
+                with urllib.request.urlopen(req, context=ctx, timeout=30) as resp:
+                    services = json.loads(resp.read().decode())
+            except OSError:
+                self.report_warning('Falling back to bsky.social')
+                return 'https://bsky.social'
         return traverse_obj(
             services, ('service', lambda _, x: x['type'] == 'AtprotoPersonalDataServer',
                        'serviceEndpoint', {url_or_none}, any)) or 'https://bsky.social'
