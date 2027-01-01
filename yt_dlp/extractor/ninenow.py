@@ -54,6 +54,7 @@ class NineNowIE(InfoExtractor):
     }, {
         # episode of series
         'url': 'https://www.9now.com.au/lego-masters/season-3/episode-3',
+        'skip': 'video gone',
         'info_dict': {
             'id': '6308830406112',
             'title': 'Episode 3',
@@ -77,7 +78,32 @@ class NineNowIE(InfoExtractor):
             'skip_download': 'HLS/DASH fragments and mp4 URLs are geo-restricted; only available in AU',
         },
     }, {
+        'url': 'https://www.9now.com.au/lego-masters/season-8/episode-1',
+        'info_dict': {
+            'id': '6400097210112',
+            'title': 'Lord Of The Rings',
+            'ext': 'mp4',
+            'season_number': 8,
+            'episode_number': 1,
+            'description': 'Teams tackle one of four iconic landmark scenes from The Lord of the Rings. Using forced perspective, they must transform a single baseplate into a sprawling, epic masterpiece.',
+            'uploader_id': '4460760524001',
+            'timestamp': 1783247700,
+            'upload_date': '20260705',
+            'duration': 4228.01,
+            'thumbnail': r're:https?://.+/1920x0/.+\.png',
+            'tags': ['episode'],
+            'series': 'Lego Masters',
+            'season': 'Season 8',
+            'episode': 'Episode 1',
+            'release_timestamp': 1783247880,
+            'release_date': '20260705',
+        },
+        'params': {
+            'skip_download': 'HLS/DASH fragments and mp4 URLs are geo-restricted; only available in AU',
+        },
+    }, {
         'url': 'https://www.9now.com.au/married-at-first-sight/season-12/episode-1',
+        'skip': 'video gone',
         'info_dict': {
             'id': '6367798770112',
             'ext': 'mp4',
@@ -96,6 +122,30 @@ class NineNowIE(InfoExtractor):
             'upload_date': '20250127',
             'release_timestamp': 1737973800,
             'release_date': '20250127',
+        },
+        'params': {
+            'skip_download': 'HLS/DASH fragments and mp4 URLs are geo-restricted; only available in AU',
+        },
+    }, {
+        'url': 'https://www.9now.com.au/married-at-first-sight/season-13/episode-1',
+        'info_dict': {
+            'id': '6388579747112',
+            'ext': 'mp4',
+            'title': 'Episode 1',
+            'description': 'This season, it\'s the experiment as you\'ve never seen before - but with high risk comes high reward. And now for 18 new singles, the search for their love story begins.',
+            'uploader_id': '4460760524001',
+            'duration': 5593.002,
+            'thumbnail': r're:https?://.+/1920x0/.+\.png',
+            'tags': ['episode'],
+            'season': 'Season 13',
+            'season_number': 13,
+            'episode': 'Episode 1',
+            'episode_number': 1,
+            'series': 'Married at First Sight',
+            'timestamp': 1770028200,
+            'upload_date': '20260202',
+            'release_timestamp': 1770028200,
+            'release_date': '20260202',
         },
         'params': {
             'skip_download': 'HLS/DASH fragments and mp4 URLs are geo-restricted; only available in AU',
