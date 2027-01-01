@@ -78,13 +78,16 @@ class BildIE(InfoExtractor):
             formats.extend(self._extract_m3u8_formats(
                 hls_url, video_id, 'mp4', m3u8_id='hls', fatal=False))
 
+        json_ld = self._search_json_ld(webpage, video_id, default={})
         return {
             'id': video_id,
             'formats': formats,
             **traverse_obj(video, {
                 'title': (('teaserHeadline', 'title'), {lambda s: ' '.join(s.split())}, filter, any),
                 'description': ('description', {str}),
-                'thumbnail': ('teaserImageUrl', {url_or_none}),
                 'duration': ('duration', {int_or_none}),
             }),
+            'thumbnail': (
+                traverse_obj(video, ('teaserImageUrl', {url_or_none}))
+                or traverse_obj(json_ld, ('thumbnails', ..., 'url', {url_or_none}), get_all=False)),
         }
