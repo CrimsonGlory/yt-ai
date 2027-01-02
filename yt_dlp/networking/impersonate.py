@@ -62,7 +62,7 @@ class ImpersonateRequestHandler(RequestHandler, ABC):
     """
     Base class for request handlers that support browser impersonation.
 
-    This provides a method for checking the validity of the impersonate extension,
+    This provides a method for checking the validity of the `impersonate` request extension,
     which can be used in _check_extensions.
 
     Impersonate targets consist of a client, version, os and os_ver.
@@ -71,12 +71,11 @@ class ImpersonateRequestHandler(RequestHandler, ABC):
     The following may be defined:
      - `_SUPPORTED_IMPERSONATE_TARGET_MAP`: a dict mapping supported `ImpersonateTarget`s to custom objects.
                 Any Request with an impersonate target not in this map will raise an UnsupportedRequest.
-                Set to None to disable this check.
                 Note: Entries are in order of preference
 
     Parameters:
     @param impersonate: the default impersonate target to use for requests.
-                        Set to None to disable impersonation.
+                        Set to None to disable impersonation unless it's specified by request extension.
     """
     _SUPPORTED_IMPERSONATE_TARGET_MAP: dict[ImpersonateTarget, Any] = {}
 
@@ -86,7 +85,7 @@ class ImpersonateRequestHandler(RequestHandler, ABC):
 
     def _check_impersonate_target(self, target: ImpersonateTarget | None):
         assert isinstance(target, (ImpersonateTarget, NoneType))
-        if target is None or not self.supported_targets:
+        if target is None:
             return
         if not self.is_supported_target(target):
             raise UnsupportedRequest(f'Unsupported impersonate target: {target}')
