@@ -176,6 +176,7 @@ from .utils._utils import (
 )
 from .utils.networking import (
     HTTPHeaderDict,
+    HTTPVersion,
     clean_headers,
     clean_proxies,
     std_headers,
@@ -610,7 +611,7 @@ class YoutubeDL:
         'fragment_base_url', 'fragments', 'hls_media_playlist_data',
         'is_from_start', 'language', 'http_headers', 'no_resume', 'has_drm',
         'extra_param_to_segment_url', 'extra_param_to_key_url', 'hls_aes',
-        'impersonate', 'downloader_options', 'is_dash_periods',
+        'request_extensions', 'impersonate', 'downloader_options', 'is_dash_periods',
         # RTMP only:
         'player_url', 'page_url', 'app', 'play_path', 'tc_url', 'flash_version',
         'rtmp_live', 'rtmp_conn', 'rtmp_protocol', 'rtmp_real_time',
@@ -3459,7 +3460,7 @@ class YoutubeDL:
                 info_dict.get('ext'), _allowed_exts=tuple(LINK_TEMPLATES))
             if not self._ensure_dir_exists(linkfn):
                 return False
-            if self.params.get('overwrites', True) and os.path.exists(linkfn):
+            if not self.params.get('overwrites', True) and os.path.exists(linkfn):
                 self.to_screen(f'[info] Internet shortcut (.{link_type}) is already present')
                 return True
             try:
@@ -3802,7 +3803,7 @@ class YoutubeDL:
                 return {k: filter_fn(v) for k, v in obj.items() if not reject(k, v)}
             elif isinstance(obj, (list, tuple, set, LazyList)):
                 return list(map(filter_fn, obj))
-            elif isinstance(obj, ImpersonateTarget):
+            elif isinstance(obj, (HTTPVersion, ImpersonateTarget)):
                 return str(obj)
             elif obj is None or isinstance(obj, (str, int, float, bool)):
                 return obj
@@ -4291,6 +4292,12 @@ class YoutubeDL:
             for rh in self._request_director.handlers.values()
             if isinstance(rh, ImpersonateRequestHandler))
 
+    def _is_http_version_supported(self, http_version):
+        # TODO(future): make available as public API
+        return any(
+            rh.is_supported_http_version(http_version)
+            for rh in self._request_director.handlers.values())
+
     def _parse_impersonate_targets(self, impersonate):
         if impersonate in (True, ''):
             impersonate = ImpersonateTarget()
@@ -4309,7 +4316,7 @@ class YoutubeDL:
         note = note or 'The extractor specified to use impersonation for this download'
         specific_targets = ', '.join(filter(None, map(str, requested_targets)))
         message = (
-            'no impersonate target is available' if not specific_targets
+            'no request handler that supports it is available' if not specific_targets
             else f'none of these impersonate targets are available: {specific_targets}')
         return (
             f'{note}, but {message}. {"See" if is_error else "If you encounter errors, then see"}'
@@ -4363,6 +4370,12 @@ class YoutubeDL:
                         'This request requires WebSocket support. '
                         'Ensure one of the following dependencies are installed: websockets',
                         cause=ue) from ue
+
+                elif re.match(r'unsupported (?:extensions: http_version|http version)', ue.msg.lower()):
+                    raise RequestError(
+                        f'This request requires HTTP version {req.extensions["http_version"]}'
+                        f' but it is not supported by any of the available request handlers.'
+                        f' You may be missing the dependencies required to support this HTTP version.')
 
                 elif re.match(r'unsupported (?:extensions: impersonate|impersonate target)', ue.msg.lower()):
                     raise RequestError(

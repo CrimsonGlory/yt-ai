@@ -2278,7 +2278,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
 
 ### New features
 
-* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@526601c4a**](https://github.com/yt-dlp/yt-dlp/commit/526601c4a))
+* Forked from [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) and periodically merged with upstream (currently through [**yt-dlp@0220e60b2**](https://github.com/yt-dlp/yt-dlp/commit/0220e60b2))
 
 * **Independent branding**: Binaries, config, cache, and plugin paths use `yt-ai`, so yt-ai can be installed alongside yt-dlp. The Python import remains `yt_dlp`. See [CONFIGURATION](#configuration)
 
@@ -3007,7 +3007,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
 * **Ported live-verified upstream PRs** that had not been merged yet: TED `videoPlayerData`, HearThisAt API host, VGTV HTTPS API, RTVE Play clan URLs, and xHamster sources/pagination
 
 * **Extractor internals**:
-    * Native HLS/DASH fragment downloads honor format-level impersonate on the manifest, keys, and fragments
+    * Native HLS/DASH fragment downloads honor format-level impersonate (and `request_extensions`) on the manifest, keys, and fragments
     * `subs_list_to_dict` copies entries before mutating them
     * Skip non-numeric `age_limit` test values when listing extractors so `make_supportedsites` does not crash
 

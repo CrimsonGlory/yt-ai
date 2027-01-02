@@ -251,13 +251,18 @@ class InfoExtractor:
                                  * key  The key (as hex) used to decrypt fragments.
                                         If `key` is given, any key URI will be ignored
                                  * iv   The IV (as hex) used to decrypt fragments
-                    * impersonate  Impersonate target(s). Can be any of the following entities:
-                                * an instance of yt_dlp.networking.impersonate.ImpersonateTarget
-                                * a string in the format of CLIENT[:OS]
-                                * a list or a tuple of CLIENT[:OS] strings or ImpersonateTarget instances
-                                * a boolean value; True means any impersonate target is sufficient
-                    * available_at  Unix timestamp of when a format will be available to download
-                    * downloader_options  A dictionary of downloader options
+                    * request_extensions  A dictionary of request extensions to be used by
+                                          the native file downloaders:
+                                 * impersonate     Impersonate target(s). Can be any of the following:
+                                                   * a yt_dlp.networking.impersonate.ImpersonateTarget instance
+                                                   * a string in the format of CLIENT[:OS]
+                                                   * a list or a tuple of the above strings/ImpersonateTargets
+                                                   * a boolean value; True means any impersonate target suffices
+                                 * http_version    HTTP version preference for the download. Can be either:
+                                                   * a yt_dlp.utils.networking.HTTPVersion instance
+                                                   * a string of a valid HTTPVersion, e.g. '1.1'
+                    * impersonate  Impersonate target(s); alias for request_extensions['impersonate']
+                    * downloader_options  A dictionary of downloader options:
                                  (For internal use only)
                                  * http_chunk_size Chunk size for HTTP downloads
                                  * ffmpeg_args     Extra arguments for ffmpeg downloader (input)
@@ -265,6 +270,7 @@ class InfoExtractor:
                                  * ws              (NiconicoLiveFD only) WebSocketResponse
                                  * ws_url          (NiconicoLiveFD only) Websockets URL
                                  * max_quality     (NiconicoLiveFD only) Max stream quality string
+                    * available_at  Unix timestamp of when a format will be available to download
                     * is_dash_periods  Whether the format is a result of merging
                                  multiple DASH periods.
 
@@ -343,6 +349,7 @@ class InfoExtractor:
                         * "http_headers": A dictionary of additional HTTP headers
                                   to add to the request.
                         * "impersonate": Impersonate target(s); same as the "formats" field
+                        * "request_extensions": Same as the "formats" field
                     "ext" will be calculated from URL if missing
     automatic_captions: Like 'subtitles'; contains automatically generated
                     captions instead of normal subtitles

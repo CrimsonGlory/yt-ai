@@ -70,10 +70,7 @@ class FragmentFD(FileDownloader):
 
     def _prepare_url(self, info_dict, url):
         headers = info_dict.get('http_headers')
-        extensions = {}
-        impersonate_target = self._get_impersonate_target(info_dict)
-        if impersonate_target is not None:
-            extensions['impersonate'] = impersonate_target
+        extensions = self._get_request_extensions(info_dict)
         if headers or extensions:
             return Request(url, data=None, headers=headers, extensions=extensions)
         return url
@@ -123,6 +120,8 @@ class FragmentFD(FileDownloader):
             'ctx_id': ctx.get('ctx_id'),
             'downloader_options': info_dict.get('downloader_options', {}),
         }
+        if info_dict.get('request_extensions'):
+            fragment_info_dict['request_extensions'] = info_dict['request_extensions']
         if 'impersonate' in info_dict:
             fragment_info_dict['impersonate'] = info_dict['impersonate']
         frag_resume_len = 0

@@ -31,6 +31,7 @@ from ..utils import (
     timetuple_from_msec,
     try_call,
 )
+from ..utils.networking import HTTPVersion
 from ..utils._utils import _ProgressState
 
 
@@ -508,13 +509,41 @@ class FileDownloader:
 
         self.write_debug(f'{exe} command line: {shell_quote(args)}')
 
-    def _get_impersonate_target(self, info_dict):
-        impersonate = info_dict.get('impersonate')
+    def _prepare_impersonate_extension(self, request_extensions):
+        impersonate = request_extensions.pop('impersonate', None)
         if impersonate is None:
-            return None
+            return
         available_target, requested_targets = self.ydl._parse_impersonate_targets(impersonate)
         if available_target:
-            return available_target
+            request_extensions['impersonate'] = available_target
         elif requested_targets:
             self.report_warning(self.ydl._unavailable_targets_message(requested_targets))
-        return None
+
+    def _prepare_http_version_extension(self, request_extensions):
+        http_version = request_extensions.pop('http_version', None)
+        if http_version is None:
+            return
+        http_version = HTTPVersion(http_version)
+        if self.ydl._is_http_version_supported(http_version):
+            request_extensions['http_version'] = http_version
+        else:
+            # TODO: If we add a non-impersonation RH that supports beyond HTTP/1.1,
+            # then we'll need a custom error message here, because _unavailable_targets_message
+            # directs the user to the impersonation section of the README
+            self.report_warning(self.ydl._unavailable_targets_message(
+                (), note=f'The extractor specified to use HTTP version {http_version} for this download'))
+
+    def _get_request_extensions(self, info_dict):
+        request_extensions = (info_dict.get('request_extensions') or {}).copy()
+        # Format-level impersonate is still accepted as an alias for
+        # request_extensions['impersonate'] (native HLS/DASH and older extractors).
+        if 'impersonate' not in request_extensions and info_dict.get('impersonate') is not None:
+            request_extensions['impersonate'] = info_dict['impersonate']
+        if not request_extensions:
+            return {}
+
+        # Extension objects may have been serialized/sanitized to str; transform them as needed
+        self._prepare_impersonate_extension(request_extensions)
+        self._prepare_http_version_extension(request_extensions)
+
+        return request_extensions
