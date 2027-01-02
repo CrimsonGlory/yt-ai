@@ -413,23 +413,28 @@ class FFmpegFD(ExternalFD):
             args += ['-hide_banner']
 
         env = None
+        proxy_args = []
         proxy = self.params.get('proxy')
         if proxy:
             if not re.match(r'[\da-zA-Z]+://', proxy):
                 proxy = f'http://{proxy}'
 
-            if proxy.startswith('socks'):
-                self.report_warning(
-                    f'{self.get_basename()} does not support SOCKS proxies. Downloading is likely to fail. '
-                    'Consider adding --hls-prefer-native to your command.')
+            if ffpp._features.get('no_proxy_opt'):
+                self.write_debug('Setting proxy environment variables for ffmpeg')
+                env = os.environ.copy()
+                env['HTTP_PROXY'] = proxy
+                env['http_proxy'] = proxy
+            else:
+                proxy_args += ['-http_proxy', proxy]
 
-            # Since December 2015 ffmpeg supports -http_proxy option (see
-            # http://git.videolan.org/?p=ffmpeg.git;a=commit;h=b4eb1f29ebddd60c41a2eb39f5af701e38e0d3fd)
-            # We could switch to the following code if we are able to detect version properly
-            # args += ['-http_proxy', proxy]
-            env = os.environ.copy()
-            env['HTTP_PROXY'] = proxy
-            env['http_proxy'] = proxy
+            if proxy.startswith('socks'):
+                if ffpp._features.get('libcurl'):
+                    proxy_args += ['-prefer_libcurl', '1']
+                else:
+                    self.report_warning(
+                        f'Your {self.get_basename()} build does not support SOCKS proxies. '
+                        'Downloading is likely to fail. Consider upgrading to a version of '
+                        'ffmpeg that was configured with libcurl support')
 
         start_time, end_time = info_dict.get('section_start') or 0, info_dict.get('section_end')
 
@@ -514,6 +519,10 @@ class FFmpegFD(ExternalFD):
                 url = re.sub(r'^file://(?:localhost)?/', 'file:' if os.name == 'nt' else 'file:/', url)
 
             args += traverse_obj(fmt, ('downloader_options', 'ffmpeg_args', ...)) or fallback_input_args
+            # Does the format URL start with http[s] (regardless of the yt-dlp format protocol)?
+            # ffmpeg does not support proxy usage otherwise
+            if is_http:
+                args += proxy_args
             args += [*self._configuration_args((f'_i{i + 1}', '_i')), '-i', url]
 
         if not (start_time or end_time) or not self.params.get('force_keyframes_at_cuts'):
