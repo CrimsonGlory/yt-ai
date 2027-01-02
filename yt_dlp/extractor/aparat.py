@@ -16,6 +16,7 @@ class AparatIE(InfoExtractor):
 
     _TESTS = [{
         'url': 'http://www.aparat.com/v/wP8On',
+        'skip': 'aparat.com returns HTTP 504 Gateway Timeout from this network',
         'md5': '131aca2e14fe7c4dcb3c4877ba300c89',
         'info_dict': {
             'id': 'wP8On',
