@@ -352,10 +352,7 @@ class FFmpegPostProcessor(PostProcessor):
         oldest_mtime = min(
             os.stat(path).st_mtime for path, _ in input_path_opts if path)
 
-        cmd = [self.executable, '-y']
-        # avconv does not have repeat option
-        if self.basename == 'ffmpeg':
-            cmd += ['-loglevel', 'repeat+info']
+        cmd = [self.executable, '-y', '-loglevel', 'repeat+info']
 
         def make_args(file, args, name, number):
             keys = [f'_{name}{number}', f'_{name}']

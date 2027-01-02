@@ -496,7 +496,7 @@ class FFmpegFD(ExternalFD):
             elif protocol in ('http', 'https'):
                 http_chunk_size = traverse_obj(
                     fmt, ('downloader_options', 'http_chunk_size', {int})) or fallback_chunk_size
-                if http_chunk_size and ffpp.basename == 'ffmpeg' and not ffpp._features.get('no_chunk'):
+                if http_chunk_size and not ffpp._features.get('no_chunk'):
                     args += ['-request_size', str(http_chunk_size)]
 
             url = fmt['url']
@@ -536,7 +536,10 @@ class FFmpegFD(ExternalFD):
                 args += ['-f', 'mpegts']
             else:
                 args += ['-f', 'mp4']
-                if (ffpp.basename == 'ffmpeg' and ffpp._features.get('needs_adtstoasc')) and (not info_dict.get('acodec') or info_dict['acodec'].split('.')[0] in ('aac', 'mp4a')):
+                if (
+                    ffpp._features.get('needs_adtstoasc')
+                    and (not info_dict.get('acodec') or info_dict['acodec'].split('.')[0] in ('aac', 'mp4a'))
+                ):
                     args += ['-bsf:a', 'aac_adtstoasc']
         elif protocol == 'rtmp':
             args += ['-f', 'flv']
