@@ -17,7 +17,29 @@ class PiczelIE(InfoExtractor):
     IE_DESC = 'Piczel.tv live streams and recordings'
     _VALID_URL = r'https?://(?:www\.)?piczel\.tv/watch/(?P<id>[^/?#]+)'
     _TESTS = [{
+        'url': 'https://piczel.tv/watch/JJJMEK?recording=524270',
+        'md5': '0b1edcb0c97997f45d925e1cdd74eee0',
+        'info_dict': {
+            'id': '524270',
+            'ext': 'mp4',
+            'display_id': 'JJJMEK',
+            'title': str,
+            'description': str,
+            'thumbnail': 'https://recordings-production.piczel.tv/129751/piczel_JJJMEK_2026-12-27_11-41-25_UTC_53J790RwWlgimvsP.webp',
+            'channel': 'JJJMEK',
+            'channel_id': '129751',
+            'channel_url': 'https://piczel.tv/watch/JJJMEK',
+            'channel_follower_count': int,
+            'uploader': 'JJJMEK',
+            'uploader_id': '135573',
+            'uploader_url': 'https://piczel.tv/watch/JJJMEK',
+            'age_limit': 18,
+            'tags': ['furry', 'art', 'digital art', 'nsfw'],
+            'live_status': 'was_live',
+        },
+    }, {
         'url': 'https://piczel.tv/watch/JJJMEK?recording=522162',
+        'skip': 'video gone',
         'md5': 'dbdcb533624c429492f6e30be1b7afff',
         'info_dict': {
             'id': '522162',
