@@ -2990,6 +2990,9 @@ class BiliIntlIE(BiliIntlBaseIE):
             "params": {
                 "getcomments": True,
             },
+            "expected_warnings": [
+                "Unable to download JSON metadata",
+            ],
         },
         {
             # episode id without intro and outro
@@ -3087,6 +3090,8 @@ class BiliIntlIE(BiliIntlBaseIE):
             "https://api.bilibili.tv/reply/web/detail",
             display_id,
             note=f"Downloading reply comment of {root_id} - {next_id}",
+            headers=self._HEADERS,
+            fatal=False,
             query={
                 "platform": "web",
                 "ps": 20,  # comment's reply per page (default: 3)
@@ -3094,6 +3099,8 @@ class BiliIntlIE(BiliIntlBaseIE):
                 "next": next_id,
             },
         )
+        if not comment_api_raw_data:
+            return
 
         for replies in traverse_obj(comment_api_raw_data, ("data", "replies", ...)):
             yield {
@@ -3107,8 +3114,9 @@ class BiliIntlIE(BiliIntlBaseIE):
                 "timestamp": unified_timestamp(replies.get("ctime_text")),
             }
 
-        if not traverse_obj(comment_api_raw_data, ("data", "cursor", "is_end")):
-            yield from self._get_comments_reply(root_id, comment_api_raw_data["data"]["cursor"]["next"], display_id)
+        cursor_next = traverse_obj(comment_api_raw_data, ("data", "cursor", "next"))
+        if cursor_next is not None and not traverse_obj(comment_api_raw_data, ("data", "cursor", "is_end")):
+            yield from self._get_comments_reply(root_id, cursor_next, display_id)
 
     def _get_comments(self, video_id, ep_id):
         for i in itertools.count(0):
@@ -3116,6 +3124,8 @@ class BiliIntlIE(BiliIntlBaseIE):
                 "https://api.bilibili.tv/reply/web/root",
                 video_id,
                 note=f"Downloading comment page {i + 1}",
+                headers=self._HEADERS,
+                fatal=False,
                 query={
                     "platform": "web",
                     "pn": i,  # page number
@@ -3125,6 +3135,8 @@ class BiliIntlIE(BiliIntlBaseIE):
                     "sort_type": 1,  # 1: best, 2: recent
                 },
             )
+            if not comment_api_raw_data:
+                return
 
             for replies in traverse_obj(comment_api_raw_data, ("data", "replies", ...)):
                 yield {

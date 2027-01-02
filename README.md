@@ -2603,6 +2603,7 @@ yt-ai is a fork of [yt-dlp](https://github.com/yt-dlp/yt-dlp). Download defaults
     * **beeg**: Sign HLS from `store.externulls.com/video/play_url/{id}` when `hls_resources` is omitted
     * **bild**: Extract `VIDEO_ELEMENT` from `pageAggregation.content.children` on current video pages (and still from nested children); fall back to JSON-LD `thumbnailUrl` when `teaserImageUrl` is empty
     * **bilibili**: Bangumi seasons from `pgc/view/web/season`; impersonate video, bangumi, dynamic, and space pages; on 412 fall back to `wbi/view/detail` / `pgc/player/web/v2/playurl`; keep webpage `__playinfo__` when anonymous `wbi/playurl` returns no dash/durl; honor `fatal=False` on `wbi/playurl`; resolve opus/dynamic `bvid` when `jump_url` is missing; treat audio-album `song/of-menu` HTTP 404 as an empty playlist and still return `menu/info` title
+    * **biliIntl**: Send the site Referer on comment API requests and continue when a reply page returns HTTP 412
     * **bitchute**: Impersonate CDN downloads (urllib GETs are reset) and rewrite hashed media hosts onto seed CDNs
     * **bleacherreport**: Fall back to a YouTube embed URL when Next.js Article hydration omits video
     * **bluesky**: Retry `did:web` PDS `did.json` without TLS verification when the host certificate is expired
