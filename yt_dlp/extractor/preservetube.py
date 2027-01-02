@@ -16,11 +16,18 @@ from ..utils import (
     urljoin,
 )
 
+# preservetube.com is behind Cloudflare; .org/.net are public mirrors.
+_HOSTS = (
+    'https://preservetube.com',
+    'https://preservetube.org',
+    'https://preservetube.net',
+)
+
 
 class PreserveTubeIE(InfoExtractor):
     IE_NAME = 'preservetube'
     IE_DESC = 'PreserveTube'
-    _VALID_URL = r'https?://(?:www\.)?preservetube\.com/(?:watch\?(?:[^#]*&)?v=|video/)(?P<id>[\w-]{11}(?:-\d+)?)'
+    _VALID_URL = r'https?://(?:www\.)?preservetube\.(?:com|org|net)/(?:watch\?(?:[^#]*&)?v=|video/)(?P<id>[\w-]{11}(?:-\d+)?)'
     _API_HEADERS = {
         'User-Agent': 'yt-ai/1.0 (https://github.com/CrimsonGlory/yt-ai; PreserveTube extractor)',
     }
@@ -48,17 +55,24 @@ class PreserveTubeIE(InfoExtractor):
     }, {
         'url': 'https://www.preservetube.com/watch?v=nz-z4hNccQM',
         'only_matching': True,
+    }, {
+        'url': 'https://preservetube.org/watch?v=NQlXDZnss1g',
+        'only_matching': True,
     }]
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        data = self._download_json(
-            f'https://preservetube.com/video/{video_id}', video_id,
-            headers=self._API_HEADERS, fatal=False, expected_status=404)
-        if isinstance(data, dict) and data.get('id'):
-            return self._parse_api_data(data, video_id)
-        if isinstance(data, dict) and data.get('error'):
-            raise ExtractorError('Archive not found', expected=True)
+        data = None
+        for i, host in enumerate(_HOSTS):
+            last = i == len(_HOSTS) - 1
+            data = self._download_json(
+                f'{host}/video/{video_id}', video_id,
+                headers=self._API_HEADERS, expected_status=404,
+                fatal=False, errnote=False if not last else None)
+            if isinstance(data, dict) and data.get('id'):
+                return self._parse_api_data(data, video_id)
+            if isinstance(data, dict) and data.get('error'):
+                raise ExtractorError('Archive not found', expected=True)
         return self._extract_from_html(video_id)
 
     def _parse_api_data(self, data, video_id):
@@ -105,7 +119,15 @@ class PreserveTubeIE(InfoExtractor):
 
     def _extract_from_html(self, video_id):
         url = f'https://preservetube.com/watch?v={video_id}'
-        webpage = self._download_webpage(url, video_id)
+        webpage = None
+        for i, host in enumerate(_HOSTS):
+            last = i == len(_HOSTS) - 1
+            webpage = self._download_webpage(
+                f'{host}/watch?v={video_id}', video_id,
+                fatal=last, errnote=False if not last else None)
+            if webpage:
+                url = f'{host}/watch?v={video_id}'
+                break
         if 'Archive not found' in webpage:
             raise ExtractorError('Archive not found', expected=True)
         if 'moved to cold storage' in webpage or 'has been removed' in webpage:
@@ -149,7 +171,7 @@ class PreserveTubeIE(InfoExtractor):
 
 class PreserveTubeChannelIE(InfoExtractor):
     IE_NAME = 'preservetube:channel'
-    _VALID_URL = r'https?://(?:www\.)?preservetube\.com/channel/(?P<id>[^/?#]+)(?:/videos)?'
+    _VALID_URL = r'https?://(?:www\.)?preservetube\.(?:com|org|net)/channel/(?P<id>[^/?#]+)(?:/videos)?'
     _TESTS = [{
         'url': 'https://preservetube.com/channel/UCtXP-QNYkq4RvAAAHfRU_9g',
         'info_dict': {
@@ -161,13 +183,22 @@ class PreserveTubeChannelIE(InfoExtractor):
     }, {
         'url': 'https://preservetube.com/channel/UCwHwDuNd9lCdA7chyyquDXw/videos',
         'only_matching': True,
+    }, {
+        'url': 'https://preservetube.org/channel/UCtXP-QNYkq4RvAAAHfRU_9g',
+        'only_matching': True,
     }]
 
     def _real_extract(self, url):
         channel_id = self._match_id(url)
-        # /channel/<id> is Cloudflare-challenged; the archived listing is public.
-        webpage = self._download_webpage(
-            f'https://preservetube.com/channel/{channel_id}/videos', channel_id)
+        # .com /channel pages are Cloudflare-challenged; .org/.net serve the listing.
+        webpage = None
+        for i, host in enumerate(_HOSTS):
+            last = i == len(_HOSTS) - 1
+            webpage = self._download_webpage(
+                f'{host}/channel/{channel_id}/videos', channel_id,
+                fatal=last, errnote=False if not last else None)
+            if webpage:
+                break
         title = remove_end(
             self._html_extract_title(webpage, default=''), ' | PreserveTube') or None
         video_ids = orderedSet(re.findall(r'href="/watch\?v=([^"&]+)"', webpage))
