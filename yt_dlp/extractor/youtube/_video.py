@@ -4382,7 +4382,8 @@ class YoutubeIE(YoutubeBaseInfoExtractor):
                     'ext': fmt,
                     'url': urljoin('https://www.youtube.com', update_url_query(base_url, query)),
                     'name': sub_name,
-                    'request_extensions': {'impersonate': True},
+                    # Subs need HTTP/3. See https://github.com/yt-dlp/yt-dlp/issues/13831
+                    'request_extensions': {'http_version': '3'},
                     STREAMING_DATA_CLIENT_NAME: client_name,
                 })
 
