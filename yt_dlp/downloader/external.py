@@ -434,6 +434,7 @@ class FFmpegFD(ExternalFD):
         start_time, end_time = info_dict.get('section_start') or 0, info_dict.get('section_end')
 
         fallback_input_args = traverse_obj(info_dict, ('downloader_options', 'ffmpeg_args', ...))
+        fallback_chunk_size = traverse_obj(info_dict, ('downloader_options', 'http_chunk_size', {int}))
 
         selected_formats = info_dict.get('requested_formats') or [info_dict]
         for i, fmt in enumerate(selected_formats):
@@ -491,6 +492,12 @@ class FFmpegFD(ExternalFD):
                 # is an alias of `-readrate 1`, but `-readrate` was not added
                 # until ffmpeg 5.0, so we must stick to using `-re`
                 args += ['-re']
+
+            elif protocol in ('http', 'https'):
+                http_chunk_size = traverse_obj(
+                    fmt, ('downloader_options', 'http_chunk_size', {int})) or fallback_chunk_size
+                if http_chunk_size and ffpp.basename == 'ffmpeg' and not ffpp._features.get('no_chunk'):
+                    args += ['-request_size', str(http_chunk_size)]
 
             url = fmt['url']
             if self.params.get('enable_file_urls') and url.startswith('file:'):
