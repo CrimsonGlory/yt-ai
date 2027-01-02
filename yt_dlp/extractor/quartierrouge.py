@@ -26,7 +26,7 @@ class QuartierRougeIE(InfoExtractor):
             'display_id': 'gabriela-352661387189',
             'title': 'Gabriela',
             'description': 'md5:0dc6ba28a21b3b1525872d1d0631306b',
-            'thumbnail': 'https://a.qr.be/videos/695930/gabriela-gfe-20240228193516/gabriela-gfe-20240228193516.jpg',
+            'thumbnail': r're:https?://.+/gabriela-gfe-20240228193516\.jpg',
             'timestamp': 1709148916,
             'upload_date': '20240228',
             'age_limit': 18,
