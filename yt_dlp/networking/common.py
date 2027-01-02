@@ -213,6 +213,7 @@ class RequestHandler(abc.ABC):
     The following extensions are defined for RequestHandler:
     - `cookiejar`: Cookiejar to use for this request.
     - `timeout`: socket timeout to use for this request.
+    - `http_version`: HTTP version to prefer for this request, as an HTTPVersion object.
     - `legacy_ssl`: Enable legacy SSL options for this request. See legacy_ssl_support.
     - `keep_header_casing`: Keep the casing of headers when sending the request.
     To enable these, add extensions.pop('<extension>', None) to _check_extensions
